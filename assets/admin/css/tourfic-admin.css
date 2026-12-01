@@ -2014,6 +2014,104 @@ Steps
 .tf-setting-dashboard .tf-setting-performace-section .tf-report-filter .tf-month-filter select:focus {
   box-shadow: none;
 }
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box {
+  border-radius: 8px;
+  border: 0.5px solid #238DFB;
+  background: #FFF;
+  box-shadow: 0 32px 56px 0 rgba(125, 168, 212, 0.08), 0 16px 40px 0 rgba(125, 168, 212, 0.04), 0 32px 32px 0 rgba(125, 168, 212, 0.02);
+  padding: 0 24px 24px 24px;
+  margin-bottom: 32px;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header .premium-logo {
+  text-align: center;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header .premium-logo img {
+  margin-top: -32px;
+  margin-bottom: 14px;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header h3 {
+  color: #0464C8;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 150%;
+  margin: 0 0 8px 0;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header h4 {
+  color: #27333F;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 150%;
+  letter-spacing: -0.25px;
+  margin: 0 0 8px 0;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header p {
+  color: #414D59;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 24px;
+  margin: 0 0 16px 0;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-features ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  gap: 8px;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-features ul li {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: #27333F;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  align-items: center;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button {
+  padding: 16px 0;
+  border-bottom: 1px solid #F2F5F7;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button a {
+  padding: 12px 32px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #0352A0 0%, #0464C8 100%);
+  color: #FFF;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+  text-decoration: navajowhite;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  transition: 0.3s all ease;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button a:hover {
+  box-shadow: 0 16px 8px 0 rgba(8, 20, 33, 0.04), 0 8px 16px 0 rgba(8, 20, 33, 0.08), 0 24px 20px 0 rgba(8, 20, 33, 0.08);
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button a:focus {
+  outline: none;
+  box-shadow: none;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button p {
+  color: #27333F;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 24px;
+  margin: 0;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-moneyback-notice {
+  padding-top: 8px;
+}
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-moneyback-notice h2 {
+  color: #27333F;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  margin: 0;
+}
 .tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-plugin-lists h3 {
   color: #27333F;
   font-size: 17px;
@@ -2064,7 +2162,8 @@ Steps
   font-size: 15px;
   font-style: normal;
   font-weight: 600;
-  line-height: 24px; /* 160% */
+  line-height: 24px;
+  /* 160% */
   margin: 0 0 2px 0;
 }
 .tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-plugin-info-wrapper .tf-plugin-content .tf-plugin-title h4 .badge.free {
@@ -2076,7 +2175,8 @@ Steps
   font-size: 11px;
   font-style: normal;
   font-weight: 600;
-  line-height: 16px; /* 145.455% */
+  line-height: 16px;
+  /* 145.455% */
   text-transform: uppercase;
   margin-left: 6px;
 }
@@ -2096,7 +2196,8 @@ Steps
   font-size: 15px;
   font-style: normal;
   font-weight: 500;
-  line-height: 24px; /* 160% */
+  line-height: 24px;
+  /* 160% */
   text-decoration: none;
   position: relative;
 }
@@ -2170,14 +2271,16 @@ Steps
   font-size: 18px;
   font-style: normal;
   font-weight: 700;
-  line-height: 150%; /* 27px */
+  line-height: 150%;
+  /* 27px */
 }
 .tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-customization-quote .tf-quote-content p {
   color: #414d59;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
-  line-height: 150%; /* 21px */
+  line-height: 150%;
+  /* 21px */
   margin: 0 0 16px 0;
 }
 .tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-customization-quote .tf-quote-content a {
@@ -2185,7 +2288,8 @@ Steps
   font-size: 15px;
   font-style: normal;
   font-weight: 600;
-  line-height: 24px; /* 160% */
+  line-height: 24px;
+  /* 160% */
   text-decoration: none;
   border-radius: 8px;
   background: linear-gradient(180deg, #0352A0 0%, #0464C8 100%);
@@ -2198,7 +2302,8 @@ Steps
   color: #27333F;
   font-size: 17px;
   font-weight: 600;
-  line-height: 150%; /* 25.5px */
+  line-height: 150%;
+  /* 25.5px */
   margin-bottom: 8px;
   margin-top: 0px;
   padding-left: 16px;
@@ -2225,7 +2330,8 @@ Steps
   font-size: 15px;
   font-style: normal;
   font-weight: 600;
-  line-height: 24px; /* 160% */
+  line-height: 24px;
+  /* 160% */
   gap: 12px;
   border-bottom: 0.5px solid #D9E0E8;
   background: #FFF;
@@ -2976,35 +3082,41 @@ Steps
 
 #tfhotel_docs,
 #tftour_docs,
-#tfapartment_docs {
+#tfapartment_docs,
+#tfcarrental_docs {
   border: 0px solid;
   box-shadow: none;
   background-color: transparent;
 }
 #tfhotel_docs .postbox-header,
 #tftour_docs .postbox-header,
-#tfapartment_docs .postbox-header {
+#tfapartment_docs .postbox-header,
+#tfcarrental_docs .postbox-header {
   display: none;
 }
 #tfhotel_docs .inside,
 #tftour_docs .inside,
-#tfapartment_docs .inside {
+#tfapartment_docs .inside,
+#tfcarrental_docs .inside {
   margin: 0px;
   padding: 0px;
 }
 #tfhotel_docs .inside .tf_docs_preview a,
 #tftour_docs .inside .tf_docs_preview a,
-#tfapartment_docs .inside .tf_docs_preview a {
+#tfapartment_docs .inside .tf_docs_preview a,
+#tfcarrental_docs .inside .tf_docs_preview a {
   text-decoration: none;
 }
 #tfhotel_docs .inside .tf_docs_preview a img,
 #tftour_docs .inside .tf_docs_preview a img,
-#tfapartment_docs .inside .tf_docs_preview a img {
+#tfapartment_docs .inside .tf_docs_preview a img,
+#tfcarrental_docs .inside .tf_docs_preview a img {
   width: 100%;
 }
 #tfhotel_docs .inside .tf_docs_preview a:focus,
 #tftour_docs .inside .tf_docs_preview a:focus,
-#tfapartment_docs .inside .tf_docs_preview a:focus {
+#tfapartment_docs .inside .tf_docs_preview a:focus,
+#tfcarrental_docs .inside .tf_docs_preview a:focus {
   outline: none;
   box-shadow: none;
 }
@@ -3020,6 +3132,44 @@ Steps
   width: 100%;
   margin-top: 10px;
   padding: 10px;
+}
+
+.tf-pro-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 16px;
+}
+
+.tf-pro-feature-card {
+  --tf-card-accent: #003c79;
+  --tf-card-background: #f0f6ff;
+  padding: 18px;
+  border: 1px solid #d5e0ed;
+  border-top: 4px solid var(--tf-card-accent);
+  border-radius: 10px;
+  background: var(--tf-card-background);
+}
+.tf-pro-feature-card:nth-child(3n+2) {
+  --tf-card-accent: #584193;
+  --tf-card-background: #f5f1ff;
+}
+.tf-pro-feature-card:nth-child(3n) {
+  --tf-card-accent: #126753;
+  --tf-card-background: #eef8f4;
+}
+.tf-pro-feature-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  color: var(--tf-card-accent);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.tf-pro-feature-card p {
+  margin: 0;
+  color: #344456;
+  line-height: 1.55;
 }
 
 .tf-field {

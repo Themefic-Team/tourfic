@@ -259,6 +259,14 @@ Tourfic_Metabox::metabox( 'tf_room_opt', array(
 					'title' => esc_html__( 'Cancellation Condition', 'tourfic' ),
 					'content' => esc_html__( 'Define and customize booking cancellation policies for your offerings. This section allows you to set different cancellation rules, such as timeframes for free cancellations, partial refunds, or no refunds.', 'tourfic' ),
 				),
+				array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>booking cancellation</b> in our pro plan.', 'tourfic' )),
+				),
 			),
 		),
 
@@ -327,6 +335,14 @@ Tourfic_Metabox::metabox( 'tf_room_opt', array(
                     'title' => esc_html__( 'Deposit', 'tourfic' ),
                     'class'   => 'tf-field-class',
                 ),
+                array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>deposit</b> in our pro plan.', 'tourfic' )),
+				),
 			),
 		),
 
@@ -390,6 +406,34 @@ Tourfic_Metabox::metabox( 'tf_room_opt', array(
                     'function'   => 'tourfic_remove_order_ids_from_room',
                 ),
 
+                array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>Availability Calendar</b> in our pro plan.', 'tourfic' )),
+				),
+			),
+		),
+
+        'room_ical'     => array(
+			'title'  => esc_html__( 'iCal Sync', 'tourfic' ),
+			'icon'   => 'fa-solid fa-calendar-days',
+			'fields' => array(
+                array(
+                    'id'      => 'ical',
+                    'type'    => 'heading',
+                    'title' => esc_html__( 'iCal Sync', 'tourfic' ),
+                ),
+                array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>iCal synchronization</b> in our pro plan.', 'tourfic' )),
+				),
 			),
 		),
 

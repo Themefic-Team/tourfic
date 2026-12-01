@@ -52,6 +52,35 @@ if ( ! function_exists( 'tourfic_wishlist_page_default') ) {
 	}
 }
 
+function tourfic_render_pro_options() {
+	$features = array(
+		array( __( 'Frontend Dashboard', 'tourfic' ), __( 'Customize the frontend dashboard logos for desktop, collapsed navigation, and mobile.', 'tourfic' ) ),
+		array( __( 'AI Settings', 'tourfic' ), __( 'Connect OpenAI with an API key and configure AI image generation, the model, and image size.', 'tourfic' ) ),
+		array( __( 'User Options', 'tourfic' ), __( 'Set vendor and manager permissions for posts, taxonomies, and settings.', 'tourfic' ) ),
+		array( __( 'Multi Vendor', 'tourfic' ), __( 'Configure vendor registration, automatic approval, registration popups, email verification, and commissions. Automate registration with Pabbly or Zapier, customize partner profiles and earnings reports, and set withdrawal limits and payout dates.', 'tourfic' ) ),
+		array( __( 'Login & Register', 'tourfic' ), __( 'Choose login and registration pages and redirects, set up Google sign-in, and create custom vendor registration fields with choices, placeholders, and required fields.', 'tourfic' ) ),
+		array( __( 'Affiliate', 'tourfic' ), __( 'Set up the Tourfic Affiliate add-on to manage affiliate referrals.', 'tourfic' ) ),
+		array( __( 'QR Code', 'tourfic' ), __( 'Create tour vouchers with QR code verification and customize the company logo, watermark, voucher title, ID prefix, and policy.', 'tourfic' ) ),
+		array( __( 'Integration', 'tourfic' ), __( 'Connect Pabbly and Zapier webhooks for hotel, tour, and apartment bookings and enquiries, plus WooCommerce bookings and new customers. Sync bookings with Google Calendar.', 'tourfic' ) ),
+		array( __( 'Cancellation', 'tourfic' ), __( 'Set the time zone and default hotel, tour, and apartment check-in times for cancellation policies.', 'tourfic' ) ),
+		array( __( 'Tour Itinerary Settings', 'tourfic' ), __( 'Add custom itinerary fields and meals, configure elevation charts and maps, and offer PDF downloads with custom labels, thumbnails, company details, expert contacts, WhatsApp and Viber links, and uploaded fonts.', 'tourfic' ) ),
+		array( __( 'Tour Partial Payment', 'tourfic' ), __( 'Customize the label and description shown for tour partial payments.', 'tourfic' ) ),
+		array( __( 'Tour Without Payment', 'tourfic' ), __( 'Build custom confirmation forms for tours booked without payment and set the booking confirmation message.', 'tourfic' ) ),
+		array( __( 'Hotel Popup Settings', 'tourfic' ), __( 'Customize the hotel service and extras popup titles, descriptions, and continue button text.', 'tourfic' ) ),
+		array( __( 'Car Without Payment', 'tourfic' ), __( 'Build custom confirmation forms for car rentals booked without payment and set the booking confirmation message.', 'tourfic' ) ),
+	);
+	?>
+	<div class="tf-pro-feature-grid">
+		<?php foreach ( $features as list( $title, $description ) ) : ?>
+			<article class="tf-pro-feature-card">
+				<h3><i class="ri-megaphone-fill" aria-hidden="true"></i> <?php echo esc_html( $title ); ?></h3>
+				<p><?php echo esc_html( $description ); ?></p>
+			</article>
+		<?php endforeach; ?>
+	</div>
+	<?php
+}
+
 Tourfic_Settings::option( 'tourfic_settings', array(
 	'title'    => esc_html__( 'Tourfic Settings ', 'tourfic' ),
 	'icon'     => $tourfic_menu_icon,
@@ -2768,22 +2797,6 @@ Tourfic_Settings::option( 'tourfic_settings', array(
 			),
 		),
 
-		//QR Code settings
-
-		/**
-		 * Integration
-		 *
-		 * Main menu
-		 */
-
-
-		/**
-		 * Cancellation
-		 *
-		 * Main menu
-		 */
-
-
 		/**
 		 * Import/Export
 		 *
@@ -2804,6 +2817,18 @@ Tourfic_Settings::option( 'tourfic_settings', array(
 					'type' => 'backup',
 				),
 
+			),
+		),
+
+		'pro_options' => array(
+			'title'  => esc_html__( 'Pro Options', 'tourfic' ),
+			'icon'   => 'fa-solid fa-atom',
+			'fields' => array(
+				array(
+					'id'       => 'tourfic_pro_features',
+					'type'     => 'callback',
+					'function' => 'tourfic_render_pro_options',
+				),
 			),
 		),
 	),

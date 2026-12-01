@@ -119,6 +119,14 @@ Tourfic_Metabox::metabox( 'tf_hotels_opt', array(
 					),
 					'default' => '1',
 				),
+				array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some additional features like <b>external booking</b>, <b>taxable hotel</b>, <b>tax class for Woocommerce</b> in our pro plan. The external booking option provides seamless integration with external booking systems, enhancing your booking capabilities significantly.', 'tourfic' ) ),
+				),
 			),
 		),
 		'location'         => array(
@@ -331,7 +339,47 @@ Tourfic_Metabox::metabox( 'tf_hotels_opt', array(
 
 					),
 				),
-				\Tourfic\Admin\TF_Options\TF_Options::hotel_airport_service_fields()
+				array(
+					array(
+						'id'     => 'tf-pro-notice',
+						'type'   => 'notice',
+						'class'  => 'tf-pro-notice',
+						'notice' => 'info',
+						'icon'   => 'ri-megaphone-fill',
+
+						/* translators: 1: lowercased hotel name, 2: lowercased hotel name again. */
+						'content' => wp_kses_post( sprintf(__( 'Do you need to add %1$s airport services such as pickup, dropoff, or both? Our Pro plan includes the <b>%2$s service</b> feature, allowing you to easily add these services with pricing options <b>per person</b>, <b>fixed</b>, or <b>complimentary</b>. Enhance your guest experience by integrating these convenient services seamlessly into your offerings.', 'tourfic' ),
+								strtolower( $tourfic_hotel_name ),
+								strtolower( $tourfic_hotel_name )
+							)
+						),
+					),
+				)
+			),
+		),
+
+		'hotel_extra'           => array(
+			// translators: %s is the hotel name.
+			'title' => sprintf(esc_html__( '%s Extras', 'tourfic' ),
+				$tourfic_hotel_name
+			),
+			'icon'   => 'fa-solid fa-route',
+			'fields' => array(
+				array(
+					'id'    => 'hotel-extras-heading',
+					'type'  => 'heading',
+					'title' => esc_html__('Offer Hotel Extras', 'tourfic'),
+					'content' => esc_html__( 'If you wish to provide additional services that are not included in your current hotel package, you can list them here.', 'tourfic' ),
+					'docs' => esc_url('https://themefic.com/docs/tourfic/tours/tour-extra/')
+				),
+				array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'Are you interested in enriching your hotel offerings with exciting services? With our Pro package, you can easily add exciting activities such as paragliding, along with meals and hotel accommodations, through our <b>Hotel Extra Services</b>. This feature allows you to customize and expand your services as much as you want, providing a better experience for your customers.', 'tourfic' ) ),
+				),
 			),
 		),
 
@@ -370,6 +418,18 @@ Tourfic_Metabox::metabox( 'tf_hotels_opt', array(
 					),
 					'inline_add_new'  => true,
 					'add_button_text' => esc_html__( 'Add New Room', 'tourfic' ),
+				),
+				array(
+					'id'     => 'tf-pro-notice',
+					'type'   => 'notice',
+					'class'  => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon'   => 'ri-megaphone-fill',
+					/* translators: %s is the lowercased hotel name. */
+					'content' => wp_kses_post(sprintf(__( 'We\'re offering some extra features in every room like <b>child age limit</b>, <b>%s room custom availability</b>, <b>deposit</b>, <b>ical sync</b> and <b>per person basis pricing</b> in our pro plan.', 'tourfic' ),
+							strtolower( $tourfic_hotel_name )
+						)
+					),
 				),
 				
 			),
