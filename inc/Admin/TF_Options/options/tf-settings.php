@@ -53,29 +53,415 @@ if ( ! function_exists( 'tourfic_wishlist_page_default') ) {
 }
 
 function tourfic_render_pro_options() {
-	$features = array(
-		array( __( 'Frontend Dashboard', 'tourfic' ), __( 'Customize the frontend dashboard logos for desktop, collapsed navigation, and mobile.', 'tourfic' ) ),
-		array( __( 'AI Settings', 'tourfic' ), __( 'Connect OpenAI with an API key and configure AI image generation, the model, and image size.', 'tourfic' ) ),
-		array( __( 'User Options', 'tourfic' ), __( 'Set vendor and manager permissions for posts, taxonomies, and settings.', 'tourfic' ) ),
-		array( __( 'Multi Vendor', 'tourfic' ), __( 'Configure vendor registration, automatic approval, registration popups, email verification, and commissions. Automate registration with Pabbly or Zapier, customize partner profiles and earnings reports, and set withdrawal limits and payout dates.', 'tourfic' ) ),
-		array( __( 'Login & Register', 'tourfic' ), __( 'Choose login and registration pages and redirects, set up Google sign-in, and create custom vendor registration fields with choices, placeholders, and required fields.', 'tourfic' ) ),
-		array( __( 'Affiliate', 'tourfic' ), __( 'Set up the Tourfic Affiliate add-on to manage affiliate referrals.', 'tourfic' ) ),
-		array( __( 'QR Code', 'tourfic' ), __( 'Create tour vouchers with QR code verification and customize the company logo, watermark, voucher title, ID prefix, and policy.', 'tourfic' ) ),
-		array( __( 'Integration', 'tourfic' ), __( 'Connect Pabbly and Zapier webhooks for hotel, tour, and apartment bookings and enquiries, plus WooCommerce bookings and new customers. Sync bookings with Google Calendar.', 'tourfic' ) ),
-		array( __( 'Cancellation', 'tourfic' ), __( 'Set the time zone and default hotel, tour, and apartment check-in times for cancellation policies.', 'tourfic' ) ),
-		array( __( 'Tour Itinerary Settings', 'tourfic' ), __( 'Add custom itinerary fields and meals, configure elevation charts and maps, and offer PDF downloads with custom labels, thumbnails, company details, expert contacts, WhatsApp and Viber links, and uploaded fonts.', 'tourfic' ) ),
-		array( __( 'Tour Partial Payment', 'tourfic' ), __( 'Customize the label and description shown for tour partial payments.', 'tourfic' ) ),
-		array( __( 'Tour Without Payment', 'tourfic' ), __( 'Build custom confirmation forms for tours booked without payment and set the booking confirmation message.', 'tourfic' ) ),
-		array( __( 'Hotel Popup Settings', 'tourfic' ), __( 'Customize the hotel service and extras popup titles, descriptions, and continue button text.', 'tourfic' ) ),
-		array( __( 'Car Without Payment', 'tourfic' ), __( 'Build custom confirmation forms for car rentals booked without payment and set the booking confirmation message.', 'tourfic' ) ),
+	$sections = array(
+		'booking' => array(
+			__( 'Booking types', 'tourfic' ),
+			__( 'Sell hotels, tours, apartments and car rentals from one dashboard.', 'tourfic' ),
+			array(
+				array(
+					'ri-building-2-line',
+					__( 'Hotel & Room Booking', 'tourfic' ),
+					array(
+						__( 'Unlimited hotels and room types', 'tourfic' ),
+						__( 'Room inventory by date', 'tourfic' ),
+						__( 'Rates by guest count', 'tourfic' ),
+						__( 'Galleries, amenities and policies', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-compass-3-line',
+					__( 'Tour Booking & Schedules', 'tourfic' ),
+					array(
+						__( 'Fixed dates or open schedules', 'tourfic' ),
+						__( 'Min and max traveler limits', 'tourfic' ),
+						__( 'Booking cutoffs before departure', 'tourfic' ),
+						__( 'Highlights, inclusions, exclusions', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-home-4-line',
+					__( 'Apartment & Rental Booking', 'tourfic' ),
+					array(
+						__( 'Unlimited apartment listings', 'tourfic' ),
+						__( 'Nightly prices and minimum stays', 'tourfic' ),
+						__( 'Adult, child and infant limits', 'tourfic' ),
+						__( 'Amenities, galleries, house rules', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-car-line',
+					__( 'Car Rental & Fleet', 'tourfic' ),
+					array(
+						__( 'Detailed vehicle information', 'tourfic' ),
+						__( 'Hourly or daily rental pricing', 'tourfic' ),
+						__( 'Pickup and dropoff locations', 'tourfic' ),
+						__( 'Protection plans and cancellations', 'tourfic' ),
+					),
+				),
+			),
+		),
+		'pricing' => array(
+			__( 'Pricing & payments', 'tourfic' ),
+			__( 'Price by date, guest and group, and get paid your way.', 'tourfic' ),
+			array(
+				array(
+					'ri-price-tag-3-line',
+					__( 'Dynamic & Seasonal Pricing', 'tourfic' ),
+					array(
+						__( 'Custom rates for specific dates', 'tourfic' ),
+						__( 'Room prices by occupancy', 'tourfic' ),
+						__( 'Adult, child and infant rates', 'tourfic' ),
+						__( 'Group pricing for tours', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-wallet-3-line',
+					__( 'Partial Payments & Deposits', 'tourfic' ),
+					array(
+						__( 'Take a deposit upfront', 'tourfic' ),
+						__( 'Fixed or percentage amounts', 'tourfic' ),
+						__( 'Guests pay the rest later', 'tourfic' ),
+						__( 'Easier high value bookings', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-bank-card-line',
+					__( 'WooCommerce Gateways', 'tourfic' ),
+					array(
+						__( 'Checkout with WooCommerce', 'tourfic' ),
+						__( 'PayPal via gateway extensions', 'tourfic' ),
+						__( 'Stripe via gateway extensions', 'tourfic' ),
+						__( 'Any supported Woo gateway', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-percent-line',
+					__( 'Booking Tax Settings', 'tourfic' ),
+					array(
+						__( 'Turn tax on or off per listing', 'tourfic' ),
+						__( 'Assign a tax class to bookings', 'tourfic' ),
+						__( 'Uses your WooCommerce tax rates', 'tourfic' ),
+						__( 'Works across supported services', 'tourfic' ),
+					),
+				),
+			),
+		),
+		'tools' => array(
+			__( 'Booking tools', 'tourfic' ),
+			__( 'Give guests clear choices and keep your calendar under control.', 'tourfic' ),
+			array(
+				array(
+					'ri-time-line',
+					__( 'Tour Time Slots', 'tourfic' ),
+					array(
+						__( 'Book specific tour times', 'tourfic' ),
+						__( 'Guests pick their preferred slot', 'tourfic' ),
+						__( 'Several departures in one day', 'tourfic' ),
+						__( 'Clear timing before booking', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-calendar-check-line',
+					__( 'Date-Based Availability', 'tourfic' ),
+					array(
+						__( 'Room availability by date', 'tourfic' ),
+						__( 'Custom dates for apartments', 'tourfic' ),
+						__( 'Match dates to your plans', 'tourfic' ),
+						__( 'Show guests bookable dates', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-calendar-close-line',
+					__( 'Cancellation Conditions', 'tourfic' ),
+					array(
+						__( 'Free or paid cancellation rules', 'tourfic' ),
+						__( 'Set by days or hours', 'tourfic' ),
+						__( 'Different rules per timeframe', 'tourfic' ),
+						__( 'Apply to supported services', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-gift-line',
+					__( 'Extras & Add-On Services', 'tourfic' ),
+					array(
+						__( 'Sell meals and tour extras', 'tourfic' ),
+						__( 'Guides and optional services', 'tourfic' ),
+						__( 'Airport pickup and dropoff', 'tourfic' ),
+						__( 'Extras for car rentals', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-file-text-line',
+					__( 'Itinerary Builder & PDF', 'tourfic' ),
+					array(
+						__( 'Day by day itineraries', 'tourfic' ),
+						__( 'Photos for each experience', 'tourfic' ),
+						__( 'Downloadable PDF itineraries', 'tourfic' ),
+						__( 'Travel plans for offline use', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-search-line',
+					__( 'Advanced Search & Filters', 'tourfic' ),
+					array(
+						__( 'Combined or separate searches', 'tourfic' ),
+						__( 'Filter by price, place, dates', 'tourfic' ),
+						__( 'Live AJAX filtering', 'tourfic' ),
+						__( 'Show or hide search fields', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-user-follow-line',
+					__( 'Admin Booking', 'tourfic' ),
+					array(
+						__( 'Book hotels as an admin', 'tourfic' ),
+						__( 'Add tour bookings for customers', 'tourfic' ),
+						__( 'Frontend or backend booking', 'tourfic' ),
+						__( 'Log phone and walk-in bookings', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-task-line',
+					__( 'Pay Later Booking', 'tourfic' ),
+					array(
+						__( 'Book tours without paying online', 'tourfic' ),
+						__( 'Collect reservation details', 'tourfic' ),
+						__( 'Keep booking records on site', 'tourfic' ),
+						__( 'Take payment your own way', 'tourfic' ),
+					),
+				),
+			),
+		),
+		'integrations' => array(
+			__( 'Integrations & customization', 'tourfic' ),
+			__( 'Connect the tools you already use and match your brand.', 'tourfic' ),
+			array(
+				array(
+					'ri-layout-line',
+					__( 'Bricks Builder', 'tourfic' ),
+					array(
+						__( 'Listing and detail templates', 'tourfic' ),
+						__( 'Custom search and filter layouts', 'tourfic' ),
+						__( 'Price and availability blocks', 'tourfic' ),
+						__( 'Visual editing with Bricks', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-mail-line',
+					__( 'Email Template Builder', 'tourfic' ),
+					array(
+						__( 'Booking and cancellation emails', 'tourfic' ),
+						__( 'Match your brand identity', 'tourfic' ),
+						__( 'Dynamic shortcode placeholders', 'tourfic' ),
+						__( 'Automated booking emails', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-calendar-line',
+					__( 'Google Calendar Sync', 'tourfic' ),
+					array(
+						__( 'Connect your Google Calendar', 'tourfic' ),
+						__( 'Bookings sync as events', 'tourfic' ),
+						__( 'See upcoming reservations', 'tourfic' ),
+						__( 'Keep your team in the loop', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-external-link-line',
+					__( 'External Booking Links', 'tourfic' ),
+					array(
+						__( 'Link to an external booking page', 'tourfic' ),
+						__( 'Send guests to your own system', 'tourfic' ),
+						__( 'Hide the default booking form', 'tourfic' ),
+						__( 'Pass details via query strings', 'tourfic' ),
+					),
+				),
+			),
+		),
+		'addons' => array(
+			__( 'Add-ons', 'tourfic' ),
+			__( 'Extend Pro with marketplace, check-in and sync tools. Sold separately.', 'tourfic' ),
+			array(
+				array(
+					'ri-team-line',
+					__( 'Multivendor Marketplace', 'tourfic' ),
+					array(
+						__( 'List every service type', 'tourfic' ),
+						__( 'Vendor signup and login', 'tourfic' ),
+						__( 'Email verified vendors', 'tourfic' ),
+						__( 'Approve and set permissions', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-money-dollar-circle-line',
+					__( 'Vendor Commissions', 'tourfic' ),
+					array(
+						__( 'Global or per vendor rates', 'tourfic' ),
+						__( 'Track earnings and balances', 'tourfic' ),
+						__( 'Manage payouts and records', 'tourfic' ),
+						__( 'Commission reports', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-inbox-line',
+					__( 'Enquiry Email Piping', 'tourfic' ),
+					array(
+						__( 'Connect Gmail or IMAP', 'tourfic' ),
+						__( 'Replies in your dashboard', 'tourfic' ),
+						__( 'Answer from WordPress', 'tourfic' ),
+						__( 'Email Piping add-on needed', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-qr-code-line',
+					__( 'QR Code Check-In', 'tourfic' ),
+					array(
+						__( 'Unique QR code per booking', 'tourfic' ),
+						__( 'Find bookings on arrival', 'tourfic' ),
+						__( 'Less time at the front desk', 'tourfic' ),
+						__( 'Faster tour admission', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-refresh-line',
+					__( 'iCal Availability Sync', 'tourfic' ),
+					array(
+						__( 'Sync external calendars', 'tourfic' ),
+						__( 'Booking.com via iCal feeds', 'tourfic' ),
+						__( 'Works for apartment rentals', 'tourfic' ),
+						__( 'Fewer double bookings', 'tourfic' ),
+					),
+				),
+			),
+		),
 	);
 	?>
-	<div class="tf-pro-feature-grid">
-		<?php foreach ( $features as list( $title, $description ) ) : ?>
-			<article class="tf-pro-feature-card">
-				<h3><i class="ri-megaphone-fill" aria-hidden="true"></i> <?php echo esc_html( $title ); ?></h3>
+	<div class="tf-pro-catalog">
+		<header class="tf-pro-catalog-banner">
+			<span class="tf-pro-catalog-crown">
+				<svg width="64" height="64" viewBox="20 16 64 64" overflow="visible" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<g filter="url(#filter0_ddii_3021_58)">
+					<g clip-path="url(#clip0_3021_58)">
+					<rect x="20" y="16" width="64" height="64" rx="16" fill="url(#paint0_linear_3021_58)"/>
+					<ellipse cx="52" cy="20" rx="44" ry="24" fill="url(#paint1_linear_3021_58)"/>
+					<g filter="url(#filter1_d_3021_58)">
+					<path d="M51.416 36.3549C51.4736 36.2504 51.5581 36.1632 51.6609 36.1025C51.7636 36.0418 51.8807 36.0098 52 36.0098C52.1194 36.0098 52.2365 36.0418 52.3392 36.1025C52.4419 36.1632 52.5265 36.2504 52.584 36.3549L56.52 43.8269C56.6139 43.9999 56.7449 44.15 56.9036 44.2664C57.0624 44.3828 57.2449 44.4626 57.4382 44.5C57.6314 44.5375 57.8305 44.5317 58.0213 44.4831C58.212 44.4345 58.3896 44.3443 58.5414 44.2189L64.244 39.3336C64.3535 39.2445 64.4884 39.1925 64.6293 39.185C64.7702 39.1775 64.9099 39.215 65.0282 39.2919C65.1465 39.3688 65.2373 39.4813 65.2876 39.6131C65.3379 39.745 65.345 39.8894 65.308 40.0256L61.5294 53.6869C61.4522 53.9664 61.2861 54.2132 61.056 54.3898C60.826 54.5664 60.5447 54.6632 60.2547 54.6656H43.7467C43.4565 54.6635 43.1748 54.5669 42.9446 54.3902C42.7143 54.2136 42.5479 53.9667 42.4707 53.6869L38.6934 40.0269C38.6564 39.8907 38.6635 39.7463 38.7138 39.6145C38.7641 39.4826 38.8549 39.3702 38.9732 39.2932C39.0915 39.2163 39.2312 39.1789 39.3721 39.1864C39.513 39.1938 39.6479 39.2459 39.7574 39.3349L45.4587 44.2202C45.6104 44.3456 45.788 44.4359 45.9788 44.4845C46.1695 44.5331 46.3687 44.5388 46.5619 44.5014C46.7551 44.4639 46.9377 44.3841 47.0964 44.2677C47.2552 44.1513 47.3862 44.0012 47.48 43.8282L51.416 36.3549Z" fill="white" stroke-width="1.33333" stroke-linejoin="round" stroke="white"/>
+					<path d="M59.6666 57.333H44.3333C43.4128 57.333 42.6666 58.0792 42.6666 58.9997C42.6666 59.9201 43.4128 60.6663 44.3333 60.6663H59.6666C60.5871 60.6663 61.3333 59.9201 61.3333 58.9997C61.3333 58.0792 60.5871 57.333 59.6666 57.333Z" fill="white"/>
+					<path d="M52 50.1329C53.1782 50.1329 54.1334 49.1778 54.1334 47.9995C54.1334 46.8213 53.1782 45.8662 52 45.8662C50.8218 45.8662 49.8667 46.8213 49.8667 47.9995C49.8667 49.1778 50.8218 50.1329 52 50.1329Z" fill="#E59E1D"/>
+					<path d="M46.6666 50.7995C47.4766 50.7995 48.1333 50.1429 48.1333 49.3329C48.1333 48.5229 47.4766 47.8662 46.6666 47.8662C45.8566 47.8662 45.2 48.5229 45.2 49.3329C45.2 50.1429 45.8566 50.7995 46.6666 50.7995Z" fill="#E59E1D"/>
+					<path d="M57.3334 50.7995C58.1434 50.7995 58.8 50.1429 58.8 49.3329C58.8 48.5229 58.1434 47.8662 57.3334 47.8662C56.5233 47.8662 55.8667 48.5229 55.8667 49.3329C55.8667 50.1429 56.5233 50.7995 57.3334 50.7995Z" fill="#E59E1D"/>
+					</g>
+					<g clip-path="url(#clip1_3021_58)">
+					<path d="M70 24C70.4 27.5 72.5 29.6 76 30C72.5 30.4 70.4 32.5 70 36C69.6 32.5 67.5 30.4 64 30C67.5 29.6 69.6 27.5 70 24Z" fill="white"/>
+					</g>
+					</g>
+					<rect x="20.5" y="16.5" width="63" height="63" rx="15.5" stroke="url(#paint2_linear_3021_58)"/>
+					</g>
+					<defs>
+					<filter id="filter0_ddii_3021_58" x="0" y="0" width="104" height="108" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+					<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feMorphology radius="4" operator="erode" in="SourceAlpha" result="effect1_dropShadow_3021_58"/>
+					<feOffset dy="8"/>
+					<feGaussianBlur stdDeviation="12"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 0.960784 0 0 0 0 0.721569 0 0 0 0 0.227451 0 0 0 0.55 0"/>
+					<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3021_58"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feOffset/>
+					<feGaussianBlur stdDeviation="8"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.839216 0 0 0 0 0.419608 0 0 0 0.35 0"/>
+					<feBlend mode="normal" in2="effect1_dropShadow_3021_58" result="effect2_dropShadow_3021_58"/>
+					<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_3021_58" result="shape"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feOffset dy="2"/>
+					<feGaussianBlur stdDeviation="1"/>
+					<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.7 0"/>
+					<feBlend mode="normal" in2="shape" result="effect3_innerShadow_3021_58"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feOffset dy="-4"/>
+					<feGaussianBlur stdDeviation="4"/>
+					<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 0.478431 0 0 0 0 0.262745 0 0 0 0 0 0 0 0 0.35 0"/>
+					<feBlend mode="normal" in2="effect3_innerShadow_3021_58" result="effect4_innerShadow_3021_58"/>
+					</filter>
+					<filter id="filter1_d_3021_58" x="32" y="30" width="40" height="40" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+					<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feOffset dy="2"/>
+					<feGaussianBlur stdDeviation="2"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 0.541176 0 0 0 0 0.309804 0 0 0 0 0 0 0 0 0.45 0"/>
+					<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3021_58"/>
+					<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_3021_58" result="shape"/>
+					</filter>
+					<linearGradient id="paint0_linear_3021_58" x1="28.96" y1="17.28" x2="67.36" y2="68.48" gradientUnits="userSpaceOnUse">
+					<stop stop-color="#FFF3C4"/>
+					<stop offset="0.3" stop-color="#F9CF5E"/>
+					<stop offset="0.65" stop-color="#E59E1D"/>
+					<stop offset="1" stop-color="#B5680A"/>
+					</linearGradient>
+					<linearGradient id="paint1_linear_3021_58" x1="52" y1="-4" x2="52" y2="44" gradientUnits="userSpaceOnUse">
+					<stop stop-color="white" stop-opacity="0.55"/>
+					<stop offset="1" stop-color="white" stop-opacity="0"/>
+					</linearGradient>
+					<linearGradient id="paint2_linear_3021_58" x1="52" y1="16" x2="52" y2="80" gradientUnits="userSpaceOnUse">
+					<stop stop-color="white" stop-opacity="0.9"/>
+					<stop offset="1" stop-color="#9A5A06" stop-opacity="0.6"/>
+					</linearGradient>
+					<clipPath id="clip0_3021_58">
+					<rect x="20" y="16" width="64" height="64" rx="16" fill="white"/>
+					</clipPath>
+					<clipPath id="clip1_3021_58">
+					<rect width="12" height="12" fill="white" transform="translate(64 24)"/>
+					</clipPath>
+					</defs>
+				</svg>
+
+			</span>
+			<div class="tf-pro-catalog-intro">
+				<h2><?php esc_html_e( 'Everything you need to run a booking business', 'tourfic' ); ?></h2>
+				<p><?php esc_html_e( '25 features for hotels, tours, apartments and car rentals.', 'tourfic' ); ?></p>
+			</div>
+			<div class="tf-pro-catalog-stats">
+				<span><strong>20</strong> <?php esc_html_e( 'Pro features', 'tourfic' ); ?></span>
+				<span><strong>5</strong> <?php esc_html_e( 'Add-ons', 'tourfic' ); ?></span>
+				<span><strong>4</strong> <?php esc_html_e( 'Booking types', 'tourfic' ); ?></span>
+			</div>
+			<a class="tf-pro-catalog-upgrade" href="<?php echo esc_url( 'https://tourfic.com/pricing/' ); ?>" target="_blank">
+				<?php esc_html_e( 'Upgrade to Pro', 'tourfic' ); ?> <i class="ri-arrow-right-line" aria-hidden="true"></i>
+			</a>
+		</header>
+		<?php foreach ( $sections as $key => list( $title, $description, $cards ) ) : ?>
+			<section class="tf-pro-catalog-section<?php echo 'addons' === $key ? ' tf-pro-catalog-addons' : ''; ?>">
+				<h2>
+					<?php echo esc_html( $title ); ?>
+					<span class="tf-pro-catalog-count">
+						<?php
+						/* translators: %s: number of features. */
+						printf( esc_html__( '%s features', 'tourfic' ), esc_html( number_format_i18n( count( $cards ) ) ) );
+						?>
+					</span>
+				</h2>
 				<p><?php echo esc_html( $description ); ?></p>
-			</article>
+				<div class="tf-pro-feature-grid">
+					<?php foreach ( $cards as list( $icon, $card_title, $features ) ) : ?>
+						<article class="tf-pro-feature-card">
+							<div class="tf-pro-feature-card-top">
+								<span class="tf-pro-feature-icon"><i class="<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></i></span>
+								<?php if ( 'addons' === $key ) : ?>
+									<span class="tf-pro-feature-badge"><i class="ri-add-line" aria-hidden="true"></i><?php esc_html_e( 'ADD-ON', 'tourfic' ); ?></span>
+								<?php endif; ?>
+							</div>
+							<h3><?php echo esc_html( $card_title ); ?></h3>
+							<ul>
+								<?php foreach ( $features as $feature ) : ?>
+									<li><?php echo esc_html( $feature ); ?></li>
+								<?php endforeach; ?>
+							</ul>
+						</article>
+					<?php endforeach; ?>
+				</div>
+			</section>
 		<?php endforeach; ?>
 	</div>
 	<?php
