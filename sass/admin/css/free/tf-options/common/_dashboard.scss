@@ -1784,13 +1784,19 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 2px 8px;
-        border: 1px solid #d1c7ff;
-        border-radius: 999px;
-        background: #ebe6ff;
-        color: #4a36a9;
+        padding: 4px 12px;
         font-size: 11px;
         font-weight: 600;
+
+        border-radius: 12px;
+        border: 1px solid #CBC3FA;
+        background: linear-gradient(90deg, #F1EFFF 0%, #E3DEFF 100%);
+
+        color: #4B3FB5;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 16px;
+        letter-spacing: 0.48px;
     }
 }
 
