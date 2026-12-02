@@ -336,7 +336,7 @@
 
         .tf-settings-sidebar {
             .tf-sidebar-content {
-                .tf-premium-box {
+                .tf-more-features-box {
                     border-radius: 8px;
                     border: 0.5px solid #238DFB;
                     background: #FFF;
@@ -344,8 +344,8 @@
                     padding: 0 24px 24px 24px;
                     margin-bottom: 32px;
 
-                    .premium-box-header {
-                        .premium-logo {
+                    .more-features-box-header {
+                        .tf-logo {
                             text-align: center;
 
                             img {
@@ -380,7 +380,7 @@
                         }
                     }
 
-                    .premium-box-features {
+                    .more-features-box {
                         ul {
                             display: flex;
                             flex-direction: column;
@@ -400,7 +400,7 @@
                         }
                     }
 
-                    .premium-box-button {
+                    .more-features-box-button {
                         padding: 16px 0;
                         border-bottom: 1px solid #F2F5F7;
 
@@ -439,7 +439,7 @@
                         }
                     }
 
-                    .premium-moneyback-notice {
+                    .more-features-moneyback-notice {
                         padding-top: 8px;
 
                         h2 {

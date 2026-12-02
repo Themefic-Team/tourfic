@@ -402,16 +402,16 @@ if ( ! class_exists( 'Tourfic_Settings' ) ) {
 			?>
 			<div class="tf-sidebar-content">
 
-				<div class="tf-premium-box">
-					<div class="premium-box-header">
-						<div class="premium-logo">
+				<div class="tf-more-features-box">
+					<div class="more-features-box-header">
+						<div class="tf-logo">
 							<img src="<?php echo esc_url(TOURFIC_ASSETS_ADMIN_URL.'images/tourfic.png'); ?>" alt="tourfic">
 						</div>
 						<h3><?php echo esc_html__('Tourfic Premium', 'tourfic');  ?></h3>
 						<h4><?php echo esc_html__('Build a Booking Website', 'tourfic');  ?></h4>
 						<p><?php echo esc_html__('Manage bookings, payments, vendors, and availability from WP Dashboard.', 'tourfic');  ?></p>
 					</div>
-					<div class="premium-box-features">
+					<div class="more-features-box">
 						<ul>
 							<li>
 								<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -451,8 +451,8 @@ if ( ! class_exists( 'Tourfic_Settings' ) ) {
 							</li>
 						</ul>
 					</div>
-					<div class="premium-box-button">
-						<a href="<?php echo esc_url( Helper::tf_utm_generator( 'https://tourfic.com/pricing/', array( 'utm_medium' => 'sidebar_tourfic_premium' ) ) ) ?>" target="_blank">
+					<div class="more-features-box-button">
+						<a href="<?php echo esc_url( Helper::tf_utm_generator( 'https://tourfic.com/pricing/', array( 'utm_medium' => 'sidebar_tourfic' ) ) ) ?>" target="_blank">
 							<?php echo esc_html__('Buy Now', 'tourfic');  ?>
 							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 								<path d="M18 8L22 12L18 16" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -461,7 +461,7 @@ if ( ! class_exists( 'Tourfic_Settings' ) ) {
 						</a>
 						<p><?php echo esc_html__( 'Less friction. Faster publishing.', 'tourfic' ); ?></p>
 					</div>
-					<div class="premium-moneyback-notice">
+					<div class="more-features-moneyback-notice">
 						<h2><?php echo esc_html__( '30-day money back guarantee', 'tourfic' ); ?></h2>
 						<h2><?php echo esc_html__( '24/7 support', 'tourfic' ); ?></h2>
 					</div>

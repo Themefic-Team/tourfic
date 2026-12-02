@@ -2014,7 +2014,7 @@ Steps
 .tf-setting-dashboard .tf-setting-performace-section .tf-report-filter .tf-month-filter select:focus {
   box-shadow: none;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box {
   border-radius: 8px;
   border: 0.5px solid #238DFB;
   background: #FFF;
@@ -2022,21 +2022,21 @@ Steps
   padding: 0 24px 24px 24px;
   margin-bottom: 32px;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header .premium-logo {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-header .tf-logo {
   text-align: center;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header .premium-logo img {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-header .tf-logo img {
   margin-top: -32px;
   margin-bottom: 14px;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header h3 {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-header h3 {
   color: #0464C8;
   font-size: 19px;
   font-weight: 600;
   line-height: 150%;
   margin: 0 0 8px 0;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header h4 {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-header h4 {
   color: #27333F;
   font-size: 15px;
   font-weight: 600;
@@ -2044,20 +2044,20 @@ Steps
   letter-spacing: -0.25px;
   margin: 0 0 8px 0;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-header p {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-header p {
   color: #414D59;
   font-size: 13px;
   font-weight: 400;
   line-height: 24px;
   margin: 0 0 16px 0;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-features ul {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box ul {
   display: flex;
   flex-direction: column;
   margin: 0;
   gap: 8px;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-features ul li {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box ul li {
   display: flex;
   gap: 8px;
   margin: 0;
@@ -2067,11 +2067,11 @@ Steps
   line-height: 20px;
   align-items: center;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-button {
   padding: 16px 0;
   border-bottom: 1px solid #F2F5F7;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button a {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-button a {
   padding: 12px 32px;
   border-radius: 8px;
   background: linear-gradient(180deg, #0352A0 0%, #0464C8 100%);
@@ -2086,14 +2086,14 @@ Steps
   margin-bottom: 16px;
   transition: 0.3s all ease;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button a:hover {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-button a:hover {
   box-shadow: 0 16px 8px 0 rgba(8, 20, 33, 0.04), 0 8px 16px 0 rgba(8, 20, 33, 0.08), 0 24px 20px 0 rgba(8, 20, 33, 0.08);
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button a:focus {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-button a:focus {
   outline: none;
   box-shadow: none;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-box-button p {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-box-button p {
   color: #27333F;
   text-align: center;
   font-size: 13px;
@@ -2101,10 +2101,10 @@ Steps
   line-height: 24px;
   margin: 0;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-moneyback-notice {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-moneyback-notice {
   padding-top: 8px;
 }
-.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-premium-box .premium-moneyback-notice h2 {
+.tf-setting-dashboard .tf-setting-performace-section .tf-settings-sidebar .tf-sidebar-content .tf-more-features-box .more-features-moneyback-notice h2 {
   color: #27333F;
   text-align: center;
   font-size: 13px;
