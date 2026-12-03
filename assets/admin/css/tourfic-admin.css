@@ -3261,7 +3261,7 @@ Steps
   gap: 20px clamp(14px, 2vw, 28px);
 }
 .tf-pro-catalog-addons .tf-pro-feature-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .tf-pro-catalog .tf-pro-feature-card {
   padding: 24px;
@@ -3349,11 +3349,6 @@ Steps
   letter-spacing: 0.48px;
 }
 
-@container (max-width: 1190px) {
-  .tf-pro-catalog-addons .tf-pro-feature-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 @container (max-width: 960px) {
   .tf-pro-catalog .tf-pro-feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

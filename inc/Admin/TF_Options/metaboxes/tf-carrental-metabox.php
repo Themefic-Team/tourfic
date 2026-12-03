@@ -662,14 +662,6 @@ Tourfic_Metabox::metabox( 'tf_carrental_opt', array(
 					'is_search_able' => true
 				),
 				array(
-					'id'    => 'tf-pro-notice',
-					'type'  => 'notice',
-					'class' => 'tf-pro-notice',
-					'notice' => 'info',
-					'icon' => 'ri-megaphone-fill',
-					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>custom availability</b>, <b>custom package</b> in our pro plan.', 'tourfic' )),
-				),
-				array(
 					'id'          => 'discount_price',
 					'label'       => __( 'Discount Pricing', 'tourfic' ),
 					'subtitle'    => __( 'Set a discount for this car to incentivize bookings. Choose between a fixed amount off or a percentage-based reduction.', 'tourfic' ),
@@ -700,18 +692,14 @@ Tourfic_Metabox::metabox( 'tf_carrental_opt', array(
 						'min' => '0',
 					),
 				),
-				array(
-					'id'      => 'price_deposit',
-					'type'    => 'heading',
-					'title' => esc_html__( 'Deposit', 'tourfic' ),
-				),
+
 				array(
 					'id'    => 'tf-pro-notice',
 					'type'  => 'notice',
 					'class' => 'tf-pro-notice',
 					'notice' => 'info',
 					'icon' => 'ri-megaphone-fill',
-					'content' => wp_kses_post(__( 'Are you interested in collecting upfront or partial payments for your cars? Our <b>deposit option</b> allows you to set an upfront payment, either as a <b>percentage</b> or a <b>fixed</b> amount, which travelers can pay at the time of booking.', 'tourfic' ) ),
+					'content' => wp_kses_post(__( 'Are you interested in collecting upfront or partial payments for your cars? Our <b>deposit option</b> allows you to set an upfront payment, either as a <b>percentage</b> or a <b>fixed</b> amount, which travelers can pay at the time of booking. Also We\'re offering some extra features like <b>custom availability</b>, <b>custom package</b> in our pro plan.', 'tourfic' ) ),
 				),
 			),
 		),

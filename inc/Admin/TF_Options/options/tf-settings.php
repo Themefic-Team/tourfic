@@ -332,6 +332,16 @@ function tourfic_render_pro_options() {
 						__( 'Fewer double bookings', 'tourfic' ),
 					),
 				),
+				array(
+					'ri-links-line',
+					__( 'Affiliate Integration', 'tourfic' ),
+					array(
+						__( 'Connect Booking.com and Travelpayouts affiliate accounts', 'tourfic' ),
+						__( 'Offer hotel and flight search options', 'tourfic' ),
+						__( 'Let visitors search by destinations and dates', 'tourfic' ),
+						__( 'Earn commissions from qualifying referral bookings', 'tourfic' ),
+					),
+				),
 			),
 		),
 	);
@@ -419,12 +429,12 @@ function tourfic_render_pro_options() {
 
 			</span>
 			<div class="tf-pro-catalog-intro">
-				<h2><?php esc_html_e( 'Everything you need to run a booking business', 'tourfic' ); ?></h2>
-				<p><?php esc_html_e( '25 features for hotels, tours, apartments and car rentals.', 'tourfic' ); ?></p>
+				<h2><?php esc_html_e( 'All in one Booking Solutions', 'tourfic' ); ?></h2>
+				<p><?php esc_html_e( '26 features for hotels, tours, apartments and car rentals.', 'tourfic' ); ?></p>
 			</div>
 			<div class="tf-pro-catalog-stats">
 				<span><strong>20</strong> <?php esc_html_e( 'Pro features', 'tourfic' ); ?></span>
-				<span><strong>5</strong> <?php esc_html_e( 'Add-ons', 'tourfic' ); ?></span>
+				<span><strong>6</strong> <?php esc_html_e( 'Add-ons', 'tourfic' ); ?></span>
 				<span><strong>4</strong> <?php esc_html_e( 'Booking types', 'tourfic' ); ?></span>
 			</div>
 			<a class="tf-pro-catalog-upgrade" href="<?php echo esc_url( 'https://tourfic.com/pricing/' ); ?>" target="_blank">
@@ -3208,7 +3218,7 @@ Tourfic_Settings::option( 'tourfic_settings', array(
 
 		'pro_options' => array(
 			'title'  => esc_html__( 'Pro Options', 'tourfic' ),
-			'icon'   => 'fa-solid fa-atom',
+			'icon'   => 'fa-solid fa-crown',
 			'fields' => array(
 				array(
 					'id'       => 'tourfic_pro_features',

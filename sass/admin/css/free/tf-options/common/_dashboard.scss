@@ -1699,7 +1699,7 @@
     }
 
     &-addons .tf-pro-feature-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .tf-pro-feature-card {
@@ -1797,12 +1797,6 @@
         font-weight: 600;
         line-height: 16px;
         letter-spacing: 0.48px;
-    }
-}
-
-@container (max-width: 1190px) {
-    .tf-pro-catalog-addons .tf-pro-feature-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
