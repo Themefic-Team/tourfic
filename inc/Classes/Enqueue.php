@@ -536,7 +536,11 @@ class Enqueue {
 				'date_car_search'  => Helper::tfopt( 'pick_drop_date_car_search' ),
 				'tf_apartment_max_price' => isset( $tf_apartment_min_max_price ) ? $tf_apartment_min_max_price['max'] : 0,
 				'tf_apartment_min_price' => isset( $tf_apartment_min_max_price ) ? $tf_apartment_min_max_price['min'] : 0,
-				'tour_form_data'         => isset( $single_tour_form_data ) ? $single_tour_form_data : array(),
+				// first_day_of_week is read on every page by the shared flatpickr setup, not only on single tours.
+				'tour_form_data'         => array_merge(
+					array( 'first_day_of_week' => absint( Helper::tfopt( 'tf-week-day-flatpickr' ) ) ),
+					isset( $single_tour_form_data ) ? $single_tour_form_data : array()
+				),
 				'traveler_compliance'   => function_exists( 'tourfic_tour_get_frontend_compliance_config' ) ? tourfic_tour_get_frontend_compliance_config() : array(),
 				'hotel_archive_template' => Hotel::template(),
 				'hotel_single_template' => $post_type == 'tf_hotel' ? Hotel::template('single', $post_id) : '',

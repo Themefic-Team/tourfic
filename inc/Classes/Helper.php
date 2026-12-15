@@ -2474,7 +2474,10 @@ class Helper {
                 </div>
 
             </form>
-            <script>
+            <?php
+            // Printed through wp_add_inline_script(): the legacy search template passes its markup through wp_kses(), which strips inline <script> tags.
+            ob_start();
+            ?>
                 (function ($) {
                     $(document).ready(function () {
 
@@ -2526,7 +2529,7 @@ class Helper {
 
                     });
                 })(jQuery);
-            </script>
+            <?php wp_add_inline_script( 'tf-flatpickr', ob_get_clean() ); ?>
 
 			<?php if ( is_active_sidebar( 'tf_search_result' ) ) { ?>
                 <div id="tf__booking_sidebar">
