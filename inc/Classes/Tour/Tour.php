@@ -3219,10 +3219,10 @@ class Tour {
 					}
 				}
 
-				if (!$found) {
-					$all_days_available = false;
-					break;
-				}
+				// if (!$found) {
+				// 	$all_days_available = false;
+				// 	break;
+				// }
 			}
 		}
 
@@ -3375,6 +3375,11 @@ class Tour {
 				}
 			}
 		// }
+		// Date select করা থাকলে, আর tour-এর custom availability থাকলে,
+		// range-এর একদিনও available না হলে tour দেখাবে না
+		if ( ! empty( $check_in_out ) && ! empty( $tour_availability ) && empty( $tour_found ) ) {
+			$has_tour = false;
+		}
 
 		if ( $has_tour && ! empty( $startprice ) && ! empty( $endprice ) ) {
 			$range_start = (float) $startprice;
