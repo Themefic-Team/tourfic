@@ -127,6 +127,14 @@ Tourfic_Metabox::metabox( 'tf_apartment_opt', array(
 					)
 				),
 				//Property Surroundings
+				array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering an additional feature called <b>property surroundings</b> in our pro plan.', 'tourfic' ) ),
+				),
 			),
 		),
 		// Booking
@@ -254,6 +262,14 @@ Tourfic_Metabox::metabox( 'tf_apartment_opt', array(
 					),
 					'default' => '1',
 				),
+				array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>per person pricing</b>, <b>external booking</b>, <b>taxable apartment</b>, <b>tax class for Woocommerce</b> in our pro plan, also you can add unlimited additional fees for apartment.', 'tourfic')),
+				),
 
 				array(
 					'id'    => 'apartment-cancellation-heading',
@@ -261,6 +277,14 @@ Tourfic_Metabox::metabox( 'tf_apartment_opt', array(
 					'title' => esc_html__( 'Cancellation Condition', 'tourfic' ),
 					'content' => __( 'Define and customize booking cancellation policies for your offerings. This section allows you to set different cancellation rules, such as timeframes for free cancellations, partial refunds, or no refunds.', 'tourfic' ),
 					'docs' => esc_url('https://themefic.com/docs/tourfic/settings/cancellation-settings/')
+				),
+				array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>booking cancellation</b> in our pro plan.', 'tourfic' )),
 				),
 			),
 		),
@@ -286,6 +310,14 @@ Tourfic_Metabox::metabox( 'tf_apartment_opt', array(
 					'id'         => 'apt_availability',
 					'type'       => 'aptAvailabilityCal',
 					'dependency' => array( 'enable_availability', '!=', 'false' ),
+				),
+				array(
+					'id'    => 'tf-pro-notice',
+					'type'  => 'notice',
+					'class' => 'tf-pro-notice',
+					'notice' => 'info',
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'Are you looking to enhance the booking system for your apartment? Our pro package offers a powerful feature that includes <strong>custom availability settings</strong> and <strong>iCal sync</strong>. This integration will streamline your operations and improve the booking experience, giving a significant boost to your apartment business.', 'tourfic' ) ),
 				),
 			),
 		),

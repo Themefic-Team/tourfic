@@ -291,13 +291,17 @@ trait Action_Helper {
 		add_meta_box( 'tfapartment_docs', esc_html__( 'Tourfic Documentation', 'tourfic' ), array( $this, 'tf_apartment_docs_callback' ), 'tf_apartment', 'side', 'high' );
 		add_meta_box( 'tftour_docs', esc_html__( 'Tourfic Documentation', 'tourfic' ), array( $this, 'tf_tour_docs_callback' ), 'tf_tours', 'side', 'high' );
 
+		add_meta_box( 'tfcarrental_docs', esc_html__( 'Tourfic Documentation', 'tourfic' ), array( $this, 'tf_carrental_docs_callback' ), 'tf_carrental', 'side', 'high' );
+
+
 		add_filter( 'get_user_option_meta-box-order_tf_tours', array( $this, 'tour_metabox_order' ) );
 		add_filter( 'get_user_option_meta-box-order_tf_apartment', array( $this, 'apartment_metabox_order' ) );
 		add_filter( 'get_user_option_meta-box-order_tf_hotel', array( $this, 'hotel_metabox_order' ) );
+		add_filter( 'get_user_option_meta-box-order_tf_carrental', array( $this, 'carrental_metabox_order' ) );
 	}
 
 	function tf_hotel_docs_callback() {
-		$tfhoteldocumentation = sanitize_url( 'https://themefic.com/docs/tourfic/how-it-works/add-new-hotel/' );
+		$tfhoteldocumentation = sanitize_url( 'https://themefic.com/docs/tourfic/hotels/hotel-general/' );
 		?>
         <div class="tf_docs_preview">
             <a href="<?php echo esc_url( $tfhoteldocumentation ); ?>" target="_blank">
@@ -309,7 +313,7 @@ trait Action_Helper {
 
 	function tf_apartment_docs_callback() {
 		global $wp_meta_boxes;
-		$tf_apartment_documentation = sanitize_url( 'https://themefic.com/docs/tourfic/add-new-apartment/locations-types-and-featured-image/' );
+		$tf_apartment_documentation = sanitize_url( 'https://themefic.com/docs/tourfic/apartments/general/' );
 		?>
         <div class="tf_docs_preview">
             <a href="<?php echo esc_url( $tf_apartment_documentation ); ?>" target="_blank">
@@ -320,7 +324,7 @@ trait Action_Helper {
 	}
 
 	function tf_tour_docs_callback() {
-		$tf_tour_documentation = sanitize_url( 'https://themefic.com/docs/tourfic/tours/tourfic-hotel-general-settings/' );
+		$tf_tour_documentation = sanitize_url( 'https://themefic.com/docs/tourfic/tours/tour-general/' );
 		?>
         <div class="tf_docs_preview">
             <a href="<?php echo esc_url( $tf_tour_documentation ); ?>" target="_blank">
@@ -328,6 +332,29 @@ trait Action_Helper {
             </a>
         </div>
 		<?php
+	}
+
+	function tf_carrental_docs_callback() {
+		$tf_carrental_documentation = sanitize_url( 'https://themefic.com/docs/tourfic/car-rental/car-general/' );
+		?>
+        <div class="tf_docs_preview">
+            <a href="<?php echo esc_url( $tf_carrental_documentation ); ?>" target="_blank">
+                <img src="<?php echo esc_url( TOURFIC_ASSETS_ADMIN_URL . 'images/banner-cta.png' ); ?>" alt="<?php echo esc_html__( 'Go to Documentation', 'tourfic' ); ?>">
+            </a>
+        </div>
+		<?php
+	}
+
+	function carrental_metabox_order( $order ) {
+		return array(
+			'side' => join(
+				",",
+				array(
+					'submitdiv',
+					'tfcarrental_docs',
+				)
+			),
+		);
 	}
 
 	function apartment_metabox_order( $order ) {
