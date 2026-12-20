@@ -1,5 +1,7 @@
+@use "setup-header";
+
 //hide wp menu and admin bar
-body.tourfic-settings_page_tf-setup-wizard {
+body.tourfic-settings_page_tourfic-setup-wizard {
     background-color: #EBF5FF;
 }
 
@@ -103,68 +105,27 @@ body.tourfic-settings_page_tf-setup-wizard {
     min-width: auto;
 }
 
-.tourfic-settings_page_tf-setup-wizard #wpcontent {
+.tourfic-settings_page_tourfic-setup-wizard #wpcontent {
     margin-left: 0 !important;
 }
 
-.tourfic-settings_page_tf-setup-wizard #wpbody-content, .tourfic-settings_page_tf-setup-wizard #wpcontent {
+.tourfic-settings_page_tourfic-setup-wizard #wpbody-content, .tourfic-settings_page_tourfic-setup-wizard #wpcontent {
     padding: 0;
     overflow-x: hidden !important;
     min-height: calc(100vh - 32px);
 }
 
-.tourfic-settings_page_tf-setup-wizard #adminmenumain, .tourfic-settings_page_tf-setup-wizard .error, .tourfic-settings_page_tf-setup-wizard .notice, .tourfic-settings_page_tf-setup-wizard .update-nag, .tourfic-settings_page_tf-setup-wizard .updated, .tourfic-settings_page_tf-setup-wizard div#wpadminbar, .tourfic-settings_page_tf-setup-wizard div#wpfooter {
+.tourfic-settings_page_tourfic-setup-wizard #adminmenumain, .tourfic-settings_page_tourfic-setup-wizard .error, .tourfic-settings_page_tourfic-setup-wizard .notice, .tourfic-settings_page_tourfic-setup-wizard .update-nag, .tourfic-settings_page_tourfic-setup-wizard .updated, .tourfic-settings_page_tourfic-setup-wizard div#wpadminbar, .tourfic-settings_page_tourfic-setup-wizard div#wpfooter {
     display: none;
 }
 
-.tourfic-settings_page_tf-setup-wizard #wpbody {
+.tourfic-settings_page_tourfic-setup-wizard #wpbody {
     padding-top: 0px;
 }
 
 
 .tf-setup-header {
-    padding: 16px 56px;
-    background: #F8FAFC;
-    box-shadow: 0px 32px 32px 0px rgba(125, 168, 212, 0.02), 0px 16px 40px 0px rgba(125, 168, 212, 0.04), 0px 32px 56px 0px rgba(125, 168, 212, 0.08);
-
-    @include flexbox();
-    @include justify-content(space-between);
-    @include align-items(center);
-
-    @media #{$max575} {
-        @include flex-direction(column);
-        gap: 15px;
-    }
-
-    .tf-setup-header-left {
-        height: 48px;
-
-        img {
-            width: 44px;
-            height: 48px;
-        }
-    }
-
-    .tf-setup-header-right {
-        span {
-            color: #566676;
-            font-family: Inter;
-            font-size: 0.938rem;
-            font-style: normal;
-            font-weight: 400;
-            line-height: 24px; /* 160% */
-            a {
-                color: #003C79;
-                font-family: Inter;
-                font-size: 0.938rem;
-                font-style: normal;
-                font-weight: 400;
-                line-height: 24px;
-                text-decoration-line: underline;
-            }
-        }
-
-    }
+    @include setup-header.styles;
 }
 
 /*

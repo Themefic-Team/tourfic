@@ -29,6 +29,32 @@
             return [normalizedValue, singleDateAsRange ? normalizedValue : ''];
         }
 
+        function tfGetHotelSelectedExtras($container) {
+            let selectedExtras = [];
+            let selectedExtraQuantities = [];
+
+            $container.find('.tf-single-hotel-service').each(function () {
+                let $extra = $(this);
+                let $checkbox = $extra.find('input[name="extra_service"]');
+
+                if ($checkbox.is(':checked')) {
+                    let quantity = parseInt($extra.find('input[name="extra-quantity"]').val(), 10);
+
+                    selectedExtras.push($checkbox.val());
+                    selectedExtraQuantities.push(quantity > 0 ? quantity : 1);
+                }
+            });
+
+            return {
+                extras: selectedExtras,
+                quantities: selectedExtraQuantities
+            };
+        }
+
+        function tfIsHotelExtraQuantityControl($element) {
+            return $element.closest('.tf-single-hotel-service').closest('.tf-hotel-withoutpayment-booking, .tf-room-booking-popup').length > 0;
+        }
+
         /**
          * Hotel room availability ajax filter
          * @author Fida
@@ -40,21 +66,21 @@
             if ($.trim($('input[name=check-in-out-date]').val()) == '') {
 
                 if ($('#tf-required').length === 0) {
-                    if($('.tf_booking-dates .tf_label-row').length === 1){
-                        if(tf_params.hotel_single_template == 'design-3'){
+                    if ($('.tf_booking-dates .tf_label-row').length === 1) {
+                        if (tourficParams.hotel_single_template == 'design-3') {
                             $('.tf_booking-dates .tf_label-row').addClass('tf-date-required');
                             $('.tf-hotel-error-msg').show();
                         } else {
-                            $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required"><b>' + tf_params.field_required + '</b></span>');
+                            $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required"><b>' + tourficParams.field_required + '</b></span>');
                         }
-                    }else{
+                    } else {
                         $(".tf-check-in-out-date").trigger("click");
                     }
                 }
                 return;
             } else {
                 if ($('#tf-required').length === 1) {
-                    if(tf_params.hotel_single_template == 'design-3'){
+                    if (tourficParams.hotel_single_template == 'design-3') {
                         $('.tf_booking-dates .tf_label-row').removeClass('tf-date-required');
                         $('.tf-hotel-error-msg').hide();
                     } else {
@@ -85,7 +111,7 @@
             var room = $('#tf-single-hotel-avail').find('[name=room]').val() || 1;
 
             var data = {
-                action: 'tf_room_availability',
+                action: 'tourfic_room_availability',
                 tf_room_avail_nonce: tf_room_avail_nonce,
                 post_id: post_id,
                 adult: adult,
@@ -98,25 +124,25 @@
             };
 
             jQuery.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'post',
                 data: data,
                 beforeSend: function () {
                     $("#tf-single-hotel-avail .tf-submit").addClass('tf-btn-loading');
                 },
                 success: function (data) {
-                    if( $("#rooms").length > 0){
+                    if ($("#rooms").length > 0) {
                         $('html, body').animate({
                             scrollTop: $("#rooms").offset().top
                         }, 500);
                         $("#rooms").html(data);
                         $('.tf-room-filter').addClass('tf-filter-show');
                         $("#tf-single-hotel-avail .tf-submit").removeClass('tf-btn-loading');
-                     } else {
-                         notyf.error(tf_params.no_room_found);
-                         $("#tf-single-hotel-avail .tf-submit").removeClass('tf-btn-loading');
-                     }
-                 },
+                    } else {
+                        notyf.error(tourficParams.no_room_found);
+                        $("#tf-single-hotel-avail .tf-submit").removeClass('tf-btn-loading');
+                    }
+                },
                 error: function (data) {
                     console.log(data);
                 }
@@ -124,8 +150,8 @@
         }
 
         $(document).on('change', 'input[name=check-in-out-date]', function () {
-            if(tf_params.hotel_single_template == 'design-3'){
-                if($.trim($('input[name=check-in-out-date]').val()) !== '') {
+            if (tourficParams.hotel_single_template == 'design-3') {
+                if ($.trim($('input[name=check-in-out-date]').val()) !== '') {
                     $('.tf_booking-dates .tf_label-row').removeClass('tf-date-required');
                     $('.tf-hotel-error-msg').hide();
                 } else {
@@ -201,24 +227,29 @@
             var $this = $(this);
 
             var tf_room_booking_nonce = $("input[name=tf_room_booking_nonce]").val();
-            var post_id = $('input[name=post_id]').val();
-            var unique_id = $this.closest('.tf-room').find('input[name=unique_id]').val();
-            var room_id = $this.closest('.tf-room').find('input[name=room_id]').val();
-            var option_id = $this.closest('.tf-room').find('[name=option_id]').val();
-            var single_room = $this.closest('.tf-room').find('[name=single_room]').val();
+            var $roomForm = $this.closest('.tf-room');
+            var post_id = $roomForm.find('input[name=post_id]').val() || $('input[name=post_id]').val();
+            var unique_id = $roomForm.find('input[name=unique_id]').val();
+            var room_id = $roomForm.find('input[name=room_id]').val();
+            var option_id = $roomForm.find('[name=option_id]').val();
+            var single_room = $roomForm.find('[name=single_room]').val();
 
             var location = $('input[name=place]').val();
             // var adult = $('input[name=adult]').val();
             // var child = $('input[name=child]').val();
             var children_ages = $('input[name=children_ages]').val();
-            if(single_room == 1){
-                var check_in_out_date = $(this).closest('.tf-booking-form').find('input[name=check-in-out-date]').val();
-                var [check_in_date, check_out_date] = tfSplitDateRange(check_in_out_date);
-                var adult = $(this).closest('.tf-booking-form').find('input[name=adult]').val();
-                var child = $(this).closest('.tf-booking-form').find('input[name=childrens]').val();
-                var room = $(this).closest('.tf-booking-form').find('[name=room]').val();
-                var deposit = $(this).closest('.tf-room').find('input[name=make_deposit]').is(':checked');
-                
+            if (single_room == 1) {
+                var check_in_date = $roomForm.find('input[name=check_in_date]').val();
+                var check_out_date = $roomForm.find('input[name=check_out_date]').val();
+                if (!check_in_date || !check_out_date) {
+                    var check_in_out_date = $('#tf-single-hotel-avail').find('input[name=check-in-out-date]').val();
+                    [check_in_date, check_out_date] = tfSplitDateRange(check_in_out_date);
+                }
+                var adult = $roomForm.find('input[name=adult]').val() || $('#tf-single-hotel-avail').find('[name=adults]').val();
+                var child = $roomForm.find('input[name=child]').val() || $('#tf-single-hotel-avail').find('[name=children]').val() || 0;
+                var room = $roomForm.find('select[name=hotel_room_selected]').val() || $roomForm.find('[name=room]').val() || $('#tf-single-hotel-avail').find('[name=room]').val() || 1;
+                var deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
+
             } else {
                 var adult = $('input[name=adult]').val();
                 var child = $('input[name=child]').val();
@@ -226,21 +257,18 @@
                 var check_out_date = $('input[name=check_out_date]').val();
                 if ($(this).closest('.reserve').find('select[name=hotel_room_selected] option').filter(':selected').val()) {
                     var room = $(this).closest('.reserve').find('select[name=hotel_room_selected] option').filter(':selected').val();
-                    var deposit = $(this).closest('.tf-room').find('input[name=make_deposit]').is(':checked');
+                    var deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
                 } else {
                     var room = $("#hotel_room_number").val();
-                    var deposit = $this.closest('.tf-room').find('input[name=make_deposit]').is(':checked');
+                    var deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
                 }
             }
-            
+
             var airport_service = $this.closest('.tf-withoutpayment-popup').find('[name="airport_service"]').val();
 
-            let selectedExtras = [];
-            $($this.closest('.tf-withoutpayment-popup').find('input[name="extra_service"]:checked')).each(function() {
-                selectedExtras.push($(this).val());
-            });
+            let selectedExtraData = tfGetHotelSelectedExtras($this.closest('.tf-withoutpayment-popup'));
             var data = {
-                action: 'tf_hotel_booking',
+                action: 'tourfic_hotel_booking',
                 tf_room_booking_nonce: tf_room_booking_nonce,
                 post_id: post_id,
                 room_id: room_id,
@@ -255,19 +283,20 @@
                 room: room,
                 deposit: deposit,
                 airport_service: airport_service,
-                extra_service: selectedExtras
+                extra_service: selectedExtraData.extras,
+                hotel_extra_quantity: selectedExtraData.quantities
             };
-            $this.closest(".tf-booking-pagination").siblings(".tf-booking-content-summery").find( '.traveller-single-info input' ).each(function (index, element) {
+            $this.closest(".tf-booking-pagination").siblings(".tf-booking-content-summery").find('.traveller-single-info input').each(function (index, element) {
                 var element_name = $(element).attr("name");
-                data[ element_name ] = $(element).val();
-           })
+                data[element_name] = $(element).val();
+            })
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 beforeSend: function (data) {
-                    if(single_room == 1){
+                    if (single_room == 1) {
                         $('#tour_room_details_loader').show();
                     } else {
                         $this.block({
@@ -312,7 +341,8 @@
                 },
                 error: function (data) {
                     $('#tour_room_details_loader').hide();
-                    console.log(data);
+                    const errors = data.responseJSON && data.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) { notyf.error(message); });
                 },
 
             });
@@ -325,7 +355,7 @@
          * Fancybox
          */
 
-   
+
         $('[data-fancybox="hotel-vide"]').fancybox({
             loop: true,
             buttons: [
@@ -361,8 +391,8 @@
         $('[data-fancybox="hotel-gallery"]').fancybox({
             loop: true,
             touch: false
-        }); 
-  
+        });
+
 
         /**
          * Hotel slider
@@ -421,28 +451,28 @@
             let form = $(this),
                 submitBtn = form.find('button[type="submit"]'),
                 formData = new FormData(form[0]);
-            
-            formData.append('action', 'tf_hotel_search');
-            formData.append('_nonce', tf_params.nonce);
+
+            formData.append('action', 'tourfic_hotel_search');
+            formData.append('_nonce', tourficParams.nonce);
 
             if (formData.get('from') == null || formData.get('to') == null) {
-                formData.append('from', tf_params.tf_hotel_min_price);
-                formData.append('to', tf_params.tf_hotel_max_price);
+                formData.append('from', tourficParams.tf_hotel_min_price);
+                formData.append('to', tourficParams.tf_hotel_max_price);
             }
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: formData,
                 contentType: false,
                 processData: false,
                 beforeSend: function () {
-                    form.css({'pointer-events': 'none'});
+                    form.css({ 'pointer-events': 'none' });
                     submitBtn.addClass('tf-btn-loading');
                 },
                 success: function (response) {
                     let obj = JSON.parse(response);
-                    form.css({'pointer-events': 'all'});
+                    form.css({ 'pointer-events': 'all' });
                     submitBtn.removeClass('tf-btn-loading');
                     if (obj.status === 'error') {
                         notyf.error(obj.message);
@@ -478,7 +508,7 @@
                         inp.closest('input').nextElementSibling.value = source.dataset.slug;
                         setTimeout(() => {
                             closeAllLists();
-                        },100);
+                        }, 100);
                     });
                     a.appendChild(b);
                 }
@@ -531,7 +561,7 @@
                     b = document.createElement("DIV");
                     /*make the matching letters bold:*/
 
-                    b.innerHTML += tf_params.no_found;
+                    b.innerHTML += tourficParams.no_found;
                     /*insert a input field that will hold the current array item's value:*/
                     b.innerHTML += "<input type='hidden' value=''>";
                     /*execute a function when someone clicks on the item value (DIV element):*/
@@ -619,29 +649,29 @@
         $('#tf-destination-adv').on("click", function (e) {
             $(".tf-hotel-locations").addClass('tf-locations-show');
         });
-    
+
         $('#tf-destination-adv').on("keyup", function (e) {
             var location = $(this).val();
             $("#tf-place-destination").val(location);
         });
-    
+
         $('#tf-location').on("keyup", function (e) {
             var tf_location = $(this).val();
             $("#tf-search-hotel").val(tf_location);
         });
 
-    
+
         $('#ui-id-1').on("click", "li", function (e) {
-    
+
             var dest_name = $(this).attr("data-name");
             var dest_slug = $(this).attr("data-slug");
-    
+
             $(".tf-preview-destination").val(dest_name);
             $("#tf-place-destination").val(dest_slug);
-    
+
             setTimeout(function () {
                 $(".tf-hotel-locations").removeClass('tf-locations-show');
-            }, 100); 
+            }, 100);
         });
         $('body').on('click', function (event) {
             if (!$(event.target).closest("#tf-destination-adv, #ui-id-1").length) {
@@ -651,7 +681,7 @@
 
         // Hotel location autocomplete
         var hotel_location_input = document.getElementById("tf-location");
-        var hotel_locations = tf_params.locations;
+        var hotel_locations = tourficParams.locations;
         if (hotel_location_input) {
             tourfic_autocomplete(hotel_location_input, hotel_locations);
         }
@@ -663,21 +693,26 @@
         */
         const hotelPopupBooking = ($this) => {
 
-            var single_room = $this.closest('.tf-room').find('[name=single_room]').val();
+            var $roomForm = $this.closest('.tf-room');
+            var single_room = $roomForm.find('[name=single_room]').val();
             var tf_room_booking_nonce = $("input[name=tf_room_booking_nonce]").val();
-            var post_id = $('input[name=post_id]').val();
-            if(single_room == 1){
-                var check_in_out_date = $this.closest('.tf-booking-form').find('input[name=check-in-out-date]').val();
-                var [check_in_date, check_out_date] = tfSplitDateRange(check_in_out_date);
-                var adult = $this.closest('.tf-booking-form').find('input[name=adult]').val();
-                var child = $this.closest('.tf-booking-form').find('input[name=childrens]').val();
-                var room = $this.closest('.tf-booking-form').find('[name=room]').val();
-                var deposit = $this.closest('.tf-room').find('input[name=make_deposit]').is(':checked');
-                
+            var post_id = $roomForm.find('input[name=post_id]').val() || $('input[name=post_id]').val();
+            if (single_room == 1) {
+                var check_in_date = $roomForm.find('input[name=check_in_date]').val();
+                var check_out_date = $roomForm.find('input[name=check_out_date]').val();
+                if (!check_in_date || !check_out_date) {
+                    var check_in_out_date = $('#tf-single-hotel-avail').find('input[name=check-in-out-date]').val();
+                    [check_in_date, check_out_date] = tfSplitDateRange(check_in_out_date);
+                }
+                var adult = $roomForm.find('input[name=adult]').val() || $('#tf-single-hotel-avail').find('[name=adults]').val();
+                var child = $roomForm.find('input[name=child]').val() || $('#tf-single-hotel-avail').find('[name=children]').val() || 0;
+                var room = $roomForm.find('select[name=hotel_room_selected]').val() || $roomForm.find('[name=room]').val() || $('#tf-single-hotel-avail').find('[name=room]').val() || 1;
+                var deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
+
             } else {
                 var roomnumber = $this.closest('.reserve').find('select[name=hotel_room_selected]').val();
                 if (roomnumber == 0) {
-                    $this.closest('.tf-room').find('.roomselectissue').html('<span style="color:red">' + tf_pro_params.select_room + '</span>');
+                    $this.closest('.tf-room').find('.roomselectissue').html('<span style="color:red">' + tourficParams.select_room + '</span>');
                 } else {
                     $this.closest('.tf-room').find('.roomselectissue').html('');
                     $("#hotel_room_number").val(roomnumber);
@@ -698,21 +733,18 @@
                     var deposit = $this.closest('.tf-room').find("input[name=hotel_room_depo]").val();
                 }
             }
-            
-            var room_id = $this.closest('.tf-room').find('input[name=room_id]').val();
-            var unique_id = $this.closest('.tf-room').find('input[name=unique_id]').val();
-            var option_id = $this.closest('.tf-room').find('[name=option_id]').val();
-            var hotel_deposit = $this.closest('.tf-room').find('input[name=make_deposit]').is(':checked');
+
+            var room_id = $roomForm.find('input[name=room_id]').val();
+            var unique_id = $roomForm.find('input[name=unique_id]').val();
+            var option_id = $roomForm.find('[name=option_id]').val();
+            var hotel_deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
             var location = $('input[name=place]').val();
             var children_ages = $('input[name=children_ages]').val();
-            var airport_service = $this.closest('.tf-room').find('[name="airport_service"]').val();
+            var airport_service = $roomForm.find('[name="airport_service"]').val();
 
-            let selectedExtras = [];
-            $($this.closest('.tf-room').find('input[name="extra_service"]:checked')).each(function() {
-                selectedExtras.push($(this).val());
-            });
+            let selectedExtraData = tfGetHotelSelectedExtras($roomForm);
             var data = {
-                action: 'tf_hotel_booking_popup',
+                action: 'tourfic_hotel_booking_popup',
                 tf_room_booking_nonce: tf_room_booking_nonce,
                 post_id: post_id,
                 room_id: room_id,
@@ -727,18 +759,19 @@
                 room: room,
                 deposit: deposit,
                 airport_service: airport_service,
-                extras: selectedExtras
+                extras: selectedExtraData.extras,
+                hotel_extra_quantity: selectedExtraData.quantities
             };
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 beforeSend: function (data) {
                     $('#tour_room_details_loader').show();
                 },
                 complete: function (data) {
-                    if (single_room == 1){
+                    if (single_room == 1) {
                         $this.closest("form.tf-room").find(".tf-withoutpayment-booking").find('.tf-hotel-booking-content').show()
                     } else {
                         $this.closest(".room-submit-wrap").siblings(".tf-withoutpayment-booking").find('.tf-hotel-booking-content').show()
@@ -775,17 +808,17 @@
                         if ($('.tf-booking-traveller-info').length > 0) {
                             $('.tf-booking-traveller-info').html(response.hotel_booking_summery);
                         }
-                        if( ! $this.closest('form.tf-room').find('.tf-withoutpayment-booking').hasClass('show') ){
+                        if (!$this.closest('form.tf-room').find('.tf-withoutpayment-booking').hasClass('show')) {
                             $this.closest('form.tf-room').find('.tf-withoutpayment-booking').addClass('show');
                         }
-                        if (single_room == 1){
+                        if (single_room == 1) {
                             $this.closest("form.tf-room").find(".tf-withoutpayment-booking").find('.tf-control-pagination:first-child').show()
                         } else {
                             $this.closest(".room-submit-wrap").siblings(".tf-withoutpayment-booking").find('.tf-control-pagination:first-child').show()
                         }
                     }
 
-                    $('.tf-date-picker').each(function() {
+                    $('.tf-date-picker').each(function () {
                         let format = $(this).data('format') || "Y/m/d";
                         flatpickr(this, {
                             dateFormat: format
@@ -819,20 +852,33 @@
             // }
             var deposit = $this.find("input[name=hotel_room_depo]").val();
             var airport_service = $this.find('[name="airport_service"]').val();
-            let selectedExtras = [];
-            $($this.find('input[name="extra_service"]:checked')).each(function() {
-                selectedExtras.push($(this).val());
-            });
-            formData.append('action', 'tf_hotel_booking');
-            formData.append('_ajax_nonce', tf_params.nonce);
+            let selectedExtraData = tfGetHotelSelectedExtras($this);
+            formData.append('action', 'tourfic_hotel_booking');
+            formData.append('_ajax_nonce', tourficParams.nonce);
             formData.append('deposit', deposit);
             formData.append('airport_service', airport_service);
-            formData.append('extras', selectedExtras);
+            formData.append('extras', selectedExtraData.extras);
+            formData.append('hotel_extra_quantity', selectedExtraData.quantities);
 
 
             $.ajax({
+                success: function (data) {
+                    let response;
+                    try { response = typeof data === 'string' ? JSON.parse(data) : data; } catch (error) { response = null; }
+                    if (!response || response.status === 'error') {
+                        const errors = response && response.errors;
+                        (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) { notyf.error(message); });
+                        return;
+                    }
+                    if (response.without_payment === 'true') {
+                        $('.tf-withoutpayment-booking').removeClass('show');
+                        $this.find('.tf-withoutpayment-booking-confirm').addClass('show');
+                    } else if (response.redirect_to) {
+                        window.location.replace(response.redirect_to);
+                    }
+                },
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -848,13 +894,13 @@
                     $('.tf-notice-wrapper').html("").hide();
                 },
                 error: function (data) {
-                    console.log(data);
+                    $('#tour_room_details_loader').hide();
+                    const errors = data.responseJSON && data.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) { notyf.error(message); });
                 },
                 complete: function (data) {
-                    $this.unblock()
+                    $this.unblock();
                     $('#tour_room_details_loader').hide();
-                    $('.tf-withoutpayment-booking').removeClass('show');
-                    $this.find('.tf-withoutpayment-booking-confirm').addClass('show');
                 },
             })
         });
@@ -866,15 +912,58 @@
 
             $('input[name=option_id').val(room_option_id);
 
-            if(window.innerWidth <= 768){
+            if (window.innerWidth <= 768) {
                 $('.tf-room-booking-form.tf-room .tf-hotel-booking-popup-btn').trigger('click');
             } else {
                 $('.tf-room-booking-form.tf-room .tf-hotel-booking-popup-btn').trigger('click');
             }
         });
 
-        $(document).on("change", "[name='airport_service'], [name='extra_service']", function (e) {
+        $(document).on("change", "input[name='extra_service']", function (e) {
+            var $extra = $(this).closest('.tf-single-hotel-service');
+
+            if ($(this).is(':checked')) {
+                $extra.find(".tf_quantity-acrselection").addClass('quantity-active');
+            } else {
+                $extra.find(".tf_quantity-acrselection").removeClass('quantity-active');
+            }
+        });
+
+        $(document).on("click", ".tf-single-hotel-service .quanity-acr-inc, .tf-single-hotel-service .quanity-acr-dec", function (e) {
+            if (!tfIsHotelExtraQuantityControl($(this))) {
+                return;
+            }
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            var $input = $(this).parent().find('input');
+            var min = $input.attr('min') ? parseInt($input.attr('min'), 10) : 1;
+            var max = $input.attr('max') ? parseInt($input.attr('max'), 10) : 999;
+            var step = $input.attr('step') ? parseInt($input.attr('step'), 10) : 1;
+            var value = parseInt($input.val(), 10);
+
+            if (!value) {
+                value = min;
+            }
+
+            if ($(this).hasClass('quanity-acr-inc') && value < max) {
+                value += step;
+            }
+
+            if ($(this).hasClass('quanity-acr-dec') && value > min) {
+                value -= step;
+            }
+
+            $input.val(value).change().blur();
+        });
+
+        $(document).on("change", "[name='airport_service'], [name='extra_service'], input[name='extra-quantity']", function (e) {
             var $this = $(this);
+
+            if ($this.is("input[name='extra-quantity']") && !tfIsHotelExtraQuantityControl($this)) {
+                return;
+            }
 
             hotelPopupBooking($this);
         });
@@ -895,27 +984,27 @@
         });
 
         if ($('#hotel-location').length) {
-            const map = L.map('hotel-location').setView([tf_params.single_hotel_data.address_latitude, tf_params.single_hotel_data.address_longitude], tf_params.single_hotel_data.address_zoom);
+            const map = L.map('hotel-location').setView([tourficParams.single_hotel_data.address_latitude, tourficParams.single_hotel_data.address_longitude], tourficParams.single_hotel_data.address_zoom);
 
             const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">' + tf_params.open_street_map_text + '</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + tourficParams.open_street_map_text + '</a>'
             }).addTo(map);
 
-            const marker = L.marker([tf_params.single_hotel_data.address_latitude, tf_params.single_hotel_data.address_longitude], {alt: tf_params.single_hotel_data.address}).addTo(map)
-                .bindPopup(tf_params.single_hotel_data.address);
+            const marker = L.marker([tourficParams.single_hotel_data.address_latitude, tourficParams.single_hotel_data.address_longitude], { alt: tourficParams.single_hotel_data.address }).addTo(map)
+                .bindPopup(tourficParams.single_hotel_data.address);
         }
 
         if ($('#mobile-hotel-location').length) {
-            const mapMobile = L.map('mobile-hotel-location').setView([tf_params.single_hotel_data.address_latitude, tf_params.single_hotel_data.address_longitude], tf_params.single_hotel_data.address_zoom);
+            const mapMobile = L.map('mobile-hotel-location').setView([tourficParams.single_hotel_data.address_latitude, tourficParams.single_hotel_data.address_longitude], tourficParams.single_hotel_data.address_zoom);
 
             const tilesMobile = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">' + tf_params.open_street_map_text + '</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + tourficParams.open_street_map_text + '</a>'
             }).addTo(mapMobile);
 
-            const markerMobile = L.marker([tf_params.single_hotel_data.address_latitude, tf_params.single_hotel_data.address_longitude], {alt: tf_params.single_hotel_data.address}).addTo(map)
-                .bindPopup(tf_params.single_hotel_data.address);
+            const markerMobile = L.marker([tourficParams.single_hotel_data.address_latitude, tourficParams.single_hotel_data.address_longitude], { alt: tourficParams.single_hotel_data.address }).addTo(map)
+                .bindPopup(tourficParams.single_hotel_data.address);
         }
     });
 

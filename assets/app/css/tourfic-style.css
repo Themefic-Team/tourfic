@@ -612,19 +612,6 @@ body .tf-car-archive-result .tf-heading p {
 .page-template-tf-search .tf-car-archive-result .tf-car-result,
 body .tf-car-archive-result .tf-car-result {
   flex-wrap: wrap;
-  /*.tf_posts_navigation{
-      width: 100%;
-      .page-numbers{
-          background: $color-brand-lite;
-          color: $color-text;
-          border-radius: 8px;
-          border: 1px solid $color-border-lite;
-          &.current{
-              background: $color-primary;
-              color: $color-text;
-          }
-      }
-  }*/
 }
 .post-type-archive-tf_carrental .tf-car-archive-result .tf-car-result .tf-single-car-view,
 .tax-carrental_location .tf-car-archive-result .tf-car-result .tf-single-car-view,
@@ -1018,9 +1005,6 @@ body .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car
 .page-template-tf-search .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
 body .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details {
   width: calc(100% - 280px);
-  display: flex;
-  padding: 24px;
-  justify-content: space-between;
 }
 @media only screen and (max-width: 1024px) {
   .post-type-archive-tf_carrental .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
@@ -1031,6 +1015,16 @@ body .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car
   body .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details {
     width: calc(100% - 200px);
   }
+}
+.post-type-archive-tf_carrental .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
+.tax-carrental_location .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
+.tax-carrental_brand .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
+.tax-carrental_category .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
+.page-template-tf-search .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
+body .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details {
+  display: flex;
+  padding: 24px;
+  justify-content: space-between;
 }
 @media only screen and (max-width: 1024px) {
   .post-type-archive-tf_carrental .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
@@ -1120,6 +1114,26 @@ body .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car
 .page-template-tf-search .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details .tf-booking-btn button,
 body .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details .tf-booking-btn button {
   margin-top: auto;
+}
+.post-type-archive-tf_carrental .tf-car-archive-result .tf-car-result,
+.tax-carrental_location .tf-car-archive-result .tf-car-result,
+.tax-carrental_brand .tf-car-archive-result .tf-car-result,
+.tax-carrental_category .tf-car-archive-result .tf-car-result,
+.page-template-tf-search .tf-car-archive-result .tf-car-result,
+body .tf-car-archive-result .tf-car-result {
+  /*.tf_posts_navigation{
+      width: 100%;
+      .page-numbers{
+          background: $color-brand-lite;
+          color: $color-text;
+          border-radius: 8px;
+          border: 1px solid $color-border-lite;
+          &.current{
+              background: $color-primary;
+              color: $color-text;
+          }
+      }
+  }*/
 }
 .post-type-archive-tf_carrental .tf-car-archive-result.tf-car-lists-widgets,
 .tax-carrental_location .tf-car-archive-result.tf-car-lists-widgets,
@@ -1588,7 +1602,8 @@ h3.section-heading {
   margin-bottom: 5px;
   display: inline-block;
 }
-.tf-title-area .tf-title-wrap .tf-title-left .tf-map-link i, .tf-title-area .tf-title-wrap .tf-title-left .tf-map-link svg {
+.tf-title-area .tf-title-wrap .tf-title-left .tf-map-link i,
+.tf-title-area .tf-title-wrap .tf-title-left .tf-map-link svg {
   margin-right: 4px;
 }
 .tf-title-area .tf-title-wrap .tf-title-left .tf-map-link .tf-d-ib {
@@ -3023,9 +3038,6 @@ li.tf-filter-item {
 .tf-withoutpayment-booking .tf-withoutpayment-popup,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup {
   width: 776px;
-  background-color: #F5FAFF;
-  border-radius: 16px;
-  text-align: left;
 }
 @media only screen and (max-width: 768px) {
   .tf-withoutpayment-booking .tf-withoutpayment-popup,
@@ -3033,6 +3045,12 @@ li.tf-filter-item {
     width: 100%;
     margin: 0 10px;
   }
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup {
+  background-color: #F5FAFF;
+  border-radius: 16px;
+  text-align: left;
 }
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-single-hotel-service label,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-single-hotel-service label {
@@ -3210,13 +3228,6 @@ li.tf-filter-item {
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery {
   display: flex;
-  padding: 0px 16px;
-  align-items: flex-start;
-  align-content: flex-start;
-  gap: 24px;
-  align-self: stretch;
-  flex-wrap: wrap;
-  justify-content: space-between;
 }
 @media only screen and (max-width: 768px) {
   .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery,
@@ -3231,6 +3242,16 @@ li.tf-filter-item {
   .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery {
     max-height: 280px;
   }
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery {
+  padding: 0px 16px;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 24px;
+  align-self: stretch;
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content {
@@ -3273,6 +3294,168 @@ li.tf-filter-item {
   padding: 8px;
   border-radius: 5px;
   margin-bottom: 24px;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #808080;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service:last-child,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service label,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  cursor: pointer;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio {
+  position: relative;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio input,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio input {
+  display: none;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio .tf-checkmark,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio .tf-checkmark {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  border: 1px solid #808080;
+  background: #ffffff;
+  cursor: pointer;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio .tf-checkmark::after,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio .tf-checkmark::after {
+  content: "";
+  position: absolute;
+  display: none;
+  left: 6px;
+  top: 2px;
+  width: 4px;
+  height: 9px;
+  border: solid var(--tf-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio input:checked ~ .tf-checkmark,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio input:checked ~ .tf-checkmark {
+  border-color: var(--tf-primary);
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio input:checked ~ .tf-checkmark::after,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-radio input:checked ~ .tf-checkmark::after {
+  display: block;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-content h5,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-content h5 {
+  color: var(--tf-text-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-content p,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf-service-content p {
+  color: var(--tf-text-paragraph);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection {
+  display: none;
+  width: auto;
+  max-width: 280px;
+  margin: 10px 0 0 28px;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection.quantity-active,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection.quantity-active {
+  display: block;
+}
+@media only screen and (max-width: 575.98px) {
+  .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection,
+  .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection {
+    max-width: none;
+    margin-left: 0;
+  }
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-fields,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-fields {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--tf-brand-lite);
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-label,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-label {
+  color: var(--tf-text-heading);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-select,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-dec,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-inc,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-dec,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection .quanity-acr-inc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--tf-primary);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--tf-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection input[type=number],
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection input[type=number] {
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #808080;
+  border-radius: 4px;
+  box-shadow: none;
+  background: #ffffff;
+  color: var(--tf-text-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection input::-webkit-outer-spin-button,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection input::-webkit-inner-spin-button,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection input::-webkit-outer-spin-button,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-service .tf-single-hotel-service .tf_quantity-acrselection input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra,
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller,
@@ -3457,7 +3640,8 @@ li.tf-filter-item {
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-extra .tf_quantity-acrselection .quanity-acr-select {
   justify-content: flex-end;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-extra .tf_quantity-acrselection .quanity-acr-dec, .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-extra .tf_quantity-acrselection .quanity-acr-inc,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-extra .tf_quantity-acrselection .quanity-acr-dec,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-extra .tf_quantity-acrselection .quanity-acr-inc,
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-extra .tf_quantity-acrselection .quanity-acr-dec,
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-extra .tf_quantity-acrselection .quanity-acr-inc,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-extra .tf_quantity-acrselection .quanity-acr-dec,
@@ -3508,109 +3692,190 @@ li.tf-filter-item {
   -webkit-appearance: none;
   margin: 0;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller,
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller {
-  padding-bottom: 16px;
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller {
+  height: auto;
+  max-height: 320px;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller h4,
+@media only screen and (max-width: 768px) {
+  .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller,
+  .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller {
+    max-height: none;
+  }
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-traveller-info-box,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-traveller-info-box {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-traveller-group,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-traveller-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-traveller-group-title,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-traveller-group-title {
+  color: var(--tf-text-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller {
+  padding: 16px;
+  border: 1px solid var(--tf-border-lite);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+}
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller h4,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller h4,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller h4 {
   color: var(--tf-text-heading);
   font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 14px;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info,
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
 }
 @media only screen and (max-width: 575.98px) {
-  .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info,
   .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info,
-  .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info,
   .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info {
     grid-template-columns: repeat(1, 1fr);
   }
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info,
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
   width: 100%;
+  min-width: 0;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info label,
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info label,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info label,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info label {
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info > label,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info > label {
   color: var(--tf-text-paragraph);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=text],
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=email],
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date],
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info select,
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=text],
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=email],
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date],
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=file],
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info select,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=text],
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=email],
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date],
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info select,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=text],
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=email],
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date],
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=file],
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info select {
-  border-radius: 4px;
-  border: 0.5px solid #808080;
-  background: transparent;
-  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
-  height: 32px;
   width: 100%;
-  padding: 0 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--tf-border-lite);
+  border-radius: 6px;
+  background: var(--tf-filling-background);
+  color: var(--tf-text-heading);
+  box-shadow: none;
+  font-size: 0.938rem;
+  line-height: 1.35;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date],
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=text]::placeholder,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=email]::placeholder,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=text]::placeholder,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=email]::placeholder {
+  color: var(--tf-text-lite);
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .tf-date-picker.flatpickr-input::placeholder,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .tf-date-picker.flatpickr-input::placeholder {
+  color: var(--tf-text-heading) !important;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=text]:focus,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=email]:focus,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date]:focus,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=file]:focus,
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info select:focus,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=text]:focus,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=email]:focus,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date]:focus,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=file]:focus,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info select:focus {
+  border-color: var(--tf-primary);
+  background: #ffffff;
+  box-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--tf-primary) 16%, transparent);
+  outline: none;
+}
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date],
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date],
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=date] {
   text-transform: uppercase;
-  font-size: 0.813rem;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=checkbox],
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=radio],
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=checkbox],
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=radio],
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=checkbox],
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=radio],
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=checkbox],
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=radio] {
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=file],
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=file] {
+  padding: 8px;
+  color: var(--tf-text-paragraph);
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=file]::file-selector-button,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=file]::file-selector-button {
+  min-height: 28px;
+  margin-right: 10px;
+  padding: 5px 10px;
+  border: 1px solid var(--tf-primary);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--tf-primary);
+  font-size: 0.813rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .tf-single-checkbox,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .tf-single-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .tf-single-checkbox label,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .tf-single-checkbox label {
+  color: var(--tf-text-paragraph);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
   margin: 0;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info .error-text.error-visible,
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .error-text.error-visible,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .traveller-info .traveller-single-info .error-text.error-visible,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .error-text.error-visible {
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=checkbox],
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=radio],
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=checkbox],
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info input[type=radio] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--tf-primary);
+}
+.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .error-text,
+.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .traveller-info .traveller-single-info .error-text {
+  min-height: 0;
   color: #ff6055;
   font-size: 0.813rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
-.tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .billing-details,
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .billing-details,
-.tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .billing-details,
 .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .billing-details {
   grid-template-columns: repeat(2, 1fr);
 }
 @media only screen and (max-width: 575.98px) {
-  .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .billing-details,
   .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .billing-details,
-  .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-extra .tf-single-tour-traveller .billing-details,
   .tf-withoutpayment-booking-confirm .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-traveller .tf-single-tour-traveller .billing-details {
     grid-template-columns: repeat(1, 1fr);
   }
@@ -3667,7 +3932,8 @@ li.tf-filter-item {
   color: var(--tf-text-heading);
   font-size: 16px;
   font-weight: 500;
-  line-height: 20px; /* 125% */
+  line-height: 20px;
+  /* 125% */
   margin: 0;
 }
 .tf-withoutpayment-booking .tf-withoutpayment-popup .tf-booking-content-summery .tf-booking-content .tf-booking-content-package .tf-single-package .tf-package-content .tf-pacakge-persons .tf-pacakge-times .tf-package-time,
@@ -6131,13 +6397,13 @@ div#tf-destinationautocomplete-list div:before {
   width: auto;
   max-width: 50%;
 }
-.single-tour-wrap .single-tour-inner .tourfic-single-right .sr_rooms_table_block .room_details .featuredRooms .roomrow_flex .roomName_flex .tf-archive-desc {
-  margin: 0;
-  padding: 0;
-}
 .single-tour-wrap .single-tour-inner .tourfic-single-right .sr_rooms_table_block .room_details .featuredRooms .roomrow_flex .roomName_flex .tf-archive-desc li {
   display: inline-block;
   margin-right: 7px;
+}
+.single-tour-wrap .single-tour-inner .tourfic-single-right .sr_rooms_table_block .room_details .featuredRooms .roomrow_flex .roomName_flex .tf-archive-desc {
+  margin: 0;
+  padding: 0;
 }
 .single-tour-wrap .single-tour-inner .tourfic-single-right .sr_rooms_table_block .room_details .featuredRooms .roomrow_flex .roomName_flex .tf-archive-desc i {
   color: #198754;
@@ -6246,7 +6512,6 @@ div#tf-destinationautocomplete-list div:before {
   padding: 6px 10px;
   border-radius: 4px;
   margin: 5px;
-  /* Style the tf-checkmark/indicator */
 }
 @media only screen and (max-width: 768px) {
   .tf_widget ul li.tf-filter-item {
@@ -6309,6 +6574,9 @@ div#tf-destinationautocomplete-list div:before {
 .tf_widget ul li.tf-filter-item label input:checked ~ .tf-checkmark:after {
   display: block;
 }
+.tf_widget ul li.tf-filter-item {
+  /* Style the tf-checkmark/indicator */
+}
 .tf_widget ul li.tf-filter-item label .tf-checkmark:after {
   left: 6px;
   top: 3px;
@@ -6354,7 +6622,6 @@ div#tf-destinationautocomplete-list div:before {
   list-style: none;
   flex-wrap: wrap;
   margin: 0 0 16px 0;
-  /* Style the tf-checkmark/indicator */
 }
 .tf-room-filter .tf-room-checkbox label {
   position: relative;
@@ -6391,6 +6658,9 @@ div#tf-destinationautocomplete-list div:before {
 }
 .tf-room-filter .tf-room-checkbox label input:checked ~ .tf-checkmark:after {
   display: block;
+}
+.tf-room-filter .tf-room-checkbox {
+  /* Style the tf-checkmark/indicator */
 }
 .tf-room-filter .tf-room-checkbox label .tf-checkmark:after {
   left: 6px;
@@ -7800,17 +8070,14 @@ div#tf-destinationautocomplete-list div:before {
   padding: 0 !important;
 }
 
-.fancybox-container {
-  /* Hotel details */
-  /* Template - Default */
-  /* Template - Design 1 */
-  /* Template - Design 2 */
-}
 .fancybox-container .tf-archive-details .tf-archive-top .tf-archive-view li.tf-archive-view-item {
   display: none;
 }
 .fancybox-container .tf-archive-details-wrap {
   position: relative;
+}
+.fancybox-container {
+  /* Hotel details */
 }
 .fancybox-container .tf-archive-details {
   display: -webkit-box;
@@ -8505,6 +8772,9 @@ div#tf-destinationautocomplete-list div:before {
   display: none;
   text-decoration: none;
 }
+.fancybox-container {
+  /* Template - Default */
+}
 .fancybox-container .single-tour-wrap .single-tour-inner {
   padding: 8px;
 }
@@ -8550,6 +8820,9 @@ div#tf-destinationautocomplete-list div:before {
 .fancybox-container .single-tour-wrap .single-tour-inner .tourfic-single-right .sr_rooms_table_block .room_details .featuredRooms .roomrow_flex .roomPrice.roomPrice_flex.sr_discount {
   max-width: 100%;
 }
+.fancybox-container {
+  /* Template - Design 1 */
+}
 .fancybox-container .tf-search-results-list .tf-item-card .tf-item-featured {
   flex-basis: 150px;
 }
@@ -8579,6 +8852,9 @@ div#tf-destinationautocomplete-list div:before {
 }
 .fancybox-container .tf-search-results-list .tf-pagination-bar #tf_posts_navigation_bar {
   margin-top: 0;
+}
+.fancybox-container {
+  /* Template - Design 2 */
 }
 .fancybox-container .tf-available-room {
   background: var(--tf-brand-lite);
@@ -10266,7 +10542,6 @@ div#tf-destinationautocomplete-list div:before {
   padding-right: 8px;
   scrollbar-width: thin;
   scrollbar-color: #aaa #eee;
-  /* Chrome, Edge, and Safari */
 }
 @media only screen and (max-width: 1024px) {
   .post-type-archive-tf_carrental .tf-archive-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content,
@@ -10288,6 +10563,14 @@ div#tf-destinationautocomplete-list div:before {
     flex-wrap: nowrap;
     max-height: 300px;
   }
+}
+.post-type-archive-tf_carrental .tf-archive-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content,
+.tax-carrental_location .tf-archive-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content,
+.tax-carrental_brand .tf-archive-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content,
+.tax-carrental_category .tf-archive-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content,
+.page-template-tf-search .tf-archive-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content,
+.single-tf_carrental .tf-single-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content {
+  /* Chrome, Edge, and Safari */
 }
 .post-type-archive-tf_carrental .tf-archive-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content *::-webkit-scrollbar,
 .tax-carrental_location .tf-archive-template__one .tf-car-booking-popup .tf-booking-popup-warp .tf-booking-content-wraper .tf-protection-content *::-webkit-scrollbar,
@@ -13259,7 +13542,6 @@ div#tf-destinationautocomplete-list div:before {
 .tf-archive-listing__one,
 .tf-archive-template__one {
   position: relative;
-  /* Carrental archive listing */
 }
 @media only screen and (max-width: 575.98px) {
   .tf-archive-listing__one .tf-archive-head,
@@ -13986,6 +14268,10 @@ div#tf-destinationautocomplete-list div:before {
   background: var(--tf-primary);
   color: #ffffff;
 }
+.tf-archive-listing__one,
+.tf-archive-template__one {
+  /* Carrental archive listing */
+}
 .tf-archive-listing__one .tf-car-archive-result,
 .tf-archive-template__one .tf-car-archive-result {
   width: calc(100% - 390px);
@@ -14037,19 +14323,6 @@ div#tf-destinationautocomplete-list div:before {
 .tf-archive-listing__one .tf-car-archive-result .tf-car-result,
 .tf-archive-template__one .tf-car-archive-result .tf-car-result {
   flex-wrap: wrap;
-  /*  .tf_posts_navigation{
-       width: 100%;
-       .page-numbers{
-           background: $color-brand-lite;
-           color: $color-text;
-           border-radius: 8px;
-           border: 1px solid $color-border-lite;
-           &.current{
-               background: $color-primary;
-               color: $color-text;
-           }
-       }
-   } */
 }
 .tf-archive-listing__one .tf-car-archive-result .tf-car-result .tf-single-car-view,
 .tf-archive-template__one .tf-car-archive-result .tf-car-result .tf-single-car-view {
@@ -14311,15 +14584,18 @@ div#tf-destinationautocomplete-list div:before {
 .tf-archive-listing__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
 .tf-archive-template__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details {
   width: calc(100% - 280px);
-  display: flex;
-  padding: 24px;
-  justify-content: space-between;
 }
 @media only screen and (max-width: 1024px) {
   .tf-archive-listing__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
   .tf-archive-template__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details {
     width: calc(100% - 200px);
   }
+}
+.tf-archive-listing__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
+.tf-archive-template__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details {
+  display: flex;
+  padding: 24px;
+  justify-content: space-between;
 }
 @media only screen and (max-width: 1024px) {
   .tf-archive-listing__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details,
@@ -14369,6 +14645,22 @@ div#tf-destinationautocomplete-list div:before {
 .tf-archive-listing__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details .tf-booking-btn button,
 .tf-archive-template__one .tf-car-archive-result .tf-car-result.list-view .tf-single-car-view .tf-car-details .tf-booking-btn button {
   margin-top: auto;
+}
+.tf-archive-listing__one .tf-car-archive-result .tf-car-result,
+.tf-archive-template__one .tf-car-archive-result .tf-car-result {
+  /*  .tf_posts_navigation{
+       width: 100%;
+       .page-numbers{
+           background: $color-brand-lite;
+           color: $color-text;
+           border-radius: 8px;
+           border: 1px solid $color-border-lite;
+           &.current{
+               background: $color-primary;
+               color: $color-text;
+           }
+       }
+   } */
 }
 .tf-archive-listing__one .tf-car-archive-result .tf-car-result .tf-pagination-bar,
 .tf-archive-template__one .tf-car-archive-result .tf-car-result .tf-pagination-bar {
@@ -14805,8 +15097,6 @@ div#tf-destinationautocomplete-list div:before {
   overflow: hidden;
   overflow-y: scroll;
   height: inherit;
-  /* Track */
-  /* Handle */
 }
 .tf-single-template__two .tf-scroll-bar::-webkit-scrollbar,
 .tf-archive-template__two .tf-scroll-bar::-webkit-scrollbar,
@@ -14814,11 +15104,23 @@ div#tf-destinationautocomplete-list div:before {
 .page-template-tf-search__two .tf-scroll-bar::-webkit-scrollbar {
   width: 8px;
 }
+.tf-single-template__two .tf-scroll-bar,
+.tf-archive-template__two .tf-scroll-bar,
+.tf-archive-listing__two .tf-scroll-bar,
+.page-template-tf-search__two .tf-scroll-bar {
+  /* Track */
+}
 .tf-single-template__two .tf-scroll-bar::-webkit-scrollbar-track,
 .tf-archive-template__two .tf-scroll-bar::-webkit-scrollbar-track,
 .tf-archive-listing__two .tf-scroll-bar::-webkit-scrollbar-track,
 .page-template-tf-search__two .tf-scroll-bar::-webkit-scrollbar-track {
   background: var(--tf-brand-lite);
+}
+.tf-single-template__two .tf-scroll-bar,
+.tf-archive-template__two .tf-scroll-bar,
+.tf-archive-listing__two .tf-scroll-bar,
+.page-template-tf-search__two .tf-scroll-bar {
+  /* Handle */
 }
 .tf-single-template__two .tf-scroll-bar::-webkit-scrollbar-thumb,
 .tf-archive-template__two .tf-scroll-bar::-webkit-scrollbar-thumb,
@@ -17951,7 +18253,8 @@ div#tf-destinationautocomplete-list div:before {
   padding: 16px 32px;
   font-size: 1rem;
 }
-.tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form input[type=text], .tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form textarea {
+.tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form input[type=text],
+.tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form textarea {
   border: 1px solid var(--tf-border-lite);
   padding: 8px;
   color: var(--tf-text-paragraph);
@@ -18324,6 +18627,8 @@ div#tf-destinationautocomplete-list div:before {
   flex-direction: row;
   gap: 15px;
   min-height: 150px;
+  height: auto;
+  box-sizing: border-box;
 }
 @media only screen and (max-width: 768px) {
   .tf-single-template__two .tf-reviews-wrapper .tf-reviews-slider .tf-reviews-item {
@@ -18631,7 +18936,8 @@ div#tf-destinationautocomplete-list div:before {
   color: var(--tf-text-paragraph);
   padding: 0px;
 }
-.tf-single-template__two .tf-search-date-wrapper .acr-dec svg path, .tf-single-template__two .tf-search-date-wrapper .acr-dec svg rect,
+.tf-single-template__two .tf-search-date-wrapper .acr-dec svg path,
+.tf-single-template__two .tf-search-date-wrapper .acr-dec svg rect,
 .tf-single-template__two .tf-search-date-wrapper .acr-inc svg path,
 .tf-single-template__two .tf-search-date-wrapper .acr-inc svg rect {
   fill: var(--tf-text-paragraph);
@@ -21926,7 +22232,8 @@ div#tf-destinationautocomplete-list div:before {
 .single-tf_room .tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form .tf-review-submit .tf_btn:hover {
   box-shadow: 0 40px 40px 0 color-mix(in srgb, var(--tf-links-color, var(--tf-primary)) 16%, transparent), 0 32px 32px 0 color-mix(in srgb, var(--tf-links-color, var(--tf-primary)) 14%, transparent), 0 24px 24px 0 color-mix(in srgb, var(--tf-links-color, var(--tf-primary)) 12%, transparent), 0 20px 20px 0 color-mix(in srgb, var(--tf-links-color, var(--tf-primary)) 10%, transparent), 0 16px 16px 0 color-mix(in srgb, var(--tf-links-color, var(--tf-primary)) 8%, transparent), 0 12px 12px 0 color-mix(in srgb, var(--tf-links-color, var(--tf-primary)) 6%, transparent), 0 8px 8px 0 color-mix(in srgb, var(--tf-links-color, var(--tf-primary)) 4%, transparent), 0 4px 4px 0 color-mix(in srgb, var(--tf-links-color, var(--tf-primary)) 2%, transparent);
 }
-.single-tf_room .tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form input[type=text], .single-tf_room .tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form textarea {
+.single-tf_room .tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form input[type=text],
+.single-tf_room .tf-single-template__two .tf-review-form-wrapper .tf-review-form-container form textarea {
   border: 1px solid var(--tf-border-lite);
   padding: 8px;
   color: var(--tf-text-paragraph);
@@ -22461,7 +22768,6 @@ div#tf-destinationautocomplete-list div:before {
 .tf-archive-listing__three,
 .tf-archive-template__three {
   /* Search form */
-  /* Hotel details */
 }
 .tf-archive-listing__three .tf-archive-search-form,
 .tf-archive-template__three .tf-archive-search-form {
@@ -22840,6 +23146,10 @@ div#tf-destinationautocomplete-list div:before {
   .tf-archive-template__three .tf-booking-form-submit {
     margin-left: 0;
   }
+}
+.tf-archive-listing__three,
+.tf-archive-template__three {
+  /* Hotel details */
 }
 .tf-archive-listing__three .tf-archive-details-wrap,
 .tf-archive-template__three .tf-archive-details-wrap {

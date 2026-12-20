@@ -36,7 +36,7 @@ class Pricing {
 		$this->meta = self::get_normalized_meta( $this->apt_id );
 	}
 
-	private static function get_normalized_meta( $apt_id ) {
+	public static function get_normalized_meta( $apt_id ) {
 		$meta = get_post_meta( $apt_id, 'tf_apartment_opt', true );
 		$meta = is_array( $meta ) ? $meta : array();
 
@@ -49,11 +49,11 @@ class Pricing {
 			$meta['pricing_type'] = '1' === (string) $legacy_meta['pricing_by'] ? 'per_night' : 'per_person';
 		}
 
-		if ( empty( $meta['price_per_night'] ) && isset( $legacy_meta['per_night_price'] ) && '' !== (string) $legacy_meta['per_night_price'] ) {
+		if ( ( ! isset( $meta['price_per_night'] ) || '' === $meta['price_per_night'] ) && isset( $legacy_meta['per_night_price'] ) && is_scalar( $legacy_meta['per_night_price'] ) && '' !== (string) $legacy_meta['per_night_price'] ) {
 			$meta['price_per_night'] = $legacy_meta['per_night_price'];
 		}
 
-		if ( empty( $meta['adult_price'] ) && isset( $legacy_meta['adult_price'] ) && '' !== (string) $legacy_meta['adult_price'] ) {
+		if ( ( ! isset( $meta['adult_price'] ) || '' === $meta['adult_price'] ) && isset( $legacy_meta['adult_price'] ) && is_scalar( $legacy_meta['adult_price'] ) && '' !== (string) $legacy_meta['adult_price'] ) {
 			$meta['adult_price'] = $legacy_meta['adult_price'];
 		}
 
@@ -165,21 +165,17 @@ class Pricing {
 		$total_person = !empty( $this->persons ) ? array_sum( $this->persons ) : 0;
 		$additional_fees = !empty( Helper::tf_data_types($meta["additional_fees"]) ) ? Helper::tf_data_types($meta["additional_fees"]) : array();
 		
-		// if free version
 		$additional_fee = ! empty( $meta["additional_fee"] ) ? $meta["additional_fee"] : 0;
 		$additional_fee_type   = ! empty( $meta["fee_type"] ) ? $meta["fee_type"] : '';
 
-
-		if ( function_exists( 'is_tf_pro' ) && is_tf_pro() ) {
-			if( count($additional_fees) > 0 ) {
-				foreach($additional_fees as $fee) {
-					if($fee['fee_type'] == 'per_night') {
-						$this->all_fees += $fee['additional_fee'] * $total_days;
-					} else if($fee['fee_type'] == 'per_person') {
-						$this->all_fees += $fee['additional_fee'] * $total_person;
-					} else {
-						$this->all_fees += $fee['additional_fee'];
-					}
+		if( count($additional_fees) > 0 ) {
+			foreach($additional_fees as $fee) {
+				if($fee['fee_type'] == 'per_night') {
+					$this->all_fees += $fee['additional_fee'] * $total_days;
+				} else if($fee['fee_type'] == 'per_person') {
+					$this->all_fees += $fee['additional_fee'] * $total_person;
+				} else {
+					$this->all_fees += $fee['additional_fee'];
 				}
 			}
 		} else {
@@ -230,9 +226,9 @@ class Pricing {
 
 		if( !empty($discount_arr) ) {
 			if($discount_arr['discount_type'] == 'fixed') {
-				$price = (int) $price - (int) $discount_arr['discount_amount'];
+				$price = (float) $price - (float) $discount_arr['discount_amount'];
 			} else if($discount_arr['discount_type'] == 'percent') {
-				$price = (int) $price - ( (int) $price * (int) $discount_arr['discount_amount'] ) / 100;
+				$price = (float) $price - ( (float) $price * (float) $discount_arr['discount_amount'] ) / 100;
 			}
 		}
 
@@ -305,7 +301,7 @@ class Pricing {
 		$pricing_type        = ! empty( $meta['pricing_type'] ) ? $meta['pricing_type'] : 'per_night';
 		$adult_price         = ! empty( $meta['adult_price'] ) ? $meta['adult_price'] : 0;
 		$enable_availability = ! empty( $meta['enable_availability'] ) ? $meta['enable_availability'] : '';
-		if ( $enable_availability === '1' && function_exists( 'is_tf_pro' ) && is_tf_pro() ) {
+		if ( $enable_availability === '1' ) {
 			$apt_availability = ! empty( $meta['apt_availability'] ) ? json_decode( $meta['apt_availability'], true ) : [];
 
 			if ( ! empty( $apt_availability ) && is_array( $apt_availability ) ) {
@@ -404,7 +400,7 @@ class Pricing {
 				$pricing_type        = ! empty( $meta['pricing_type'] ) ? $meta['pricing_type'] : 'per_night';
 				$adult_price         = ! empty( $meta['adult_price'] ) ? $meta['adult_price'] : 0;
 				$enable_availability = ! empty( $meta['enable_availability'] ) ? $meta['enable_availability'] : '';
-				if ( $enable_availability === '1' && function_exists( 'is_tf_pro' ) && is_tf_pro() ) {
+				if ( $enable_availability === '1' ) {
 					$apt_availability = ! empty( $meta['apt_availability'] ) ? json_decode( $meta['apt_availability'], true ) : [];
 
 					if ( ! empty( $apt_availability ) && is_array( $apt_availability ) ) {
@@ -426,7 +422,7 @@ class Pricing {
 
 		$min_max_price = array_filter($min_max_price);
 
-		wp_reset_query();
+		wp_reset_postdata();
 
 		if ( ! empty( $min_max_price ) && count( $min_max_price ) > 1 ) {
 			$max_price = max( $min_max_price );

@@ -4,8 +4,8 @@ defined( 'ABSPATH' ) || exit;
 
 use \Tourfic\Classes\Helper;
 
-if ( ! class_exists( 'TF_Enquiry_Rest_API' ) ) {
-	class TF_Enquiry_Rest_API extends TF_Rest_API {
+if ( ! class_exists( 'Tourfic_Enquiry_Rest_API' ) ) {
+	class Tourfic_Enquiry_Rest_API extends Tourfic_Rest_API {
 
 		/*
 		 * instance
@@ -25,30 +25,53 @@ if ( ! class_exists( 'TF_Enquiry_Rest_API' ) ) {
 		 * @author Foysal
 		 */
 		public function tf_get_enquiries( $request ) {
-			$current_user_id = $request->get_param( 'user_id' ) ? $request->get_param( 'user_id' ) : get_current_user_id();
-			$post_type = $request->get_param( 'post_type' ) ? $request->get_param( 'post_type' ) : '';
-			$post_id = $request->get_param( 'post_id' ) ? $request->get_param( 'post_id' ) : '';
-			$filters = $request->get_param( 'filters' ) ? $request->get_param( 'filters' ) : '';
+			$permission = $this->tf_enquiry_permission_callback( $request );
+			if ( is_wp_error( $permission ) ) {
+				return $permission;
+			}
+			$current_user_id = get_current_user_id();
+			$post_type       = $this->tf_validate_allowed_param( $request, 'post_type', $this->tf_enquiry_post_types(), true );
+			$post_id         = $this->tf_get_rest_absint_param( $request, 'post_id' );
+			$filters         = $this->tf_validate_allowed_param( $request, 'filters', $this->tf_enquiry_status_filters() );
 
-            $tf_filter_query = "";
-            if ( $post_id ) {
-                $tf_filter_query .= " AND post_id = '$post_id'";
-            }
-			if( !empty($filters) ) {
-				if( $filters == 'not-replied') {
-					$tf_filter_query .= sprintf(' AND enquiry_status != "%s"', 'replied' );
-				} elseif( $filters == 'not-responded') {
-					$tf_filter_query .= sprintf(' AND enquiry_status != "%s"', 'responded' );
-				} else {
-					$tf_filter_query .= sprintf(' AND enquiry_status = "%s"', $filters );
+			foreach ( array( $post_type, $post_id, $filters ) as $validation_error ) {
+				if ( is_wp_error( $validation_error ) ) {
+					return $validation_error;
 				}
 			}
 
 			global $wpdb;
-			if ( $this->user_has_role( $current_user_id, 'administrator' ) || $this->user_has_role( $current_user_id, 'tf_manager' ) ) {
-				$hotel_enquiry_result = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_enquiry_data WHERE post_type = %s {$tf_filter_query} ORDER BY id DESC", $post_type ), ARRAY_A );
-			} elseif ( $this->user_has_role( $current_user_id, 'tf_vendor' ) ) {
-				$hotel_enquiry_result = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_enquiry_data WHERE post_type = %s {$tf_filter_query} AND author_id = %d ORDER BY id DESC", $post_type, $current_user_id ), ARRAY_A );
+			$where = array( $wpdb->prepare( 'post_type = %s', $post_type ) );
+
+			if ( ! empty( $post_id ) ) {
+				$where[] = $wpdb->prepare( 'post_id = %d', $post_id );
+			}
+
+			if ( ! empty( $filters ) ) {
+				if ( 'not-replied' === $filters ) {
+					$where[] = $wpdb->prepare( 'enquiry_status != %s', 'replied' );
+				} elseif ( 'not-responded' === $filters ) {
+					$where[] = $wpdb->prepare( 'enquiry_status != %s', 'responded' );
+				} else {
+					$where[] = $wpdb->prepare( 'enquiry_status = %s', $filters );
+				}
+			}
+
+			if ( ! $this->tf_current_user_can_manage_records( $post_type, 'enquiry' ) ) {
+				$where[] = $wpdb->prepare(
+					"(author_id = %d OR post_id IN (SELECT ID FROM {$wpdb->posts} WHERE post_author = %d AND post_type = %s))",
+					$current_user_id,
+					$current_user_id,
+					$post_type
+				);
+			}
+
+			$hotel_enquiry_result = $this->tf_read_record_data( function() use ( $wpdb, $where ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Every dynamic clause is prepared above.
+				return $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}tf_enquiry_data WHERE " . implode( ' AND ', $where ) . ' ORDER BY id DESC', ARRAY_A );
+			} );
+			if ( is_wp_error( $hotel_enquiry_result ) ) {
+				return $hotel_enquiry_result;
 			}
 
 			$enquirys_data = array();
@@ -67,9 +90,38 @@ if ( ! class_exists( 'TF_Enquiry_Rest_API' ) ) {
          * @author Foysal
          */
         public function tf_get_enquiry_details( $request ){
-            global $wpdb;
-			$id    = $request->get_param( 'id' );
-			$enquiry = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_enquiry_data WHERE id = %d", $id ), ARRAY_A );
+			$permission = $this->tf_enquiry_permission_callback( $request );
+			if ( is_wp_error( $permission ) ) {
+				return $permission;
+			}
+			$id = $this->tf_get_rest_absint_param( $request, 'id' );
+			if ( is_wp_error( $id ) || ! $id ) {
+				return new WP_Error( 'rest_invalid_param', esc_html__( 'A valid record ID is required.', 'tourfic' ), array( 'status' => 400 ) );
+			}
+			global $wpdb;
+			$enquiry = $this->tf_read_record_data( function() use ( $wpdb, $id ) {
+				return $wpdb->get_row( $wpdb->prepare( "SELECT id, post_id, post_type, author_id FROM {$wpdb->prefix}tf_enquiry_data WHERE id = %d", $id ), ARRAY_A );
+			} );
+			if ( is_wp_error( $enquiry ) ) {
+				return $enquiry;
+			}
+			if ( empty( $enquiry ) ) {
+				return new WP_Error( 'tf_enquiry_not_found', esc_html__( 'Enquiry not found.', 'tourfic' ), array( 'status' => 404 ) );
+			}
+			if ( ! $this->tf_current_user_can_access_enquiry( $enquiry ) ) {
+				return new WP_Error( 'rest_forbidden', esc_html__( 'You are not authorized to access this enquiry.', 'tourfic' ), array( 'status' => 403 ) );
+			}
+
+			$enquiry = $this->tf_read_record_data( function() use ( $wpdb, $id ) {
+				return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_enquiry_data WHERE id = %d", $id ), ARRAY_A );
+			} );
+			if ( is_wp_error( $enquiry ) ) {
+				return $enquiry;
+			}
+			if ( ! $enquiry || ! $this->tf_current_user_can_access_enquiry( $enquiry ) ) {
+				return new WP_Error( 'rest_forbidden', esc_html__( 'The record is no longer accessible.', 'tourfic' ), array( 'status' => 403 ) );
+			}
+
 			$reply_data = !empty( $enquiry["reply_data"] ) ? json_decode($enquiry["reply_data"], true) : array();
 
 			if(class_exists('\Tourfic\Core\Enquiry')){
@@ -79,8 +131,8 @@ if ( ! class_exists( 'TF_Enquiry_Rest_API' ) ) {
 			}
 
             list($date, $time) = explode(" ", $date_time_format);
-            $formatted_date = date( "M d, Y", strtotime($date));
-            $formatted_time = date( "h:i:s A", strtotime($time));
+			$formatted_date = wp_date( 'M d, Y', strtotime( $date ) );
+			$formatted_time = wp_date( 'h:i:s A', strtotime( $time ) );
 
             $enquiry['formatted_date'] = $formatted_date;
             $enquiry['formatted_time'] = $formatted_time;
@@ -102,4 +154,4 @@ if ( ! class_exists( 'TF_Enquiry_Rest_API' ) ) {
 	}
 }
 
-TF_Enquiry_Rest_API::get_instance();
+Tourfic_Enquiry_Rest_API::get_instance();

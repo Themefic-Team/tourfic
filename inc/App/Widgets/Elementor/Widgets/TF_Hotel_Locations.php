@@ -194,7 +194,7 @@ class TF_Hotel_Locations extends \Elementor\Widget_Base {
 			\Elementor\Group_Control_Typography::get_type(),
 			[
 				'name'     => 'hotel_location_subtitle_typography',
-				'label'    => esc_html__( 'Location Subitle Typography', 'tourfic' ),
+				'label'    => esc_html__( 'Location Subtitle Typography', 'tourfic' ),
 				'selector' => '{{WRAPPER}} .recomended_place_info_header p',
 			]
 		);
@@ -278,7 +278,7 @@ class TF_Hotel_Locations extends \Elementor\Widget_Base {
 		$ids_txt    = ! empty( $ids ) ? ' ids="' . $ids . '"' : '';
 		$hide_empty = $settings['hide_empty'];
 
-		echo do_shortcode( '[hotel_locations' . $ids_txt . ' hide_empty="' . $hide_empty . '" limit="' . $settings['limit'] . '" order="' . $settings['order'] . '" orderby="' . $settings['orderby'] . '"]' );
+		echo do_shortcode( '[tourfic_hotel_locations' . $ids_txt . ' hide_empty="' . $hide_empty . '" limit="' . $settings['limit'] . '" order="' . $settings['order'] . '" orderby="' . $settings['orderby'] . '"]' );
 
 	}
 

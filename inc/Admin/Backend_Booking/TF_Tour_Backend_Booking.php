@@ -16,7 +16,7 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 
 	protected array $args = array(
 		'name' => 'tour',
-        'prefix' => 'tf-tour',
+        'prefix' => 'tourfic-tour',
         'post_type' => 'tf_tours',
         'caps' => 'edit_tf_tourss',
 	);
@@ -74,27 +74,8 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 						),
 						'field_width' => 33.33,
 					),
-					array(
-						'id'      => 'tf-pro-notice',
-						'type'    => 'notice',
-						'class'   => 'tf-pro-notice',
-						'notice'  => 'info',
-						'icon'    => 'ri-information-fill',
-						'content' => wp_kses_post( __( 'We\'re offering some extra booking features like <b>tour time</b> and <b>tour extra features</b> in our pro plan. <a href="https://tourfic.com/" target="_blank"> Upgrade to our pro package today to take advantage of these fantastic options!</a>', 'tourfic' ) ),
-					),
 				),
 			),
-		);
-
-		$tf_tour_time = array(
-			'id'          => 'tf_tour_time',
-			'label'       => esc_html__( 'Tour Time', 'tourfic' ),
-			'type'        => 'select',
-			'options'     => array(
-				'' => 'Select Time',
-			),
-			'placeholder' => esc_html__( 'Select Time', 'tourfic' ),
-			'field_width' => 50,
 		);
 
 		$tf_tour_extras = array(
@@ -119,11 +100,12 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 			'field_width' => 50,
 		);
 
-		if( function_exists( 'is_tf_pro' ) && is_tf_pro() ) {
-			array_pop( $this->settings['tf_booking_fields']['fields']);
-			array_push( $this->settings['tf_booking_fields']['fields'], $tf_tour_time );
-			array_push( $this->settings['tf_booking_fields']['fields'], $tf_tour_extras );array_push( $this->settings['tf_booking_fields']['fields'], $tf_tour_packages );
-		}
+		array_push( $this->settings['tf_booking_fields']['fields'], $tf_tour_extras );
+		array_push( $this->settings['tf_booking_fields']['fields'], $tf_tour_packages );
+		$this->settings['tf_booking_fields']['fields'] = apply_filters(
+			'tourfic_tour_backend_booking_fields',
+			$this->settings['tf_booking_fields']['fields']
+		);
 
 
 		$this->set_settings( $this->settings);
@@ -134,23 +116,15 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 
 		parent::__construct($this->args);
 
-		add_action( 'wp_ajax_tf_tour_date_time_update', array( $this, 'tf_tour_date_time_update' ) );
-		add_action( 'wp_ajax_tf_backend_tour_booking', array( $this, 'backend_booking_callback' ) );
+		add_action( 'wp_ajax_tourfic_tour_date_time_update', array( $this, 'tf_tour_date_time_update' ) );
+		add_action( 'wp_ajax_tourfic_backend_tour_booking', array( $this, 'backend_booking_callback' ) );
 	}
 
 	public function tf_tour_date_time_update() {
-		// Add nonce for security and authentication.
-		check_ajax_referer( 'updates', '_nonce' );
-
-		// Check if the current user has the required capability.
-		if (!current_user_can('manage_options')) {
-			wp_send_json_error(esc_html__('You do not have permission to access this resource.', 'tourfic'));
-			return;
-		}
-
-		$tour_id      = isset( $_POST['tour_id'] ) ? sanitize_text_field( $_POST['tour_id'] ) : '';
+		$request      = $this->read_request( array( 'tour_id' => 'positive' ) );
+		$tour_id      = $request['tour_id'];
+		$this->authorize_listing( $tour_id );
 		$meta         = get_post_meta( $tour_id, 'tf_tours_opt', true );
-		$tour_type    = ! empty( $meta['type'] ) ? $meta['type'] : '';
 
 		// Same Day Booking
 		$disable_same_day = ! empty( $meta['disable_same_day'] ) ? $meta['disable_same_day'] : '';
@@ -163,14 +137,8 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 		$adult_price          = ! empty( $meta['adult_price'] ) ? $meta['adult_price'] : false;
 		$child_price          = ! empty( $meta['child_price'] ) ? $meta['child_price'] : false;
 		$infant_price         = ! empty( $meta['infant_price'] ) ? $meta['infant_price'] : false;
-		$tour_extras          = isset( $meta['tour-extra'] ) ? $meta['tour-extra'] : null;
-		if ( ! empty( $tour_extras ) && gettype( $tour_extras ) == "string" ) {
+		$tour_extras          = apply_filters( 'tourfic_tour_extra_meta', null, $tour_id, $meta );
 
-			$tour_extras_unserial = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
-				return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
-			}, $tour_extras );
-			$tour_extras          = unserialize( $tour_extras_unserial );
-		}
 
 		// Single Template Check
 		$tf_tour_layout_conditions = ! empty( $meta['tf_single_tour_layout_opt'] ) ? $meta['tf_single_tour_layout_opt'] : 'global';
@@ -184,7 +152,7 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 		$tf_tour_selected_template = $tf_tour_selected_check;
 
 		$tour_extras_select_array = [];
-		if ( function_exists( 'is_tf_pro' ) && is_tf_pro() && $tour_extras ) {
+		if ( $tour_extras ) {
 			if (
 				( ! empty( $tour_extras[0]['title'] ) && ! empty( $tour_extras[0]['desc'] ) && ! empty( $tour_extras[0]['price'] ) ) ||
 				( ! empty( $tour_extras[1]['title'] ) && ! empty( $tour_extras[1]['desc'] ) && ! empty( $tour_extras[1]['price'] ) )
@@ -211,45 +179,40 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 			}
 		}
 
-		$tour_availability = '';
+		$tour_availability = array();
 		if ( ! empty( $meta['tour_availability'] ) ) {
 			if ( is_array( $meta['tour_availability'] ) ) {
-				$tour_availability = json_decode( wp_json_encode( $meta['tour_availability'] ) );
+				$tour_availability = $meta['tour_availability'];
 			} elseif ( is_string( $meta['tour_availability'] ) ) {
-				$tour_availability = json_decode( $meta['tour_availability'] );
+				$decoded           = json_decode( $meta['tour_availability'], true );
+				$tour_availability = is_array( $decoded ) ? $decoded : array();
 			}
 		}
 
-			if($tour_type=='fixed'){
-				$tour_availability = '';
-				if ( ! empty( $meta['tour_availability'] ) ) {
-					if ( is_array( $meta['tour_availability'] ) ) {
-						$tour_availability = $meta['tour_availability'];
-					} elseif ( is_string( $meta['tour_availability'] ) ) {
-						$decoded = json_decode( $meta['tour_availability'], true );
-						$tour_availability = is_array( $decoded ) ? $decoded : '';
-					}
-				}
-
-				$normalized = [];
-				if ( !empty($tour_availability) && is_array( $tour_availability ) ) {
-					foreach ( $tour_availability as $range_key => $data ) {
-						if ( empty( $data['check_in'] ) || empty( $data['check_out'] ) ) {
-							continue;
-						}
-						// Normalize key format while preserving the actual availability range.
-						$entry = $data;
-						$key = $data['check_in'] . ' - ' . $data['check_out'];
-						$entry['check_in']  = $data['check_in'];
-						$entry['check_out'] = $data['check_out'];
-						$normalized[ $key ] = $entry;
-					}
-				}
-				$tour_availability =  $normalized;
+		$core_availability = array();
+		$core_rule_keys    = array_flip(
+			array(
+				'check_in',
+				'check_out',
+				'pricing_type',
+				'adult_price',
+				'child_price',
+				'infant_price',
+				'min_person',
+				'max_person',
+				'max_capacity',
+				'status',
+			)
+		);
+		foreach ( $tour_availability as $availability_key => $availability_rule ) {
+			if ( ! is_array( $availability_rule ) ) {
+				continue;
 			}
-		
-		echo wp_json_encode( array(
-			'tour_type'                 => $tour_type,
+
+			$core_availability[ $availability_key ] = array_intersect_key( $availability_rule, $core_rule_keys );
+		}
+
+		$form_data = array(
 			'disable_same_day'          => $disable_same_day,
 			'disable_adult_price'       => $disable_adult_price,
 			'disable_child_price'       => $disable_child_price,
@@ -262,24 +225,30 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 			'tour_extras_array'         => $tour_extras_select_array,
 			'tour_packages_array' 		=> $tour_packages_select_array,
 			'tf_tour_selected_template' => $tf_tour_selected_template,
-			'tour_availability' => $tour_availability,
-		) );
+			'tour_availability'         => $core_availability,
+		);
+		$form_data = apply_filters( 'tourfic_tour_backend_booking_form_data', $form_data, $tour_availability, $meta, $tour_id );
 
-		wp_die();
+		wp_send_json( $form_data );
 	}
 
     function backend_booking_callback(){
-		// Add nonce for security and authentication.
-		check_ajax_referer( 'tf_backend_booking_nonce_action', 'tf_backend_booking_nonce' );
+		$field = $this->read_request( array(
+			'tf_available_tours'       => 'positive',
+			'tf_tour_date'             => 'date',
+			'tf_tour_time'             => 'text',
+			'tf_tour_adults_number'    => 'positive',
+			'tf_tour_children_number'  => 'number',
+			'tf_tour_infants_number'   => 'number',
+			'tf_tour_packages'         => 'selection',
+			'tf_tour_extras'           => 'extra_ids',
+		), true );
+		$this->authorize_listing( $field['tf_available_tours'], true );
+		$this->validate_booking_selections( $field );
 
 		$response = array(
 			'success' => false,
 		);
-
-		$field = [];
-		foreach ( $_POST as $key => $value ) {
-			$field[ $key ] = $value;
-		}
 
 		$required_fields = array(
 			'tf_tours_booked_by',
@@ -336,9 +305,8 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 				'tf_email'            => $field['tf_customer_email'],
 			);
 
-				if ( $field['tf_tour_date'] ) {
-					list( $tour_in, $tour_out ) = tf_split_date_range( $field['tf_tour_date'] );
-				}
+				$tour_in  = sanitize_text_field( $res['start_date'] ?? $field['tf_tour_date'] );
+				$tour_out = sanitize_text_field( $res['end_date'] ?? $field['tf_tour_date'] );
 
 			$tf_package_title = '';
 			if ( '' !== (string) $selected_package ) {
@@ -375,8 +343,8 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 			);
 			if ( ! array_key_exists( 'errors', $res['response'] ) || count( $res['response']['errors'] ) == 0 ) {
 				$order_id = Helper::tf_set_order( $order_data );
-				if ( function_exists( 'is_tf_pro' ) && is_tf_pro() && ! empty( $order_id ) ) {
-					do_action( 'tf_offline_payment_booking_confirmation', $order_id, $order_data );
+				if ( ! empty( $order_id ) ) {
+					do_action( 'tourfic_offline_payment_booking_confirmation', $order_id, $order_data );
 				}
 
 				if ( ! empty( Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] ) && Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] == "1" ) {
@@ -388,7 +356,7 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 					 * @param array  $order_data The items in the order.
 					 * @param string $type Order type
 					 */
-					apply_filters( 'tf_after_booking_completed_calendar_data', $order_id, $order_data, '' );
+					apply_filters( 'tourfic_after_booking_completed_calendar_data', $order_id, $order_data, '' );
 				}
 				$response['success'] = true;
 				$response['message'] = esc_html__( 'Your booking has been successfully submitted.', 'tourfic' );
@@ -401,11 +369,31 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 		die();
 	}
 
+	private function validate_booking_selections( array $field ) {
+		$post_id = $field['tf_available_tours'];
+		$meta    = get_post_meta( $post_id, 'tf_tours_opt', true );
+		$extras  = apply_filters( 'tourfic_tour_extra_meta', null, $post_id, $meta );
+		foreach ( $field['tf_tour_extras'] as $extra ) {
+			if ( ! is_array( $extras ) || ! isset( $extras[ $extra ] ) ) {
+				$this->request_error( esc_html__( 'Please select an extra offered by this tour.', 'tourfic' ), true, 'tf_tour_extras' );
+			}
+		}
+		$package         = $field['tf_tour_packages'];
+		$package_pricing = 'package' === ( $meta['pricing'] ?? '' );
+		if ( $package_pricing && '' === $package ) {
+			$package = $this->tf_get_default_tour_package_id( $post_id );
+		}
+		if ( ( $package_pricing || '' !== $package ) && ( ! $package_pricing || '' === $package || empty( $meta['package_pricing'][ $package ]['pack_status'] ) ) ) {
+			$this->request_error( esc_html__( 'Please select an available package for this tour.', 'tourfic' ), true, 'tf_tour_packages' );
+		}
+	}
+
 	public function tf_get_tour_total_price( $post_id, $tour_date, $tour_time, $tours_extra, $adults, $children, $infant, $selected_package = '' ) {
 		$response = array();
+		$tour_date = sanitize_text_field( $tour_date );
+		$tour_time = sanitize_text_field( $tour_time );
 
 		$meta                 = get_post_meta( $post_id, 'tf_tours_opt', true );
-		$tour_type            = ! empty( $meta['type'] ) ? $meta['type'] : '';
 		$pricing_rule         = ! empty( $meta['pricing'] ) ? $meta['pricing'] : '';
 		$disable_adult_price  = ! empty( $meta['disable_adult_price'] ) ? $meta['disable_adult_price'] : false;
 		$disable_child_price  = ! empty( $meta['disable_child_price'] ) ? $meta['disable_child_price'] : false;
@@ -417,20 +405,23 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 		// People number
 		$total_people         = $adults + $children + $infant;
 		$total_people_booking = $adults + $children;
-
-		/**
-		 * If fixed is selected but pro is not activated
-		 * show error
-		 * @return
-		 */
-		if ( $tour_type == 'fixed' && function_exists( 'is_tf_pro' ) && ! is_tf_pro() ) {
-			$response['errors'][] = esc_html__( 'Fixed Availability is selected but Tourfic Pro is not activated!', 'tourfic' );
-			$response['status']   = 'error';
-			echo wp_json_encode( $response );
-			die();
-
-			return;
+		if ( 'package' === $pricing_rule && '' === (string) $selected_package ) {
+			foreach ( $tf_package_pricing as $package_index => $package_data ) {
+				if ( ! empty( $package_data['pack_status'] ) ) {
+					$selected_package = $package_index;
+					break;
+				}
+			}
 		}
+		$package_limit        = Helper::tourfic_resolve_tour_package_group_limit(
+			$meta,
+			$selected_package,
+			$adults,
+			$children,
+			$infant
+		);
+		$tour_extra_selection = Helper::tf_sanitize_tour_extra_selection( $tours_extra );
+		$tours_extra          = $tour_extra_selection['extras'];
 
 		$tour_availability = '';
 		if ( ! empty( $meta['tour_availability'] ) ) {
@@ -444,184 +435,113 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 
 		$matched_availability = Helper::tf_get_tour_matched_availability( $tour_availability, $tour_date, 'available' );
 
-		if ( $tour_type == 'fixed' && !empty($matched_availability) ) {
-
-			$start_date            = ! empty( $matched_availability['check_in'] ) ? $matched_availability['check_in'] : '';
-			$end_date              = ! empty( $matched_availability['check_out'] ) ? $matched_availability['check_out'] : '';
-			$min_people            = ! empty( $matched_availability['min_person'] ) ? $matched_availability['min_person'] : '';
-			$max_people            = ! empty( $matched_availability['max_person'] ) ? $matched_availability['max_person'] : '';
-			$tf_tour_booking_limit = ! empty( $matched_availability['max_capacity'] ) ? $matched_availability['max_capacity'] : 0;
-
-			// Fixed tour maximum capacity limit
-			if ( function_exists( 'is_tf_pro' ) && is_tf_pro() && ! empty( $start_date ) && ! empty( $end_date ) ) {
-
-				// Tour Order retrieve from Tourfic Order Table
-				$tf_orders_select    = array(
-					'select'    => "post_id,order_details",
-					'post_type' => 'tour',
-					'query'     => " AND ostatus = 'completed' ORDER BY order_id DESC"
-				);
-				$tf_tour_book_orders = Helper::tourfic_order_table_data( $tf_orders_select );
-
-				$tf_total_adults    = 0;
-				$tf_total_childrens = 0;
-
-				foreach ( $tf_tour_book_orders as $order ) {
-					$tour_id       = $order['post_id'];
-					$order_details = json_decode( $order['order_details'] );
-					$tf_tour_date  = ! empty( $order_details->tour_date ) ? $order_details->tour_date : '';
-					list( $tf_booking_start, $tf_booking_end ) = tf_split_date_range( $tf_tour_date );
-					if ( ! empty( $tour_id ) && $tour_id == $post_id && ! empty( $tf_booking_start ) && $start_date == $tf_booking_start && ! empty( $tf_booking_end ) && $end_date == $tf_booking_end ) {
-						$book_adult = ! empty( $order_details->adult ) ? $order_details->adult : '';
-						if ( ! empty( $book_adult ) ) {
-							list( $tf_total_adult, $tf_adult_string ) = explode( " × ", $book_adult );
-							$tf_total_adults += $tf_total_adult;
-						}
-
-						$book_children = ! empty( $order_details->child ) ? $order_details->child : '';
-						if ( ! empty( $book_children ) ) {
-							list( $tf_total_children, $tf_children_string ) = explode( " × ", $book_children );
-							$tf_total_childrens += $tf_total_children;
-						}
-					}
-				}
-
-				$tf_total_people = $tf_total_adults + $tf_total_childrens;
-
-				if ( ! empty( $tf_tour_booking_limit ) ) {
-					$tf_today_limit = $tf_tour_booking_limit - $tf_total_people;
-					if ( $tf_total_people > 0 && $tf_total_people == $tf_tour_booking_limit ) {
-						$response['errors'][] = esc_html__( 'Booking limit is Reached this Tour', 'tourfic' );
-					}
-					if ( $tf_total_people != $tf_tour_booking_limit && $tf_today_limit < $total_people_booking ) {
-						// translators: %1$s is the number of available seats */
-						$response['errors'][] = sprintf( esc_html__( 'Only %1$s Adult/Children are available this Tour', 'tourfic' ), $tf_today_limit );
-					}
-				}
+			$is_date_unavailable = ! empty( $tour_availability ) && empty( $matched_availability );
+			if ( $is_date_unavailable ) {
+				$response['errors'][] = esc_html__( 'This tour is unavailable for the selected date.', 'tourfic' );
 			}
-
-		} elseif ( $tour_type == 'continuous' ) {
-
-			$pricing_rule = ! empty( $matched_availability['pricing_type'] ) ? $matched_availability['pricing_type'] : '';
-			$min_people = ! empty( $matched_availability['min_person'] ) ? $matched_availability['min_person'] : '';
-			$max_people = ! empty( $matched_availability['max_person'] ) ? $matched_availability['max_person'] : '';
-			$allowed_times_field = ! empty( $matched_availability['allowed_time'] ) ? $matched_availability['allowed_time'] : [''];
-
-
-			// Daily Tour Booking Capacity && Tour Order retrive from Tourfic Order Table
-			$tf_orders_select = array(
-				'select' => "post_id,order_details",
-				'post_type' => 'tour',
-				'query' => " AND ostatus = 'completed' ORDER BY order_id DESC"
+			$schedule_context    = apply_filters(
+				'tourfic_tour_booking_schedule_context',
+				array(
+					'skip_core'  => false,
+					'start_date' => $tour_date,
+					'end_date'   => $tour_date,
+					'time_title' => '',
+					'errors'     => array(),
+				),
+				array(
+					'post_id'              => $post_id,
+					'meta'                 => $meta,
+					'tour_date'            => $tour_date,
+					'tour_time'            => $tour_time,
+					'matched_availability' => $matched_availability,
+					'is_date_unavailable'  => $is_date_unavailable,
+					'pricing_rule'         => $pricing_rule,
+					'selected_package'     => (string) $selected_package,
+					'total_people'         => $total_people,
+					'total_people_booking' => $total_people_booking,
+				)
 			);
-			$tf_tour_book_orders = Helper::tourfic_order_table_data($tf_orders_select);
+			$start_date         = sanitize_text_field( $schedule_context['start_date'] ?? $tour_date );
+			$end_date           = sanitize_text_field( $schedule_context['end_date'] ?? $tour_date );
+			$tour_time_title    = sanitize_text_field( $schedule_context['time_title'] ?? '' );
+			$skip_core_schedule = ! empty( $schedule_context['skip_core'] );
+			if ( ! empty( $schedule_context['errors'] ) && is_array( $schedule_context['errors'] ) ) {
+				$response['errors'] = array_merge( $response['errors'] ?? array(), $schedule_context['errors'] );
+			}
 
-			$tf_total_adults = 0;
-			$tf_total_childrens = 0;
+			if ( ! $skip_core_schedule && 'package' !== $pricing_rule && ! empty( $matched_availability ) ) {
+				$min_people = absint( $matched_availability['min_person'] ?? 0 );
+				$max_people = absint( $matched_availability['max_person'] ?? 0 );
+				/* translators: %s: Minimum number of people. */
+				$min_text = sprintf( _n( '%s person', '%s people', $min_people, 'tourfic' ), $min_people );
+				/* translators: %s: Maximum number of people. */
+				$max_text = sprintf( _n( '%s person', '%s people', $max_people, 'tourfic' ), $max_people );
 
-			if( empty($allowed_times_field) || $tour_time==null ){
-				$tf_tour_booking_limit = ! empty( $matched_availability['max_capacity'] ) ? $matched_availability['max_capacity'] : 0;
-
-				foreach( $tf_tour_book_orders as $order ){
-					$tour_id   = $order['post_id'];
-					$order_details = json_decode($order['order_details']);
-					$tf_tour_date = !empty($order_details->tour_date) ? $order_details->tour_date : '';
-					$tf_tour_time = !empty($order_details->tour_time) ? $order_details->tour_time : '';
-
-					if( !empty($tour_id) && $tour_id==$post_id && !empty($tf_tour_date) && $tour_date==$tf_tour_date && empty($tf_tour_time) ){
-						$book_adult     = !empty( $order_details->adult ) ? $order_details->adult : '';
-						if(!empty($book_adult)){
-							list( $tf_total_adult, $tf_adult_string ) = explode( " × ", $book_adult );
-							$tf_total_adults += $tf_total_adult;
-						}
-
-						$book_children  = !empty( $order_details->child ) ? $order_details->child : '';
-						if(!empty($book_children)){
-							list( $tf_total_children, $tf_children_string ) = explode( " × ", $book_children );
-							$tf_total_childrens += $tf_total_children;
-						}
-					}
+				if ( 0 < $min_people && $total_people < $min_people ) {
+					$response['errors'][] = sprintf(
+						/* translators: 1: Minimum people, 2: Availability start date, 3: Availability end date. */
+						esc_html__( 'Minimum %1$s required for date %2$s - %3$s', 'tourfic' ),
+						$min_text,
+						sanitize_text_field( $matched_availability['check_in'] ?? '' ),
+						sanitize_text_field( $matched_availability['check_out'] ?? '' )
+					);
 				}
-				
-			}else{
-
-				$tour_time_title  = '';
-				$tf_tour_booking_limit = '';
-
-				if (!empty($allowed_times_field['time']) && is_array($allowed_times_field['time'])) {
-					foreach ($allowed_times_field['time'] as $index => $time) {
-						if (trim($time) === $tour_time) {
-							$tour_time_title     = $time;
-							$tf_tour_booking_limit = isset($allowed_times_field['cont_max_capacity'][$index]) ? $allowed_times_field['cont_max_capacity'][$index] : '';
-							break;
-						}
-					}
+				if ( 0 < $max_people && $total_people > $max_people ) {
+					$response['errors'][] = sprintf(
+						/* translators: 1: Maximum people, 2: Availability start date, 3: Availability end date. */
+						esc_html__( 'Maximum %1$s allowed for date %2$s - %3$s', 'tourfic' ),
+						$max_text,
+						sanitize_text_field( $matched_availability['check_in'] ?? '' ),
+						sanitize_text_field( $matched_availability['check_out'] ?? '' )
+					);
 				}
 
-				if(!empty($tf_tour_booking_limit)){
-					foreach( $tf_tour_book_orders as $order ){
-						$tour_id   = $order['post_id'];
-						$order_details = json_decode($order['order_details']);
-						$tf_tour_date = !empty($order_details->tour_date) ? $order_details->tour_date : '';
-						$tf_tour_time = !empty($order_details->tour_time) ? $order_details->tour_time : '';
+				$booking_limit = absint( $matched_availability['max_capacity'] ?? 0 );
+				if ( 0 < $booking_limit ) {
+					$booked_people = 0;
+					$orders        = Helper::tourfic_order_table_data(
+						array(
+							'select'    => 'post_id,order_details',
+							'post_type' => 'tour',
+							'where'     => array(
+								'ostatus' => 'completed',
+							),
+							'orderby'   => 'order_id',
+							'order'     => 'DESC',
+						)
+					);
 
-						if( !empty($tour_id) && $tour_id==$post_id && !empty($tf_tour_date) && $tour_date==$tf_tour_date && !empty($tf_tour_time) && $tf_tour_time==$tour_time_title ){
-							$book_adult     = !empty( $order_details->adult ) ? $order_details->adult : '';
-							if(!empty($book_adult)){
-								list( $tf_total_adult, $tf_adult_string ) = explode( " × ", $book_adult );
-								$tf_total_adults += $tf_total_adult;
-							}
-
-							$book_children  = !empty( $order_details->child ) ? $order_details->child : '';
-							if(!empty($book_children)){
-								list( $tf_total_children, $tf_children_string ) = explode( " × ", $book_children );
-								$tf_total_childrens += $tf_total_children;
-							}
+					foreach ( $orders as $order ) {
+						$order_details = json_decode( $order['order_details'] ?? '' );
+						$order_date    = sanitize_text_field( $order_details->tour_date ?? '' );
+						if ( absint( $order['post_id'] ?? 0 ) !== $post_id || $tour_date !== $order_date ) {
+							continue;
 						}
+
+						foreach ( array( 'adult', 'child' ) as $people_key ) {
+							$people_value = sanitize_text_field( $order_details->{$people_key} ?? '' );
+							$people_parts = explode( ' × ', $people_value );
+							$booked_people += absint( $people_parts[0] ?? 0 );
+						}
+					}
+
+					$remaining_people = $booking_limit - $booked_people;
+					if ( $booked_people >= $booking_limit ) {
+						$response['errors'][] = esc_html__( 'Booking limit is Reached this Date', 'tourfic' );
+					} elseif ( $remaining_people < $total_people_booking ) {
+						$response['errors'][] = sprintf(
+							/* translators: %s: Remaining adult/child capacity. */
+							esc_html__( 'Only %1$s Adult/Children are available this Date', 'tourfic' ),
+							$remaining_people
+						);
 					}
 				}
 			}
-			$tf_total_people = $tf_total_adults+$tf_total_childrens;
-
-			if( !empty($tf_tour_booking_limit) ){
-				$tf_today_limit = $tf_tour_booking_limit - $tf_total_people;
-
-				if( $tf_total_people > 0 && $tf_total_people==$tf_tour_booking_limit ){
-					$response['errors'][] = esc_html__( 'Booking limit is Reached this Date', 'tourfic' );
-				}
-				if( $tf_total_people!=$tf_tour_booking_limit && $tf_today_limit < $total_people_booking && $pricing_rule!='package' ){ 
-					/* translators: %1$s Limit  */
-					$response['errors'][] = sprintf( esc_html__( 'Only %1$s Adult/Children are available this Date', 'tourfic' ), $tf_today_limit );
-				}
-			}
-
-		}
-
-		/**
-		 * If continuous custom availability is selected but pro is not activated
-		 *
-		 * Show error
-		 *
-		 * @return
-		 */
-		if ( $tour_type == 'continuous' && function_exists( 'is_tf_pro' ) && ! is_tf_pro() ) {
-			$response['errors'][] = esc_html__( 'Custom Continous Availability is selected but Tourfic Pro is not activated!', 'tourfic' );
-			$response['status']   = 'error';
-			echo wp_json_encode( $response );
-			die();
-
-			return;
-		}
-
-
-		if ( $tour_type == 'continuous' ) {
-			$start_date = $end_date = $tour_date;
-		}
 
 		// Tour extra
 		$tour_extra_total     = 0;
 		$tour_extra_title_arr = [];
-		$tour_extra_meta      = ! empty( $meta['tour-extra'] ) ? $meta['tour-extra'] : '';
+		$tour_extra_meta      = apply_filters( 'tourfic_tour_extra_meta', null, $post_id, $meta );
 		if ( ! empty( $tour_extra_meta ) ) {
 			foreach ( $tours_extra as $extra ) {
 				$tour_extra_pricetype = ! empty( $tour_extra_meta[ $extra ]['price_type'] ) ? $tour_extra_meta[ $extra ]['price_type'] : 'fixed';
@@ -648,138 +568,21 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 			$response['errors'][] = esc_html__( 'Please Select Adults/Children/Infant required', 'tourfic' );
 		}
 
-		/**
-		 * People number validation
-		 *
-		 */
-		if ( $tour_type == 'fixed' && $pricing_rule!='package' ) {
-
-			/* translators: %s minimum people */
-			$min_text = sprintf( _n( '%s person', '%s people', $min_people, 'tourfic' ), $min_people );
-
-			/* translators: %s maximum people */
-			$max_text = sprintf( _n( '%s person', '%s people', $max_people, 'tourfic' ), $max_people );
-
-			if ( $total_people < $min_people && $min_people > 0 ) {
-				/* translators: %s minimum people */
-				$response['errors'][] = sprintf( esc_html__( 'Minimum %1$s required', 'tourfic' ), $min_text );
-
-			} else if ( $total_people > $max_people && $max_people > 0 ) {
-				/* translators: %s maximum people */
-				$response['errors'][] = sprintf( esc_html__( 'Maximum %1$s allowed', 'tourfic' ), $max_text );
-
-			}
-
-		} elseif ( $tour_type == 'continuous' && $pricing_rule!='package' ) {
-
-			// Backend continuous date values
-			$back_date_from     = ! empty( $matched_availability['check_in'] ) ? $matched_availability['check_in'] : '';
-			$back_date_to       = ! empty( $matched_availability['check_out'] ) ? $matched_availability['check_out'] : '';
-			$back_date_from_stt = strtotime( str_replace( '/', '-', $back_date_from ) );
-			$back_date_to_stt   = strtotime( str_replace( '/', '-', $back_date_to ) );
-			// frontend selected date value
-			$front_date = strtotime( str_replace( '/', '-', $tour_date ) );
-			// Backend continuous min/max people values
-			$min_people = ! empty( $matched_availability['min_person'] ) ? $matched_availability['min_person'] : '';
-			$max_people = ! empty( $matched_availability['max_person'] ) ? $matched_availability['max_person'] : '';
-			/* translators: %s Min Person  */
-			$min_text   = sprintf( _n( '%s person', '%s people', $min_people, 'tourfic' ), $min_people );
-			/* translators: %s Min Person  */
-			$max_text   = sprintf( _n( '%s person', '%s people', $max_people, 'tourfic' ), $max_people );
-
-			// Compare backend & frontend date values to show specific people number error
-			if ( $front_date >= $back_date_from_stt && $front_date <= $back_date_to_stt ) {
-				if ( $total_people < $min_people && $min_people > 0 ) {
-					/* translators: %1$s minimum people, %2$s date from, %3$s date to */
-					$response['errors'][] = sprintf( esc_html__( 'Minimum %1$s required for date %2$s - %3$s', 'tourfic' ), $min_text, $back_date_from, $back_date_to );
-				}
-				if ( $total_people > $max_people && $max_people > 0 ) {
-					/* translators: %1$s maximum people, %2$s date from, %3$s date to */
-					$response['errors'][] = sprintf( esc_html__( 'Maximum %1$s allowed for date %2$s - %3$s', 'tourfic' ), $max_text, $back_date_from, $back_date_to );
-				}
-
-				$allowed_times_field = ! empty( $item['allowed_time'] ) ? $item['allowed_time'] : '';
-
-				// Daily Tour Booking Capacity && tour order retrive form tourfic order table
-				$tf_orders_select    = array(
-					'select'    => "post_id,order_details",
-					'post_type' => 'tour',
-					'query'     => " AND ostatus = 'completed' ORDER BY order_id DESC"
-				);
-				$tf_tour_book_orders = Helper::tourfic_order_table_data( $tf_orders_select );
-
-				$tf_total_adults    = 0;
-				$tf_total_childrens = 0;
-
-				if ( empty( $allowed_times_field ) || $tour_time == null ) {
-					$tf_tour_booking_limit = ! empty( $item['max_capacity'] ) ? $item['max_capacity'] : '';
-
-					foreach ( $tf_tour_book_orders as $order ) {
-						$tour_id       = $order['post_id'];
-						$order_details = json_decode( $order['order_details'] );
-						$tf_tour_date  = ! empty( $order_details->tour_date ) ? $order_details->tour_date : '';
-						$tf_tour_time  = ! empty( $order_details->tour_time ) ? $order_details->tour_time : '';
-
-						if ( ! empty( $tour_id ) && $tour_id == $post_id && ! empty( $tf_tour_date ) && $tour_date == $tf_tour_date && empty( $tf_tour_time ) ) {
-							$book_adult = ! empty( $order_details->adult ) ? $order_details->adult : '';
-							if ( ! empty( $book_adult ) ) {
-								list( $tf_total_adult, $tf_adult_string ) = explode( " × ", $book_adult );
-								$tf_total_adults += $tf_total_adult;
-							}
-
-							$book_children = ! empty( $order_details->child ) ? $order_details->child : '';
-							if ( ! empty( $book_children ) ) {
-								list( $tf_total_children, $tf_children_string ) = explode( " × ", $book_children );
-								$tf_total_childrens += $tf_total_children;
-							}
-						}
-					}
-
-				} else {
-					if ( ! empty( $allowed_times_field[ $tour_time ]['time'] ) ) {
-						$tour_time_title = $allowed_times_field[ $tour_time ]['time'];
-					}
-
-					if ( ! empty( $allowed_times_field[ $tour_time ]['max_capacity'] ) ) {
-						$tf_tour_booking_limit = $allowed_times_field[ $tour_time ]['max_capacity'];
-
-						foreach ( $tf_tour_book_orders as $order ) {
-							$tour_id       = $order['post_id'];
-							$order_details = json_decode( $order['order_details'] );
-							$tf_tour_date  = ! empty( $order_details->tour_date ) ? $order_details->tour_date : '';
-							$tf_tour_time  = ! empty( $order_details->tour_time ) ? $order_details->tour_time : '';
-
-							if ( ! empty( $tour_id ) && $tour_id == $post_id && ! empty( $tf_tour_date ) && $tour_date == $tf_tour_date && ! empty( $tf_tour_time ) && $tf_tour_time == $tour_time_title ) {
-								$book_adult = ! empty( $order_details->adult ) ? $order_details->adult : '';
-								if ( ! empty( $book_adult ) ) {
-									list( $tf_total_adult, $tf_adult_string ) = explode( " × ", $book_adult );
-									$tf_total_adults += $tf_total_adult;
-								}
-
-								$book_children = ! empty( $order_details->child ) ? $order_details->child : '';
-								if ( ! empty( $book_children ) ) {
-									list( $tf_total_children, $tf_children_string ) = explode( " × ", $book_children );
-									$tf_total_childrens += $tf_total_children;
-								}
-							}
-						}
-					}
-				}
-				$tf_total_people = $tf_total_adults + $tf_total_childrens;
-
-				if ( ! empty( $tf_tour_booking_limit ) ) {
-					$tf_today_limit = $tf_tour_booking_limit - $tf_total_people;
-
-					if ( $tf_total_people > 0 && $tf_total_people == $tf_tour_booking_limit ) {
-						$response['errors'][] = esc_html__( 'Booking limit is Reached this Date', 'tourfic' );
-					}
-					if ( $tf_total_people != $tf_tour_booking_limit && $tf_today_limit < $total_people_booking ) {
-						// translators: %1$s is the number of available seats */
-						$response['errors'][] = sprintf( esc_html__( 'Only %1$s Adult/Children are available this Date', 'tourfic' ), $tf_today_limit );
-					}
-				}
-			}
+		if ( $package_limit['is_exceeded'] ) {
+			$response['errors'][] = sprintf(
+				/* translators: %s: Maximum travelers per package booking. */
+				esc_html(
+					_n(
+						'This package allows a maximum of %s traveler per booking.',
+						'This package allows a maximum of %s travelers per booking.',
+						$package_limit['maximum'],
+						'tourfic'
+					)
+				),
+				$package_limit['maximum']
+			);
 		}
+
 
 		if ( $pricing_rule == 'group' && ! empty( $allow_package_pricing ) && ! empty( $group_package_pricing ) && ! empty( $matched_availability ) ) {
 			$max_allowed = 0;
@@ -931,23 +734,13 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 			}
 		}
 
-		if ( function_exists('is_tf_pro') && is_tf_pro() && $tour_type == 'continuous' && !empty($allowed_times_field['time']) ) {
-			$has_valid_time = !empty(array_filter($allowed_times_field['time'], function($t) {
-				return trim($t) !== '';
-			}));
-	
-			if ( ! empty( $allowed_times_field ) && empty( $tour_time_title ) && $has_valid_time ) {
-				$response['errors'][] = esc_html__( 'Please select time', 'tourfic' );
-			}
-		}
-
 		if ( $pricing_rule == 'person' ) {
 
 			if ( ! $disable_adult_price && $adults > 0 && empty( $adult_price ) ) {
 				$response['errors'][] = esc_html__( 'Adult price is blank!', 'tourfic' );
 			}
 			if ( ! $disable_child_price && $children > 0 && empty( $children_price ) ) {
-				$response['errors'][] = esc_html__( 'Childern price is blank!', 'tourfic' );
+				$response['errors'][] = esc_html__( 'Children price is blank!', 'tourfic' );
 			}
 			if ( ! $disable_infant_price && $infant > 0 && empty( $infant_price ) ) {
 				$response['errors'][] = esc_html__( 'Infant price is blank!', 'tourfic' );
@@ -998,6 +791,11 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 
 		}
 
+		$stored_tour_date = $tour_date;
+		if ( $start_date && $end_date && $start_date !== $end_date ) {
+			$stored_tour_date = $start_date . ' - ' . $end_date;
+		}
+
 		return array(
 			'response'            => $response,
 			'tf_tour_price'       => !empty($tf_tour_price) ? $tf_tour_price + $tour_extra_total : 0,
@@ -1005,7 +803,7 @@ class TF_Tour_Backend_Booking extends TF_Backend_Booking {
 			'tf_tour_time_title'  => ! empty( $tour_time_title ) ? $tour_time_title : '',
 			'start_date'          => $start_date,
 			'end_date'            => $end_date,
-			'tour_date'           => $tour_date,
+			'tour_date'           => $stored_tour_date,
 		);
 	}
 

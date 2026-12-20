@@ -74,7 +74,7 @@ class Availability {
 	 * @param string $check_out Check-out date (can be Y-m-d or format from settings)
 	 */
 	public function __construct( $room_id, $check_in, $check_out ) {
-		$this->room_id   = intval( $room_id );
+		$this->room_id = \Tourfic\Classes\Woocommerce\Booking_Validation::canonical( $room_id, 'tf_room' ) ?: 0;
 		$this->check_in  = $this->normalize_date( $check_in );
 		$this->check_out = $this->normalize_date( $check_out );
 
@@ -223,7 +223,7 @@ class Availability {
 
 			// Loop through each day in the booking period
 			for ( $day = $booking_check_in; $day < $booking_check_out; $day = strtotime( '+1 day', $day ) ) {
-				$date = date( 'Y-m-d', $day );
+					$date = gmdate( 'Y-m-d', $day );
 
 				if ( ! isset( $room_booked_per_day[ $date ] ) ) {
 					$room_booked_per_day[ $date ] = 0;
@@ -259,6 +259,7 @@ class Availability {
 	 * @return array Array of booked date ranges with room count
 	 */
 	private function get_booked_dates() {
+		if ( empty( $this->room_meta['reduce_num_room'] ) ) { return array(); }
 		$wc_orders = wc_get_orders( array(
 			'post_status' => array( 'wc-completed' ),
 			'limit'       => -1,
@@ -273,12 +274,15 @@ class Availability {
 				// Check both hotel and room post IDs
 				$item_post_id = wc_get_order_item_meta( $item_id, '_post_id', true );
 
-				if ( intval( $item_post_id ) === $this->hotel_id ) {
+				if ( \Tourfic\Classes\Woocommerce\Booking_Validation::canonical( $item_post_id, 'tf_hotel' ) === \Tourfic\Classes\Woocommerce\Booking_Validation::canonical( $this->hotel_id, 'tf_hotel' )
+					&& (string) wc_get_order_item_meta( $item_id, '_unique_id', true ) === (string) ( $this->room_meta['unique_id'] ?? '' )
+					&& ! empty( $this->room_meta['unique_id'] ) ) {
 					$check_in  = wc_get_order_item_meta( $item_id, 'check_in', true );
 					$check_out = wc_get_order_item_meta( $item_id, 'check_out', true );
 					$room      = wc_get_order_item_meta( $item_id, 'number_room_booked', true );
 
-					if ( ! empty( $check_in ) && ! empty( $check_out ) && ! empty( $room ) ) {
+					if ( \Tourfic\Classes\Woocommerce\Booking_Validation::dates( $check_in, $check_out )
+						&& \Tourfic\Classes\Woocommerce\Booking_Validation::id( $room ) ) {
 						$booked_days[] = array(
 							'check_in'  => $check_in,
 							'check_out' => $check_out,
@@ -300,7 +304,7 @@ class Availability {
 	private function has_availability_rules() {
 		$enable_availability = ! empty( $this->room_meta['avil_by_date'] ) ? $this->room_meta['avil_by_date'] : false;
 
-		return $enable_availability && function_exists( 'is_tf_pro' ) && is_tf_pro();
+		return $enable_availability;
 	}
 
 	/**
@@ -376,6 +380,43 @@ class Availability {
 		}
 
 		return $normalized_rules;
+	}
+
+	/**
+	 * Preserve existing prices when a calendar update omits price values.
+	 *
+	 * @param array $submitted_rule Submitted availability rule.
+	 * @param array $existing_rule  Existing availability rule for the same date.
+	 * @return array
+	 */
+	public static function merge_rule_prices( $submitted_rule, $existing_rule = array() ) {
+		if ( ! is_array( $submitted_rule ) ) {
+			return array();
+		}
+
+		if ( ! is_array( $existing_rule ) ) {
+			$existing_rule = array();
+		}
+
+		$price_fields = array( 'price', 'adult_price', 'child_price' );
+		$rule_fields  = array_unique( array_merge( array_keys( $submitted_rule ), array_keys( $existing_rule ) ) );
+
+		foreach ( $rule_fields as $rule_field ) {
+			if ( preg_match( '/^tf_option_(?:room|adult|child)_price_\d+$/', $rule_field ) ) {
+				$price_fields[] = $rule_field;
+			}
+		}
+
+		foreach ( array_unique( $price_fields ) as $price_field ) {
+			$has_submitted_price = array_key_exists( $price_field, $submitted_rule )
+				&& '' !== (string) $submitted_rule[ $price_field ];
+
+			if ( ! $has_submitted_price && array_key_exists( $price_field, $existing_rule ) ) {
+				$submitted_rule[ $price_field ] = $existing_rule[ $price_field ];
+			}
+		}
+
+		return $submitted_rule;
 	}
 
 	/**
@@ -524,7 +565,7 @@ class Availability {
 		$date_keys = array();
 
 		for ( $day = $rule_from; $day <= $rule_to; $day = strtotime( '+1 day', $day ) ) {
-			$date_keys[] = date( 'Y/m/d', $day );
+				$date_keys[] = gmdate( 'Y/m/d', $day );
 		}
 
 		return $date_keys;
@@ -585,7 +626,7 @@ class Availability {
 
 			// Loop through each day in the booking period
 			for ( $day = $booking_check_in; $day < $booking_check_out; $day = strtotime( '+1 day', $day ) ) {
-				$date = date( 'Y-m-d', $day );
+					$date = gmdate( 'Y-m-d', $day );
 
 				if ( ! isset( $room_booked_per_day[ $date ] ) ) {
 					$room_booked_per_day[ $date ] = 0;

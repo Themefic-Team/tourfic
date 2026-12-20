@@ -22,13 +22,13 @@
             if (!hash) {
                 hash = window.location.hash;
             }
-    
+
             let slug = hash.replace('#tab=', '').split('&')[0];
-    
+
             if (slug) {
                 let selectedTab = $('.tf-tablinks[data-tab="' + slug + '"]');
                 let selectedContent = $('#' + slug);
-    
+
                 if (selectedTab.length && selectedContent.length) {
                     $('.tf-admin-tab .tf-tablinks').removeClass('active');
                     $('.tf-tab-wrapper .tf-tab-content').removeClass('active');
@@ -37,12 +37,12 @@
                 }
             }
         }
-    
+
         // Save current tab hash before post update
         $('.post-type-tf_tours #post, .post-type-tf_hotel #post, .post-type-tf_room #post, .post-type-tf_apartment #post, .post-type-tf_carrental #post, .post-type-tf_email_templates #post').on('submit', function () {
             localStorage.setItem('tf_saved_tab_hash', window.location.hash);
         });
-    
+
         // Restore saved hash and activate tab
         let savedHash = localStorage.getItem('tf_saved_tab_hash');
         if (savedHash) {
@@ -54,14 +54,14 @@
             activateTabFromHash();
         }
 
-        
-        
+
+
         $(window).on('hashchange load', function () {
             let hash = window.location.hash;
             let query = window.location.search;
 
             if (query.indexOf('dashboard') > -1) {
-                let submenu = $("#toplevel_page_tf_settings").find(".wp-submenu");
+                let submenu = $("#toplevel_page_tourfic_settings").find(".wp-submenu");
                 submenu.find("a").filter(function (a, e) {
                     return e.href.indexOf(query) > -1;
                 }).parent().addClass("current");
@@ -105,13 +105,11 @@
 
             $(".tf-admin-tab").removeClass('active');
 
-            let submenu = $("#toplevel_page_tf_settings").find(".wp-submenu");
+            let submenu = $("#toplevel_page_tourfic_settings").find(".wp-submenu");
             submenu.find("a").filter(function (a, e) {
                 let slug = e.hash.replace('#tab=', '');
                 return tabId === slug || parentTabId === slug;
             }).parent().addClass("current").siblings().removeClass("current")
-
-            roomOptionsArr();
         });
 
         /*
@@ -147,7 +145,7 @@
                         dateFormat: format,
                         minDate: minDate,
                         altInput: true,
-                        altFormat: tf_options.tf_admin_date_format,
+                        altFormat: tourficOptions.tf_admin_date_format,
                         onChange: function (selectedDates, dateStr, instance) {
                             endDate.set('minDate', dateStr);
                         }
@@ -156,7 +154,7 @@
                         dateFormat: format,
                         minDate: minDate,
                         altInput: true,
-                        altFormat: tf_options.tf_admin_date_format,
+                        altFormat: tourficOptions.tf_admin_date_format,
                         onChange: function (selectedDates, dateStr, instance) {
                             startDate.set('maxDate', dateStr);
                         }
@@ -166,7 +164,7 @@
                         dateFormat: format,
                         minDate: minDate,
                         altInput: true,
-                        altFormat: tf_options.tf_admin_date_format,
+                        altFormat: tourficOptions.tf_admin_date_format,
                         mode: multiple ? 'multiple' : 'single',
                     });
                 }
@@ -291,7 +289,7 @@
             $('body').removeClass('tf-modal-open');
         });
         $(document).on('click', function (event) {
-            if(!$('.tf-map-modal').length) {
+            if (!$('.tf-map-modal').length) {
                 if (!$(event.target).closest(".tf-modal-content,.tf-modal-btn").length) {
                     $("body").removeClass("tf-modal-open");
                     $(".tf-modal").removeClass("tf-modal-show");
@@ -412,11 +410,11 @@
             let iconList = $('.tf-icon-tab-pane.active .tf-icon-list');
 
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 type: 'POST',
                 data: {
-                    action: 'tf_icon_search',
-                    _nonce: tf_admin_params.tf_nonce,
+                    action: 'tourfic_icon_search',
+                    _nonce: tourficAdminParams.tf_nonce,
                     search: searchVal,
                     type: type,
                 },
@@ -424,7 +422,7 @@
                     iconList.html('<div class="tf-icon-loading">Loading...</div>');
                 },
                 success: function (response) {
-                    if(!response.success){
+                    if (!response.success) {
                         notyf.error(response.data)
                     } else {
                         iconList.html(response.data.html);
@@ -456,11 +454,11 @@
                 if (iconList.scrollTop() >= iconListBottom && !loading && startIndex < max) {
                     loading = true;
                     $.ajax({
-                        url: tf_options.ajax_url,
+                        url: tourficOptions.ajax_url,
                         type: 'POST',
                         data: {
-                            action: 'tf_load_more_icons',
-                            _nonce: tf_admin_params.tf_nonce,
+                            action: 'tourfic_load_more_icons',
+                            _nonce: tourficAdminParams.tf_nonce,
                             start_index: startIndex,
                             type: type,
                             search: searchVal,
@@ -469,12 +467,12 @@
                             $('.tf-icon-list').append('<div class="tf-icon-loading">Loading...</div>');
                         },
                         success: function (response) {
-                            if(!response.success){
+                            if (!response.success) {
                                 $('.tf-icon-loading').remove();
                                 notyf.error(response.data)
                             } else {
                                 loading = false;
-                                $('#tf-icon-tab-'+type+' .tf-icon-list').append(response.data);
+                                $('#tf-icon-tab-' + type + ' .tf-icon-list').append(response.data);
                                 $('.tf-icon-loading').remove();
                                 startIndex += 100;
                             }
@@ -506,8 +504,8 @@
 
             $.confirm({
                 icon: 'fa fa-warning',
-                title: tf_options.swal_reset_title_text,
-                content: tf_options.swal_reset_other_text,
+                title: tourficOptions.swal_reset_title_text,
+                content: tourficOptions.swal_reset_other_text,
                 type: 'red',
                 typeAnimated: false,
                 boxWidth: '500px',
@@ -519,15 +517,15 @@
                 theme: 'modern',
                 buttons: {
                     confirm: {
-                        text: tf_options.swal_reset_btn_text,
+                        text: tourficOptions.swal_reset_btn_text,
                         btnClass: 'btn-blue',
                         action: function () {
                             $.ajax({
-                                url: tf_options.ajax_url,
+                                url: tourficOptions.ajax_url,
                                 type: 'POST',
                                 data: {
-                                    action: 'tf_options_reset',
-                                    tf_option_nonce: tf_admin_params.tf_nonce,
+                                    action: 'tourfic_options_reset',
+                                    tf_option_nonce: tourficAdminParams.tf_nonce,
                                 },
                                 beforeSend: function () {
                                     $('.tf-setting-save-btn .tf-reset-btn').addClass('tf-btn-loading');
@@ -535,14 +533,14 @@
                                 success: function (response) {
 
                                     let data = JSON.parse(response)
-                                    
+
                                     if (data.status === 'success') {
                                         notyf.success(data.message);
                                         window.location.reload();
                                     } else {
                                         notyf.error(data.message);
                                     }
-                                    
+
                                     $('.tf-setting-save-btn .tf-reset-btn').removeClass('tf-btn-loading');
                                 },
                                 error: function (xhr, status, error) {
@@ -554,26 +552,26 @@
                         }
                     },
                     cancel: {
-                        text: tf_options.swal_reset_cancel_btn_text,
+                        text: tourficOptions.swal_reset_cancel_btn_text,
                         btnClass: 'btn-red',
                     }
                 }
             })
 
-            });
+        });
 
         $(document).find("#tf-settings-header-search-filed").on("keyup", debounce(
             function () {
                 var value = $(this).val().toLowerCase();
                 let div = document.createElement('div');
                 div.classList.add('tf-search-results');
-                if( value.length >= 3 ) {
+                if (value.length >= 3) {
                     $.ajax({
-                        url: tf_options.ajax_url,
+                        url: tourficOptions.ajax_url,
                         type: 'POST',
                         data: {
-                            action: 'tf_search_settings_autocomplete',
-                            tf_option_nonce: tf_admin_params.tf_nonce,
+                            action: 'tourfic_search_settings_autocomplete',
+                            tf_option_nonce: tourficAdminParams.tf_nonce,
                             search: value,
                         },
                         success: function (response) {
@@ -581,8 +579,8 @@
                             let notfound = 0;
                             let resultDiv = document.createElement('ul');
                             if (data.status === 'success') {
-                                $.each( data.message, function( key, obj ) {
-                                    if( obj.field_title.toLowerCase().indexOf(value) != -1 ) {
+                                $.each(data.message, function (key, obj) {
+                                    if (obj.field_title.toLowerCase().indexOf(value) != -1) {
                                         let textDiv = document.createElement('li');
                                         let titleDiv = document.createElement('div');
                                         titleDiv.classList.add('tf-search-result-title');
@@ -606,17 +604,17 @@
                                     } else {
                                         notfound = 1;
                                     }
-                                    if( $('.tf-search-results').length || value < 3 ) {
+                                    if ($('.tf-search-results').length || value < 3) {
                                         $('.tf-search-results').remove();
                                     } else {
                                         div.append(resultDiv);
                                     }
                                 });
 
-                                if( notfound == 1 ) {
+                                if (notfound == 1) {
                                     let not_found = document.createElement("p");
                                     not_found.classList.add('tf-search-not-found');
-                                    not_found.innerHTML = tf_admin_params.setting_search_no_result;
+                                    not_found.innerHTML = tourficAdminParams.setting_search_no_result;
                                     resultDiv.append(not_found);
                                 }
                                 $(".tf-setting-search").append(div);
@@ -625,22 +623,22 @@
                             }
                         }
                     })
-                    
+
                 } else {
                     $(".tf-search-results").hide();
                 }
-            }, 700 
+            }, 700
         ));
 
         $(document).on('click', function (e) {
-            if( e.target.id !== 'tf-settings-header-search-filed' && $('.tf-search-results').length ) {
+            if (e.target.id !== 'tf-settings-header-search-filed' && $('.tf-search-results').length) {
                 $('.tf-search-results').hide();
             }
         });
 
 
         $("#tf-settings-header-search-filed").on('focus', function (e) {
-            if( $('.tf-search-results').length ) {
+            if ($('.tf-search-results').length) {
                 $('.tf-search-results').show();
             }
         });
@@ -649,13 +647,13 @@
             let id = $(this).data('id');
             let selector = `label[for='tf_settings\\[${id}\\]']`;
             let tabId = $(this).closest('li').data('tab-id');
-            if( tabId ) {
-                $('.tf-tab-item[data-tab-id="'+tabId+'"]').trigger('click');
+            if (tabId) {
+                $('.tf-tab-item[data-tab-id="' + tabId + '"]').trigger('click');
             }
             $('html, body').animate({
                 scrollTop: $(document).find(selector).closest('.tf-field').offset().top
             }, 100);
-        
+
         });
 
         $(document).on('submit', '.tf-option-form.tf-ajax-save', function (e) {
@@ -670,26 +668,26 @@
                 }
             }
             // get tf_import_option from data
-            let tf_import_option =  false
+            let tf_import_option = false
             if (typeof data.get('tf_import_option') !== "undefined" && data.get('tf_import_option').trim() != '') {
 
                 //  confirm data before send
-                if (!confirm(tf_options.tf_export_import_msg.import_confirm)) {
+                if (!confirm(tourficOptions.tf_export_import_msg.import_confirm)) {
                     return;
                 }
 
                 tf_import_option = true;
             }
-            data.append('action', 'tf_options_save');
+            data.append('action', 'tourfic_options_save');
 
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 type: 'POST',
                 data: data,
                 processData: false,
                 contentType: false,
                 beforeSend: function () {
-                    if(tf_import_option == true ){
+                    if (tf_import_option == true) {
                         $this.find('.tf-import-btn').addClass('tf-btn-loading');
                     }
                     submitBtn.addClass('tf-btn-loading');
@@ -698,10 +696,10 @@
                 success: function (response) {
                     let obj = JSON.parse(response);
                     if (obj.status === 'success') {
-                        
+
                         notyf.success(obj.message);
 
-                        if(tf_import_option == true ){
+                        if (tf_import_option == true) {
                             window.location.reload();;
                         }
                     } else {
@@ -709,7 +707,7 @@
                     }
                     submitBtn.removeClass('tf-btn-loading');
                     $(".tf-setting-save-btn .tf-submit-btn").removeClass('tf-btn-loading');
-                    if(tf_import_option == true ){
+                    if (tf_import_option == true) {
                         $this.find('.tf-import-btn').removeClass('tf-btn-loading');
                     }
                 },
@@ -717,9 +715,9 @@
                     submitBtn.removeClass('tf-btn-loading');
                     console.log(error['responseText']);
                     //if error msg contain max_input_vars then show a proper msg
-                    if(error['responseText'].includes('max_input_vars')) {
+                    if (error['responseText'].includes('max_input_vars')) {
                         notyf.error({
-                            message: tf_admin_params.max_input_vars_notice,
+                            message: tourficAdminParams.max_input_vars_notice,
                             duration: 15000,
                             dismissible: true
                         });
@@ -743,7 +741,7 @@
                 placeholder = $this.data('placeholder'),
                 deleteData = $this.data('delete');
 
-            if(deleteData === 'yes'){
+            if (deleteData === 'yes') {
                 $('#' + id + '').select2({
                     placeholder: placeholder,
                     allowClear: true,
@@ -752,20 +750,20 @@
                         if (!state.id) {
                             return state.text;
                         }
-                
+
                         // Get the edit URL from the option's data attribute
                         var editUrl = $(state.element).data('edit-url');
-                        if(editUrl){
+                        if (editUrl) {
                             var $state = $(
-                                '<span>' + state.text + ' <a target="_blank" href="'+editUrl+'" class="tf-edit-room"><i class="fa-regular fa-pen-to-square"></i></a></span>'
+                                '<span>' + state.text + ' <a target="_blank" href="' + editUrl + '" class="tf-edit-room"><i class="fa-regular fa-pen-to-square"></i></a></span>'
                             );
                             return $state;
                         }
-                
+
                         return state.text;
                     }
                 });
-            }else{
+            } else {
                 $('#' + id + '').select2({
                     placeholder: placeholder,
                     allowClear: true,
@@ -773,21 +771,21 @@
                         if (!state.id) {
                             return state.text;
                         }
-                
+
                         // Get the edit URL from the option's data attribute
                         var editUrl = $(state.element).data('edit-url');
-                        if(editUrl){
+                        if (editUrl) {
                             var $state = $(
-                                '<span>' + state.text + ' <a target="_blank" href="'+editUrl+'" class="tf-edit-room"><i class="fa-regular fa-pen-to-square"></i></a></span>'
+                                '<span>' + state.text + ' <a target="_blank" href="' + editUrl + '" class="tf-edit-room"><i class="fa-regular fa-pen-to-square"></i></a></span>'
                             );
                             return $state;
                         }
-                
+
                         return state.text;
                     }
                 });
             }
-        
+
         }
         $('select.tf-select2').each(function () {
             var $this = $(this);
@@ -799,13 +797,13 @@
 
         function TfFormatOption(option) {
             if (!option.id) {
-              return option.text;
+                return option.text;
             }
 
-           var $option = $(
-              '<span style="display: flex; justify-content: space-between;">' + option.text + '<span class="tf-remove-button" data-id="' + option.id + '">Remove</span></span>'
+            var $option = $(
+                '<span style="display: flex; justify-content: space-between;">' + option.text + '<span class="tf-remove-button" data-id="' + option.id + '">Remove</span></span>'
             );
-    
+
             return $option;
         }
         $(document).on('select2:selecting', '.tf-select2', function (e) {
@@ -818,20 +816,19 @@
                 let parentDiv = $this.closest('.tf-fieldset');
                 let categoryName = parentDiv.find('#category_name').val();
                 let categorySelect = parentDiv.find('#category_select_field_name').val();
-                var termId=$(e.params.args.originalEvent.target).data("id");
+                var termId = $(e.params.args.originalEvent.target).data("id");
 
                 $.ajax({
-                    url: tf_options.ajax_url,
+                    url: tourficOptions.ajax_url,
                     method: 'POST',
                     data: {
-                        action: 'tf_delete_category_data',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_delete_category_data',
+                        _nonce: tourficAdminParams.delete_category_nonce,
                         term_id: termId,
                         categoryName: categoryName
                     },
                     success: function (response) {
-                        var data = JSON.parse(response);
-                        if (data.success) {
+                        if (response.success) {
                             // Remove the option and trigger the change event
                             let $selectField = $('#' + categorySelect);
 
@@ -841,105 +838,31 @@
                             // Close the Select2 dropdown
                             $selectField.select2('close');
 
-                        } else {
-                            
                         }
+                    },
+                    error: function (xhr) {
+                        var message = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message
+                            ? xhr.responseJSON.data.message
+                            : 'Unable to delete this term.';
+                        notyf.error(message);
                     }
                 });
             }
         });
 
 
-        $('select.tf-shortcode-select2').each(function(e) {
+        $('select.tf-shortcode-select2').each(function (e) {
             let $this = $(this);
             let id = $this.attr("id");
             tfSelect2Int($this);
 
-            $(this).on("select2:select", function (e) { 
+            $(this).on("select2:select", function (e) {
                 var select_val = $(e.currentTarget).val();
-                if(select_val && select_val.includes("'all'")) {
+                if (select_val && select_val.includes("'all'")) {
                     $(this).val(["'all'"]).trigger('change.select2');
                 }
             });
         })
-
-        /*
-        * Room options count
-        */
-        function roomOptionsArr(){
-            var optionsArr = [];
-            $('.tf-repeater-wrap-room-options .tf-single-repeater-room-options').each(function(i){
-                // Get the dynamic index from the tf_repeater_count field
-                let index = $(this).find('[name="tf_repeater_count"]').val();
-                // Extract the option title and type using the dynamic index
-                let optionType = $(this).find(`[name="tf_room_opt[room-options][${index}][option_pricing_type]"]`).val();
-                let optionTitle = $(this).find(`[name="tf_room_opt[room-options][${index}][option_title]"]`).val();
-                if (index !== undefined) {
-                    optionsArr[index] = {
-                        index: index,
-                        title: optionTitle,
-                        type: optionType
-                    };
-                }
-            })
-            return optionsArr;
-        }
-
-        /*
-        * Tour options count
-        */
-        function tourPackageArr(){
-            var optionsArr = [];
-            $('.tf-repeater-wrap-package_pricing .tf-single-repeater-package_pricing').each(function(i){
-                // Get the dynamic index from the tf_repeater_count field
-                let index = $(this).find('[name="tf_repeater_count"]').val();
-                // Extract the option title and type using the dynamic index
-                let optionType = $(this).find(`[name="tf_tours_opt[package_pricing][${index}][pricing_type]"]`).val();
-                let optionTitle = $(this).find(`[name="tf_tours_opt[package_pricing][${index}][pack_title]"]`).val();
-                if (optionTitle !== undefined) {
-                    optionsArr[index] = {
-                        index: index,
-                        title: optionTitle,
-                        type: optionType
-                    };
-                }
-            })
-            return optionsArr;
-        }
-
-
-        $(window).on('load', function () {
-            roomOptionsArr();
-            tourPackageArr();
-        });
-
-        function syncTourPackageSelection(tourCalData) {
-            const $scope = tourCalData ? $(tourCalData) : $('.tf-tour-cal-field');
-
-            $scope.each(function () {
-                const $context = $(this);
-                const $checkboxes = $context.find('.tf-availability-package-checkbox');
-
-                if (!$checkboxes.length) {
-                    return;
-                }
-
-                const selectedIndexes = $checkboxes
-                    .filter(':checked')
-                    .map(function () {
-                        return String($(this).val());
-                    })
-                    .get();
-
-                $context.find('.tf-package-field-repeater .tf-single-repeater').each(function () {
-                    const $repeater = $(this);
-                    const packageIndex = String($repeater.data('packageIndex'));
-                    const shouldShow = selectedIndexes.includes(packageIndex);
-
-                    $repeater.toggle(shouldShow);
-                });
-            });
-        }
 
         /*
         * Room Availability Calendar
@@ -963,7 +886,7 @@
                 },
                 displayEventTime: true,
                 selectable: true,
-                select: function ({start, end, startStr, endStr, allDay, jsEvent, view, resource}) {
+                select: function ({ start, end, startStr, endStr, allDay, jsEvent, view, resource }) {
                     if (moment(start).isBefore(moment(), 'day') || moment(end).isBefore(moment(), 'day')) {
                         self.fullCalendar.unselect();
                         setRoomCheckInOut("", "", self.roomCalData);
@@ -971,26 +894,28 @@
                         var zone = moment(start).format("Z");
                         zone = zone.split(":");
                         zone = "" + parseInt(zone[0]) + ":00";
-                        var check_in = moment(start).utcOffset(zone).format(String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
-                        var check_out = moment(end).utcOffset(zone).subtract(1, 'day').format(String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
+                        var check_in = moment(start).utcOffset(zone).format(String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
+                        var check_out = moment(end).utcOffset(zone).subtract(1, 'day').format(String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
                         setRoomCheckInOut(check_in, check_out, self.roomCalData);
                     }
                 },
-                events: function ({start, end, startStr, endStr, timeZone}, successCallback, failureCallback) {
+                events: function ({ start, end, startStr, endStr, timeZone }, successCallback, failureCallback) {
+                    let requestData = {
+                        action: "tourfic_get_hotel_room_availability",
+                        _nonce: tourficAdminParams.tf_nonce,
+                        new_post: $(self.container).find('[name="new_post"]').val(),
+                        room_id: $(self.container).find('[name="room_id"]').val(),
+                        avail_date: $(self.container).find('.avail_date').val(),
+                    };
+                    $(document).trigger('tourfic:room-availability:prepare-fetch', [requestData, self.roomCalData]);
+
                     $.ajax({
-                        url: tf_options.ajax_url,
+                        url: tourficOptions.ajax_url,
                         dataType: "json",
                         type: "POST",
-                        data: {
-                            action: "tf_get_hotel_room_availability",
-                            _nonce: tf_admin_params.tf_nonce,
-                            new_post: $(self.container).find('[name="new_post"]').val(),
-                            room_id: $(self.container).find('[name="room_id"]').val(),
-                            avail_date: $(self.container).find('.avail_date').val(),
-                            option_arr: roomOptionsArr(),
-                        },
+                        data: requestData,
                         beforeSend: function () {
-                            $(self.container).css({'pointer-events': 'none', 'opacity': '0.5'});
+                            $(self.container).css({ 'pointer-events': 'none', 'opacity': '0.5' });
                             $(self.calendar).addClass('tf-content-loading');
                         },
                         success: function (doc) {
@@ -998,9 +923,10 @@
                                 successCallback(doc?.avail_data);
                             }
 
-                            $('.tf-single-options').html(doc?.options_html);
+                            $(self.container).find('.tf-room-availability-extension-fields').html(doc?.options_html || '');
+                            $(document).trigger('tourfic:room-availability:editor-updated', [self.roomCalData, doc]);
 
-                            $(self.container).css({'pointer-events': 'auto', 'opacity': '1'});
+                            $(self.container).css({ 'pointer-events': 'auto', 'opacity': '1' });
                             $(self.calendar).removeClass('tf-content-loading');
                         },
                         error: function (e) {
@@ -1013,42 +939,23 @@
                     const eventTitleElement = document.createElement('div');
                     eventTitleElement.classList.add('fc-event-title');
                     eventTitleElement.innerHTML = title;
-                    return {domNodes: [eventTitleElement]};
+                    return { domNodes: [eventTitleElement] };
                 },
-                eventClick: function ({event, el, jsEvent, view}) {
-                    let startTime = moment(event.start, String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
-                        .format(String(tf_options.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
+                eventClick: function ({ event, el, jsEvent, view }) {
+                    let startTime = moment(event.start, String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
+                        .format(String(tourficOptions.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
                     let endTime;
                     if (event.end) {
-                        endTime = moment(event.end, String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
-                            .format(String(tf_options.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
+                        endTime = moment(event.end, String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
+                            .format(String(tourficOptions.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
                     } else {
                         endTime = startTime;
                     }
                     setRoomCheckInOut(startTime, endTime, self.roomCalData);
-                    let priceBy = $('.tf_room_pricing_by').val();
-                    if (priceBy === '1') {
-                        if (typeof event.extendedProps.price != 'undefined') {
-                            $("[name='tf_room_price']", self.roomCalData).val(event.extendedProps.price);
-                        }
-                    } else if(priceBy === '2'){
-                        if (typeof event.extendedProps.adult_price != 'undefined') {
-                            $("[name='tf_room_adult_price']", self.roomCalData).val(event.extendedProps.adult_price);
-                        }
-                        if (typeof event.extendedProps.child_price != 'undefined') {
-                            $("[name='tf_room_child_price']", self.roomCalData).val(event.extendedProps.child_price);
-                        }
-                    } else {
-                        if(event.extendedProps.options_count != 0) {
-                            for (var i = 0; i <= event.extendedProps.options_count - 1; i++) {
-                                $("[name='tf_room_option_" + i + "']", self.roomCalData).prop('checked', event.extendedProps["tf_room_option_" + i] == 1);
-
-                                $("[name='tf_option_room_price_" + i + "']", self.roomCalData).val(event.extendedProps["tf_option_room_price_" + i]);
-                                $("[name='tf_option_adult_price_" + i + "']", self.roomCalData).val(event.extendedProps["tf_option_adult_price_" + i]);
-                                $("[name='tf_option_child_price_" + i + "']", self.roomCalData).val(event.extendedProps["tf_option_child_price_" + i]);
-                            }
-                        }
+                    if (typeof event.extendedProps.price != 'undefined') {
+                        $("[name='tf_room_price']", self.roomCalData).val(event.extendedProps.price);
                     }
+                    $(document).trigger('tourfic:room-availability:event-click', [event, self.roomCalData]);
                     if (event.extendedProps.status) {
                         $("[name='tf_room_status'] option[value=" + event.extendedProps.status + "]", self.roomCalData).prop("selected", true);
                     }
@@ -1078,8 +985,7 @@
             $('.tf_room_check_in', roomCalData).val('');
             $('.tf_room_check_out', roomCalData).val('');
             $('[name="tf_room_price"]', roomCalData).val('');
-            $('[name="tf_room_adult_price"]', roomCalData).val('');
-            $('[name="tf_room_child_price"]', roomCalData).val('');
+            $(document).trigger('tourfic:room-availability:reset', [roomCalData]);
 
             // Destroy old flatpickr instances to avoid conflicts
             $(roomCalData).find('[name="tf_room_check_in"]').each(function () {
@@ -1095,50 +1001,58 @@
 
             // Re-initialize flatpickr instances
             let checkIn = $(roomCalData).find('[name="tf_room_check_in"]').flatpickr({
-                dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                 minDate: 'today',
                 altInput: true,
-                altFormat: tf_options.tf_admin_date_format,
+                altFormat: tourficOptions.tf_admin_date_format,
                 onChange: function (selectedDates, dateStr, instance) {
                     if (checkOut) checkOut.set('minDate', dateStr);
                 }
             });
 
             let checkOut = $(roomCalData).find('[name="tf_room_check_out"]').flatpickr({
-                dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                 minDate: 'today',
                 altInput: true,
-                altFormat: tf_options.tf_admin_date_format,
+                altFormat: tourficOptions.tf_admin_date_format,
                 onChange: function (selectedDates, dateStr, instance) {
                     if (checkIn) checkIn.set('maxDate', dateStr);
                 }
             });
         }
 
+        function refetchRoomCalendar(container) {
+            var room = $(container).data('tfRoomCalendar');
+            if (room && room.fullCalendar) {
+                room.fullCalendar.refetchEvents();
+            }
+        }
+
         const tfHotelCalendar = () => {
             $('.tf-room-cal-wrap').each(function (index, el) {
                 var room = new roomCal(el);
                 room.init();
+                $(el).data('tfRoomCalendar', room);
             });
         }
         tfHotelCalendar();
 
         $('.tf-room-cal-wrap').each(function (index, el) {
             let checkIn = $(el).find('[name="tf_room_check_in"]').flatpickr({
-                dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                 minDate: 'today',
                 altInput: true,
-                altFormat: tf_options.tf_admin_date_format,
+                altFormat: tourficOptions.tf_admin_date_format,
                 onChange: function (selectedDates, dateStr, instance) {
                     checkOut.set('minDate', dateStr);
                 }
             });
 
             let checkOut = $(el).find('[name="tf_room_check_out"]').flatpickr({
-                dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                 minDate: 'today',
                 altInput: true,
-                altFormat: tf_options.tf_admin_date_format,
+                altFormat: tourficOptions.tf_admin_date_format,
                 onChange: function (selectedDates, dateStr, instance) {
                     checkIn.set('maxDate', dateStr);
                 }
@@ -1150,23 +1064,20 @@
 
             let btn = $(this);
             let container = btn.closest('.tf-room-cal-wrap');
-            let containerEl = btn.closest('.tf-room-cal-wrap')[0];
             let cal = container.find('.tf-room-cal');
             let data = $('input, select', container.find('.tf-room-cal-field')).serializeArray();
-            let priceBy = $('.tf_room_pricing_by').val();
             let avail_date = container.find('.avail_date');
-            data.push({name: 'action', value: 'tf_add_hotel_room_availability'});
-            data.push({name: '_nonce', value: tf_admin_params.tf_nonce});
-            data.push({name: 'price_by', value: priceBy});
-            data.push({name: 'avail_date', value: avail_date.val()});
-            data.push({name: 'options_count', value: roomOptionsArr().length});
+            data.push({ name: 'action', value: 'tourfic_add_hotel_room_availability' });
+            data.push({ name: '_nonce', value: tourficAdminParams.tf_nonce });
+            data.push({ name: 'avail_date', value: avail_date.val() });
+            $(document).trigger('tourfic:room-availability:prepare-request', [data, container]);
 
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
-                    container.css({'pointer-events': 'none', 'opacity': '0.5'})
+                    container.css({ 'pointer-events': 'none', 'opacity': '0.5' })
                     cal.addClass('tf-content-loading');
                     btn.addClass('tf-btn-loading');
                 },
@@ -1177,50 +1088,28 @@
                             notyf.success(response.data.message);
                             roomResetForm(container);
 
-                            var room = new roomCal(containerEl);
-                            room.init();
-                            if (room.fullCalendar) {
-                                room.fullCalendar.refetchEvents();
-                            }
+                            refetchRoomCalendar(container);
                         } else {
                             notyf.error(response.data.message);
                         }
 
-                        container.css({'pointer-events': 'auto', 'opacity': '1'})
+                        container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                         cal.removeClass('tf-content-loading');
                         btn.removeClass('tf-btn-loading');
                     }
                 },
                 error: function (e) {
                     console.log(e);
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
                 complete: function () {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'});
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' });
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
             });
-        });
-
-        $(document).on('change', '.tf_room_pricing_by', function (e) {
-            let pricing_by = $(this).val();
-
-            if (pricing_by === '1') {
-                $('.tf-price-by-room').show();
-                $('.tf-price-by-person').hide();
-                $('.tf-room-cal-field .tf-single-option').hide();
-            } else if (pricing_by === '2') {
-                $('.tf-price-by-person').show();
-                $('.tf-price-by-room').hide();
-                $('.tf-room-cal-field .tf-single-option').hide();
-            } else if(pricing_by === '3') {
-                $('.tf-price-by-room').hide();
-                $('.tf-price-by-person').hide();
-                $('.tf-room-cal-field .tf-single-option').show();
-            }
         });
 
         // Switcher Value Changed
@@ -1235,10 +1124,10 @@
             if ($this.hasClass('tf_room_availability_by_date')) {
                 tfHotelCalendar();
             }
-            if ($this.hasClass('tf_apartment_availability_by_date')){
+            if ($this.hasClass('tf_apartment_availability_by_date')) {
                 tfApartmentCalendar();
             }
-            if ($this.hasClass('tf_tour_availability_by_date')){
+            if ($this.hasClass('tf_tour_availability_by_date')) {
                 tfTourCalendar();
             }
         });
@@ -1265,7 +1154,7 @@
                 },
                 displayEventTime: true,
                 selectable: true,
-                select: function ({start, end, startStr, endStr, allDay, jsEvent, view, resource}) {
+                select: function ({ start, end, startStr, endStr, allDay, jsEvent, view, resource }) {
                     if (moment(start).isBefore(moment(), 'day') || moment(end).isBefore(moment(), 'day')) {
                         self.fullCalendar.unselect();
                         setAptCheckInOut("", "", self.apartmentCalData);
@@ -1273,25 +1162,28 @@
                         var zone = moment(start).format("Z");
                         zone = zone.split(":");
                         zone = "" + parseInt(zone[0]) + ":00";
-                        var check_in = moment(start).utcOffset(zone).format(String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
-                        var check_out = moment(end).utcOffset(zone).subtract(1, 'day').format(String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
+                        var check_in = moment(start).utcOffset(zone).format(String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
+                        var check_out = moment(end).utcOffset(zone).subtract(1, 'day').format(String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
                         setAptCheckInOut(check_in, check_out, self.apartmentCalData);
                     }
                 },
-                events: function ({start, end, startStr, endStr, timeZone}, successCallback, failureCallback) {
+                events: function ({ start, end, startStr, endStr, timeZone }, successCallback, failureCallback) {
+                    let requestData = {
+                        action: "tourfic_get_apartment_availability",
+                        _nonce: tourficAdminParams.tf_nonce,
+                        new_post: $(self.container).find('[name="new_post"]').val(),
+                        apartment_id: $(self.container).find('[name="apartment_id"]').val(),
+                        apt_availability: $(self.container).find('.apt_availability').val(),
+                    };
+                    $(document).trigger('tourfic:apartment-availability:prepare-fetch', [requestData, self.apartmentCalData]);
+
                     $.ajax({
-                        url: tf_options.ajax_url,
+                        url: tourficOptions.ajax_url,
                         dataType: "json",
                         type: "POST",
-                        data: {
-                            action: "tf_get_apartment_availability",
-                            _nonce: tf_admin_params.tf_nonce,
-                            new_post: $('[name="new_post"]').val(),
-                            apartment_id: $('[name="apartment_id"]').val(),
-                            apt_availability: $('.apt_availability').val(),
-                        },
+                        data: requestData,
                         beforeSend: function () {
-                            $(self.container).css({'pointer-events': 'none', 'opacity': '0.5'});
+                            $(self.container).css({ 'pointer-events': 'none', 'opacity': '0.5' });
                             $(self.calendar).addClass('tf-content-loading');
                         },
                         success: function (doc) {
@@ -1299,7 +1191,7 @@
                                 successCallback(doc);
                             }
 
-                            $(self.container).css({'pointer-events': 'auto', 'opacity': '1'});
+                            $(self.container).css({ 'pointer-events': 'auto', 'opacity': '1' });
                             $(self.calendar).removeClass('tf-content-loading');
                         },
                         error: function (e) {
@@ -1312,35 +1204,23 @@
                     const eventTitleElement = document.createElement('div');
                     eventTitleElement.classList.add('fc-event-title');
                     eventTitleElement.innerHTML = title;
-                    return {domNodes: [eventTitleElement]};
+                    return { domNodes: [eventTitleElement] };
                 },
-                eventClick: function ({event, el, jsEvent, view}) {
-                    let startTime = moment(event.start, String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
-                        .format(String(tf_options.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
+                eventClick: function ({ event, el, jsEvent, view }) {
+                    let startTime = moment(event.start, String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
+                        .format(String(tourficOptions.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
                     let endTime;
                     if (event.end) {
-                        endTime = moment(event.end, String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
-                            .format(String(tf_options.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
+                        endTime = moment(event.end, String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
+                            .format(String(tourficOptions.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
                     } else {
                         endTime = startTime;
                     }
                     setAptCheckInOut(startTime, endTime, self.apartmentCalData);
-                    let pricingType = $('.tf_apt_pricing_type').val();
-                    if (pricingType === 'per_night') {
-                        if (typeof event.extendedProps.price != 'undefined') {
-                            $("[name='tf_apt_price']", self.apartmentCalData).val(event.extendedProps.price);
-                        }
-                    } else {
-                        if (typeof event.extendedProps.adult_price != 'undefined') {
-                            $("[name='tf_apt_adult_price']", self.apartmentCalData).val(event.extendedProps.adult_price);
-                        }
-                        if (typeof event.extendedProps.child_price != 'undefined') {
-                            $("[name='tf_apt_child_price']", self.apartmentCalData).val(event.extendedProps.child_price);
-                        }
-                        if (typeof event.extendedProps.infant_price != 'undefined') {
-                            $("[name='tf_apt_infant_price']", self.apartmentCalData).val(event.extendedProps.infant_price);
-                        }
+                    if (typeof event.extendedProps.price != 'undefined') {
+                        $("[name='tf_apt_price']", self.apartmentCalData).val(event.extendedProps.price);
                     }
+                    $(document).trigger('tourfic:apartment-availability:event-click', [event, self.apartmentCalData]);
                     if (event.extendedProps.status) {
                         $("[name='tf_apt_status'] option[value=" + event.extendedProps.status + "]", self.apartmentCalData).prop("selected", true);
                     }
@@ -1370,9 +1250,7 @@
             $('.tf_apt_check_in', apartmentCalData).val('');
             $('.tf_apt_check_out', apartmentCalData).val('');
             $('[name="tf_apt_price"]', apartmentCalData).val('');
-            $('[name="tf_apt_adult_price"]', apartmentCalData).val('');
-            $('[name="tf_apt_child_price"]', apartmentCalData).val('');
-            $('[name="tf_apt_infant_price"]', apartmentCalData).val('');
+            $(document).trigger('tourfic:apartment-availability:reset', [apartmentCalData]);
 
             // Destroy old flatpickr instances to avoid conflicts
             $(apartmentCalData).find('[name="tf_apt_check_in"]').each(function () {
@@ -1388,20 +1266,20 @@
 
             // Re-initialize flatpickr instances
             let checkIn = $(apartmentCalData).find('[name="tf_apt_check_in"]').flatpickr({
-                dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                 minDate: 'today',
                 altInput: true,
-                altFormat: tf_options.tf_admin_date_format,
+                altFormat: tourficOptions.tf_admin_date_format,
                 onChange: function (selectedDates, dateStr, instance) {
                     if (checkOut) checkOut.set('minDate', dateStr);
                 }
             });
 
             let checkOut = $(apartmentCalData).find('[name="tf_apt_check_out"]').flatpickr({
-                dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                 minDate: 'today',
                 altInput: true,
-                altFormat: tf_options.tf_admin_date_format,
+                altFormat: tourficOptions.tf_admin_date_format,
                 onChange: function (selectedDates, dateStr, instance) {
                     if (checkIn) checkIn.set('maxDate', dateStr);
                 }
@@ -1414,20 +1292,20 @@
                 apt.init();
 
                 let checkIn = $(el).find('[name="tf_apt_check_in"]').flatpickr({
-                    dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                    dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                     minDate: 'today',
                     altInput: true,
-                    altFormat: tf_options.tf_admin_date_format,
+                    altFormat: tourficOptions.tf_admin_date_format,
                     onChange: function (selectedDates, dateStr, instance) {
                         checkOut.set('minDate', dateStr);
                     }
                 });
 
                 let checkOut = $(el).find('[name="tf_apt_check_out"]').flatpickr({
-                    dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                    dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                     minDate: 'today',
                     altInput: true,
-                    altFormat: tf_options.tf_admin_date_format,
+                    altFormat: tourficOptions.tf_admin_date_format,
                     onChange: function (selectedDates, dateStr, instance) {
                         checkIn.set('maxDate', dateStr);
                     }
@@ -1444,19 +1322,18 @@
             let containerEl = btn.closest('.tf-apt-cal-wrap')[0];
             let cal = container.find('.tf-apt-cal');
             let data = $('input, select', container.find('.tf-apt-cal-field')).serializeArray();
-            let pricingType = $('.tf_apt_pricing_type').val();
             let aptAvailability = container.find('.apt_availability');
-            data.push({name: 'action', value: 'tf_add_apartment_availability'});
-            data.push({name: '_nonce', value: tf_admin_params.tf_nonce});
-            data.push({name: 'pricing_type', value: pricingType});
-            data.push({name: 'apt_availability', value: aptAvailability.val()});
+            data.push({ name: 'action', value: 'tourfic_add_apartment_availability' });
+            data.push({ name: '_nonce', value: tourficAdminParams.tf_nonce });
+            data.push({ name: 'apt_availability', value: aptAvailability.val() });
+            $(document).trigger('tourfic:apartment-availability:prepare-request', [data, container]);
 
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
-                    container.css({'pointer-events': 'none', 'opacity': '0.5'})
+                    container.css({ 'pointer-events': 'none', 'opacity': '0.5' })
                     cal.addClass('tf-content-loading');
                     btn.addClass('tf-btn-loading');
                 },
@@ -1476,43 +1353,31 @@
                             notyf.error(response.data.message);
                         }
 
-                        container.css({'pointer-events': 'auto', 'opacity': '1'})
+                        container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                         cal.removeClass('tf-content-loading');
                         btn.removeClass('tf-btn-loading');
                     }
                 },
                 error: function (e) {
                     console.log(e);
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
                 complete: function () {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'});
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' });
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
             });
         });
 
-        $(document).on('change', '.tf_apt_pricing_type', function (e) {
-            let pricingType = $(this).val();
-
-            if (pricingType === 'per_night') {
-                $('.tf-price-by-night').show();
-                $('.tf-price-by-person').hide();
-            } else if (pricingType === '2') {
-                $('.tf-price-by-person').show();
-                $('.tf-price-by-night').hide();
-            }
-        });
-
-         /*
-        * Tour Availability Calendar
-        * @since 2.10.2
-        * @auther: Foysal
-        */
-         var tourCal = function (container) {
+        /*
+       * Tour Availability Calendar
+       * @since 2.10.2
+       * @auther: Foysal
+       */
+        var tourCal = function (container) {
             var self = this;
             this.container = container;
             this.calendar = null
@@ -1529,8 +1394,8 @@
                 },
                 displayEventTime: true,
                 selectable: true,
-                select: function ({start, end, startStr, endStr, allDay, jsEvent, view, resource}) {
-                    tourResetForm('');
+                select: function ({ start, end, startStr, endStr, allDay, jsEvent, view, resource }) {
+                    tourResetForm(self.tourCalData);
                     if (moment(start).isBefore(moment(), 'day') || moment(end).isBefore(moment(), 'day')) {
                         self.fullCalendar.unselect();
                         setTourCheckInOut("", "", self.tourCalData);
@@ -1538,35 +1403,37 @@
                         var zone = moment(start).format("Z");
                         zone = zone.split(":");
                         zone = "" + parseInt(zone[0]) + ":00";
-                        var check_in = moment(start).utcOffset(zone).format(String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
-                        var check_out = moment(end).utcOffset(zone).subtract(1, 'day').format(String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
+                        var check_in = moment(start).utcOffset(zone).format(String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
+                        var check_out = moment(end).utcOffset(zone).subtract(1, 'day').format(String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase());
                         setTourCheckInOut(check_in, check_out, self.tourCalData);
                     }
                 },
-                events: function ({start, end, startStr, endStr, timeZone}, successCallback, failureCallback) {
+                events: function ({ start, end, startStr, endStr, timeZone }, successCallback, failureCallback) {
+                    let requestData = {
+                        action: "tourfic_get_tour_availability",
+                        _nonce: tourficAdminParams.tf_nonce,
+                        new_post: $(self.container).find('[name="new_post"]').val(),
+                        tour_id: $(self.container).find('[name="tour_id"]').val(),
+                        tour_availability: $(self.container).find('.tour_availability').val(),
+                    };
+                    $(document).trigger('tourfic:tour-availability:prepare-fetch', [requestData, self.tourCalData]);
+
                     $.ajax({
-                        url: tf_options.ajax_url,
+                        url: tourficOptions.ajax_url,
                         dataType: "json",
                         type: "POST",
-                        data: {
-                            action: "tf_get_tour_availability",
-                            _nonce: tf_admin_params.tf_nonce,
-                            new_post: $('[name="new_post"]').val(),
-                            tour_id: $('[name="tour_id"]').val(),
-                            tour_availability: $('.tour_availability').val(),
-                            option_arr: tourPackageArr(),
-                        },
+                        data: requestData,
                         beforeSend: function () {
-                            $(self.container).css({'pointer-events': 'none', 'opacity': '0.5'});
+                            $(self.container).css({ 'pointer-events': 'none', 'opacity': '0.5' });
                             $(self.calendar).addClass('tf-content-loading');
                         },
                         success: function (doc) {
                             if (typeof doc == "object") {
                                 successCallback(doc?.avail_data);
                             }
-                            $('.tf-package-field-repeater').html(doc?.options_html);
-                            syncTourPackageSelection(self.tourCalData);
-                            $(self.container).css({'pointer-events': 'auto', 'opacity': '1'});
+                            $(self.container).find('.tf-tour-availability-extension-fields').html(doc?.options_html || '');
+                            $(document).trigger('tourfic:tour-availability:editor-updated', [self.tourCalData, doc]);
+                            $(self.container).css({ 'pointer-events': 'auto', 'opacity': '1' });
                             $(self.calendar).removeClass('tf-content-loading');
                         },
                         error: function (e) {
@@ -1579,268 +1446,34 @@
                     const eventTitleElement = document.createElement('div');
                     eventTitleElement.classList.add('fc-event-title');
                     eventTitleElement.innerHTML = title;
-                    return {domNodes: [eventTitleElement]};
+                    return { domNodes: [eventTitleElement] };
                 },
                 eventDidMount: function (arg) {
                     const customClass = arg.event.extendedProps.customClass || '';
-                    if(customClass){
+                    if (customClass) {
                         arg.el.classList.add(customClass);
                     }
                 },
-                eventClick: function ({event, el, jsEvent, view}) {
-                    let startTime = moment(event.start, String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
-                        .format(String(tf_options.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
-                    let endTime;
-                    if (event.end) {
-                        endTime = moment(event.end, String(tf_options.tf_admin_date_format || "MM/DD/YYYY").toUpperCase()).subtract(1, 'days')
-                            .format(String(tf_options.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
-                    } else {
-                        endTime = startTime;
-                    }
+                eventClick: function ({ event }) {
+                    let startTime = moment(event.start, String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase())
+                        .format(String(tourficOptions.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase());
+                    let endTime = event.end
+                        ? moment(event.end, String(tourficOptions.tf_admin_date_format || "MM/DD/YYYY").toUpperCase()).subtract(1, 'days')
+                            .format(String(tourficOptions.tf_admin_date_format || 'MM/DD/YYYY').toUpperCase())
+                        : startTime;
+
                     setTourCheckInOut(startTime, endTime, self.tourCalData);
-                    let pricingType = $('.tf_tour_pricing_type').val();
-                    let allow_package_pricing = $('[name="tf_tours_opt[allow_package_pricing]"]').val();
 
-                    if (typeof event.extendedProps.min_person != 'undefined') {
-                        $("[name='tf_tour_min_person']", self.tourCalData).val(event.extendedProps.min_person);
-                    }
-                    if (typeof event.extendedProps.max_person != 'undefined') {
-                        $("[name='tf_tour_max_person']", self.tourCalData).val(event.extendedProps.max_person);
-                    }
-                    if (typeof event.extendedProps.max_capacity != 'undefined') {
-                        $("[name='tf_tour_max_capacity']", self.tourCalData).val(event.extendedProps.max_capacity);
-                    }
-
-                    const $packageCheckboxes = $(self.tourCalData).find('.tf-availability-package-checkbox');
-                    if ($packageCheckboxes.length) {
-                        $packageCheckboxes.prop('checked', false);
-                        const selectedPackages = Array.isArray(event.extendedProps.selected_packages)
-                            ? event.extendedProps.selected_packages.map((index) => String(index))
-                            : [];
-
-                        if (selectedPackages.length) {
-                            selectedPackages.forEach((index) => {
-                                $packageCheckboxes.filter(`[value="${index}"]`).prop('checked', true);
-                            });
-                        } else {
-                            $packageCheckboxes.prop('checked', true);
+                    ['min_person', 'max_person', 'max_capacity', 'adult_price', 'child_price', 'infant_price'].forEach(function (field) {
+                        if (typeof event.extendedProps[field] !== 'undefined') {
+                            $("[name='tf_tour_" + field + "']", self.tourCalData).val(event.extendedProps[field]);
                         }
+                    });
 
-                        syncTourPackageSelection(self.tourCalData);
-                    }
+					$(document).trigger('tourfic:tour-availability:event-click', [event, self.tourCalData]);
 
-                    // Selected Time
-                    let allRepeaterHTML = '';
-                    if (typeof event.extendedProps.allowed_time != 'undefined') {
-                        const allowedTime = event.extendedProps.allowed_time;
-                        const times = Array.isArray(allowedTime.time)
-                            ? allowedTime.time
-                            : (typeof allowedTime.time === 'object' && allowedTime.time !== null)
-                                ? Object.values(allowedTime.time)
-                                : [];
-
-                        const capacities = Array.isArray(allowedTime.cont_max_capacity)
-                            ? allowedTime.cont_max_capacity
-                            : (typeof allowedTime.cont_max_capacity === 'object' && allowedTime.cont_max_capacity !== null)
-                                ? Object.values(allowedTime.cont_max_capacity)
-                                : [];
-                        // More specific selector with error handling
-                        const container = document.querySelector('.tf_tour_allowed_times');
-
-                        if (!container) {
-                            console.error('Container element not found!');
-                            return;
-                        }
-
-                        // Clear old content safely
-                        while (container.firstChild) {
-                            container.removeChild(container.firstChild);
-                        }
-
-                        
-                        if(times.length > 0){
-                            times.forEach((time, index) => {
-                                if (!time) return;
-                                const capacity = capacities[index] || '';
-
-                                allRepeaterHTML += `
-                                <div class="tf-single-repeater tf-single-repeater-allowed_time">
-                                    <input type="hidden" name="tf_parent_field" value="">
-                                    <input type="hidden" name="tf_repeater_count" value="${index + 1}">
-                                    <input type="hidden" name="tf_current_field" value="allowed_time">
-                                    <div class="tf-repeater-content-wrap">
-                                        <div class="tf-field tf-field-time" style="width: calc(50% - 6px);">
-                                            <div class="tf-fieldset">
-                                                <input type="text" name="allowed_time[time][]" placeholder="Select Time" value="${time}" class="flatpickr flatpickr-input" data-format="h:i K" readonly="readonly">
-                                                <i class="fa-regular fa-clock"></i>
-                                            </div>
-                                        </div>
-                                        <div class="tf-field tf-field-number" style="width: calc(50% - 6px);">
-                                            <div class="tf-fieldset">
-                                                <input type="number" name="allowed_time[cont_max_capacity][]" id="allowed_time[cont_max_capacity]" value="${capacity}" placeholder="Maximum Capacity">
-                                            </div>
-                                        </div>
-                                        <span class="tf-repeater-icon tf-repeater-icon-delete">
-                                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M15 5L5 15" stroke="#566676" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                                <path d="M5 5L15 15" stroke="#566676" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                            </svg>
-                                        </span>
-                                    </div>
-                                </div>
-                            `;
-
-                            });
-                        }
-                    }
-                    // Append only if there's valid time
-                    if (pricingType!='package' && allRepeaterHTML) {
-                        $('.tf_tour_saved_allowed_times').append(allRepeaterHTML);
-                        // Re-initialize flatpickr on the newly added inputs
-                        $('.tf_tour_allowed_times .flatpickr-input').flatpickr({
-                            enableTime: true,
-                            noCalendar: true,
-                            dateFormat: "h:i K"
-                        });
-                    }
-
-                    if (pricingType === 'group' && allow_package_pricing!=1) {
-                        if (typeof event.extendedProps.price != 'undefined') {
-                            $("[name='tf_tour_price']", self.tourCalData).val(event.extendedProps.price);
-                        }
-                    } else if (pricingType === 'person') {
-                        if (typeof event.extendedProps.adult_price != 'undefined') {
-                            $("[name='tf_tour_adult_price']", self.tourCalData).val(event.extendedProps.adult_price);
-                        }
-                        if (typeof event.extendedProps.child_price != 'undefined') {
-                            $("[name='tf_tour_child_price']", self.tourCalData).val(event.extendedProps.child_price);
-                        }
-                        if (typeof event.extendedProps.infant_price != 'undefined') {
-                            $("[name='tf_tour_infant_price']", self.tourCalData).val(event.extendedProps.infant_price);
-                        }
-                    } else {
-                        if(event.extendedProps.options_count != 0) {
-                            for (var i = 0; i <= event.extendedProps.options_count - 1; i++) {
-                                $("[name='tf_option_min_person_" + i + "']", self.tourCalData).val(event.extendedProps["tf_option_min_person_" + i]);
-                                $("[name='tf_option_max_person_" + i + "']", self.tourCalData).val(event.extendedProps["tf_option_max_person_" + i]);
-                                $("[name='tf_option_group_price_" + i + "']", self.tourCalData).val(event.extendedProps["tf_option_group_price_" + i]);
-                                $("[name='tf_option_adult_price_" + i + "']", self.tourCalData).val(event.extendedProps["tf_option_adult_price_" + i]);
-                                $("[name='tf_option_child_price_" + i + "']", self.tourCalData).val(event.extendedProps["tf_option_child_price_" + i]);
-                                $("[name='tf_option_infant_price_" + i + "']", self.tourCalData).val(event.extendedProps["tf_option_infant_price_" + i]);
-
-                                const discountData = event.extendedProps["tf_option_group_discount_" + i];
-                                let allGroupDiscountRepeaterHTML = '';
-
-                                if (discountData && Array.isArray(discountData.min_person)) {
-                                    discountData.min_person.forEach((min, index) => {
-                                        if (!min) return;
-                                        const max = discountData.max_person[index] || '';
-                                        const price = discountData.price[index] || '';
-
-                                        allGroupDiscountRepeaterHTML += `
-                                            <div class="tf-single-repeater tf-single-repeater-group_discount_package">
-                                                <input type="hidden" name="tf_parent_field" value="[group_tabs]">
-                                                <input type="hidden" name="tf_repeater_count" value="${index + 1}">
-                                                <input type="hidden" name="tf_current_field" value="group_discount_package">
-                                                
-                                                <div class="tf-repeater-content-wrap">
-                                                    <div class="tf-field tf-field-number" style="width:calc(66% - 10px);">
-                                                        <div class="tf-fieldset">
-                                                            <div class="tf-number-range">
-                                                                <div class="tf-number-field-box">
-                                                                    <i class="fa-regular fa-user"></i>
-                                                                    <input type="number" name="tf_option_${i}_group_discount[min_person][]" value="${min}" min="0" placeholder="Min Person">
-                                                                </div>
-                                                                <svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M15.5 6.66797L18.8333 10.0013L15.5 13.3346" stroke="#95A3B2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                                                                    <path d="M2.1665 10H18.8332" stroke="#95A3B2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                                                                </svg>
-                                                                <div class="tf-number-field-box">
-                                                                    <i class="fa-regular fa-user"></i>
-                                                                    <input type="number" name="tf_option_${i}_group_discount[max_person][]" value="${max}" min="0" placeholder="Max Person">
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="tf-field tf-field-number" style="width:calc(33% - 10px);">
-                                                        <div class="tf-fieldset">
-                                                            <input type="number" name="tf_option_${i}_group_discount[price][]" value="${price}" min="0" placeholder="Price">
-                                                        </div>
-                                                    </div>
-
-                                                    <span class="tf-repeater-icon tf-repeater-icon-delete">
-                                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M15 5L5 15" stroke="#566676" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                                                            <path d="M5 5L15 15" stroke="#566676" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                                                        </svg>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        `;
-                                    });
-                                }
-                                if (allGroupDiscountRepeaterHTML) {
-                                    $('.tf-group-discount-package_'+i).append(allGroupDiscountRepeaterHTML);
-                                }
-
-                                // package times
-                                const packageTimesData = event.extendedProps["tf_option_times_" + i];
-                                let allPackageRepeaterHTML = '';
-
-                                if (packageTimesData && Array.isArray(packageTimesData.time)) {
-                                    packageTimesData.time.forEach((time, index) => {
-                                        if (!time) return;
-                                        const capacity = packageTimesData.cont_max_capacity[index] || '';
-
-                                        allPackageRepeaterHTML += `
-                                            <div class="tf-single-repeater tf-single-repeater-allowed_time">
-                                                <input type="hidden" name="tf_parent_field" value="">
-                                                <input type="hidden" name="tf_repeater_count" value="${index + 1}">
-                                                <input type="hidden" name="tf_current_field" value="allowed_time">
-                                                <div class="tf-repeater-content-wrap">
-                                                    <div class="tf-field tf-field-time" style="width: calc(50% - 6px);">
-                                                        <div class="tf-fieldset">
-                                                            <input type="text" name="tf_option_${i}_allowed_time[time][]" placeholder="Select Time" value="${time}" class="flatpickr flatpickr-input" data-format="h:i K" readonly="readonly">
-                                                            <i class="fa-regular fa-clock"></i>
-                                                        </div>
-                                                    </div>
-                                                    <div class="tf-field tf-field-number" style="width: calc(50% - 6px);">
-                                                        <div class="tf-fieldset">
-                                                            <input type="number" name="tf_option_${i}_allowed_time[cont_max_capacity][]" value="${capacity}" placeholder="Maximum Capacity">
-                                                        </div>
-                                                    </div>
-                                                    <span class="tf-repeater-icon tf-repeater-icon-delete">
-                                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M15 5L5 15" stroke="#566676" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                                            <path d="M5 5L15 15" stroke="#566676" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                                        </svg>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        `;
-                                    });
-                                }
-
-                                if (allPackageRepeaterHTML) {
-                                    $('.tf-tour-package-allowed-time_'+i).html(allPackageRepeaterHTML);
-
-                                    // Re-initialize flatpickr on the newly added inputs
-                                    $('.tf_tour_allowed_times .flatpickr-input').flatpickr({
-                                        enableTime: true,
-                                        noCalendar: true,
-                                        dateFormat: "h:i K"
-                                    });
-                                }
-
-                            }
-                        }
-                        if(typeof event.extendedProps.options_count == 'undefined'){
-                            $(".tf_option_pricing_type_person input").val('');
-                            $(".tf_option_pricing_type_group input").val('');
-                        }
-                    }
                     if (event.extendedProps.status) {
-                        $("[name='tf_tour_status'] option[value=" + event.extendedProps.status + "]", self.tourCalData).prop("selected", true);
+                        $("[name='tf_tour_status']", self.tourCalData).val(event.extendedProps.status);
                     }
                 },
             };
@@ -1849,7 +1482,6 @@
                 self.calendar = container.querySelector('.tf-tour-cal');
                 self.tourCalData = $('.tf-tour-cal-field', self.container);
                 setTourCurrentAvailabilityState(self.tourCalData);
-                syncTourPackageSelection(self.tourCalData);
                 self.initCalendar();
             }
             this.initCalendar = function () {
@@ -1934,7 +1566,6 @@
         function tourResetForm(tourCalData) {
             $('.tf_tour_check_in', tourCalData).val('');
             $('.tf_tour_check_out', tourCalData).val('');
-            $('[name="tf_tour_price"]', tourCalData).val('');
             $('[name="tf_tour_adult_price"]', tourCalData).val('');
             $('[name="tf_tour_child_price"]', tourCalData).val('');
             $('[name="tf_tour_infant_price"]', tourCalData).val('');
@@ -1943,21 +1574,7 @@
             $('[name="tf_tour_max_capacity"]', tourCalData).val('');
             $('[name="tf_tour_repeat_day[]"], [name="tf_tour_repeat_month[]"], [name="tf_tour_repeat_year[]"], [name="tf_tour_repeat_week[]"]')
             .prop('checked', false);
-            const $packageCheckboxes = $(tourCalData).find('.tf-availability-package-checkbox');
-            if ($packageCheckboxes.length) {
-                $packageCheckboxes.prop('checked', true);
-            }
-            $('.bulk-popup-content-box #adult_tabs input, .bulk-popup-content-box #child_tabs input, .bulk-popup-content-box #infant_tabs input, .bulk-popup-content-box #group_tabs input').val('');
-
-            $('.tf-tour-cal-field .tf_tour_allowed_times').html('');
-
-            // More specific selector with error handling
-            if($('.tf_tour_allowed_times').length > 0){
-                const container = document.querySelector('.tf_tour_allowed_times');
-                while (container.firstChild) {
-                    container.removeChild(container.firstChild);
-                }
-            }
+			$(document).trigger('tourfic:tour-availability:reset', [tourCalData]);
 
             // Destroy old flatpickr instances to avoid conflicts
             $(tourCalData).find('[name="tf_tour_check_in"]').each(function () {
@@ -1973,26 +1590,25 @@
 
             // Re-initialize flatpickr instances
             let checkIn = $(tourCalData).find('[name="tf_tour_check_in"]').flatpickr({
-                dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                 minDate: 'today',
                 altInput: true,
-                altFormat: tf_options.tf_admin_date_format,
+                altFormat: tourficOptions.tf_admin_date_format,
                 onChange: function (selectedDates, dateStr, instance) {
                     if (checkOut) checkOut.set('minDate', dateStr);
                 }
             });
 
             let checkOut = $(tourCalData).find('[name="tf_tour_check_out"]').flatpickr({
-                dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                 minDate: 'today',
                 altInput: true,
-                altFormat: tf_options.tf_admin_date_format,
+                altFormat: tourficOptions.tf_admin_date_format,
                 onChange: function (selectedDates, dateStr, instance) {
                     if (checkIn) checkIn.set('maxDate', dateStr);
                 }
             });
 
-            syncTourPackageSelection(tourCalData);
         }
 
         const tfTourCalendar = () => {
@@ -2001,20 +1617,20 @@
                 tour.init();
 
                 let checkIn = $(el).find('[name="tf_tour_check_in"]').flatpickr({
-                    dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                    dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                     minDate: 'today',
                     altInput: true,
-                    altFormat: tf_options.tf_admin_date_format,
+                    altFormat: tourficOptions.tf_admin_date_format,
                     onChange: function (selectedDates, dateStr, instance) {
                         checkOut.set('minDate', dateStr);
                     }
                 });
 
                 let checkOut = $(el).find('[name="tf_tour_check_out"]').flatpickr({
-                    dateFormat: tf_options.tf_admin_date_format || 'MM/DD/YYYY',
+                    dateFormat: tourficOptions.tf_admin_date_format || 'MM/DD/YYYY',
                     minDate: 'today',
                     altInput: true,
-                    altFormat: tf_options.tf_admin_date_format,
+                    altFormat: tourficOptions.tf_admin_date_format,
                     onChange: function (selectedDates, dateStr, instance) {
                         checkIn.set('maxDate', dateStr);
                     }
@@ -2022,11 +1638,6 @@
             });
         }
         tfTourCalendar();
-
-        $(document).on('change', '.tf-availability-package-checkbox', function () {
-            const tourCalData = $(this).closest('.tf-tour-cal-field');
-            syncTourPackageSelection(tourCalData);
-        });
 
         $(document).on('click', '.tf_tour_cal_update', function (e) {
             e.preventDefault();
@@ -2038,26 +1649,18 @@
             const $tourField = container.find('.tf-tour-cal-field').first();
             let data = $('input, select', $tourField).serializeArray();
 
-            // Serialize selected package checkboxes explicitly so hidden/default
-            // clones cannot override the active Bulk Add selection.
-            data = data.filter((item) => item.name !== 'selected_packages[]');
-            $tourField.find('.tf-availability-package-selector:visible .tf-availability-package-checkbox:checked').each(function () {
-                data.push({name: 'selected_packages[]', value: String($(this).val())});
-            });
-            let pricingType = $('.tf_tour_pricing_type').val();
             let tourAvailability = container.find('.tour_availability');
-            data.push({name: 'action', value: 'tf_add_tour_availability'});
-            data.push({name: '_nonce', value: tf_admin_params.tf_nonce});
-            data.push({name: 'pricing_type', value: pricingType});
-            data.push({name: 'tour_availability', value: tourAvailability.val()});
-            data.push({name: 'options_count', value: tourPackageArr().length});
+            data.push({ name: 'action', value: 'tourfic_add_tour_availability' });
+            data.push({ name: '_nonce', value: tourficAdminParams.tf_nonce });
+            data.push({ name: 'tour_availability', value: tourAvailability.val() });
+            $(document).trigger('tourfic:tour-availability:prepare-request', [data, container]);
 
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
-                    container.css({'pointer-events': 'none', 'opacity': '0.5'})
+                    container.css({ 'pointer-events': 'none', 'opacity': '0.5' })
                     cal.addClass('tf-content-loading');
                     btn.addClass('tf-btn-loading');
                 },
@@ -2077,7 +1680,7 @@
                             notyf.error(response.data.message);
                         }
 
-                        container.css({'pointer-events': 'auto', 'opacity': '1'})
+                        container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                         cal.removeClass('tf-content-loading');
                         btn.removeClass('tf-btn-loading');
                     }
@@ -2092,12 +1695,12 @@
                 },
                 error: function (e) {
                     console.log(e);
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
                 complete: function () {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'});
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' });
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
 
@@ -2133,15 +1736,15 @@
             let cal = container.find('.tf-tour-cal');
             let tourAvailability = container.find('.tour_availability');
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 type: 'POST',
                 data: {
-                    'action': 'tf_reset_tour_availability',
-                    '_nonce': tf_admin_params.tf_nonce,
+                    'action': 'tourfic_reset_tour_availability',
+                    '_nonce': tourficAdminParams.tf_nonce,
                     'tour_id': $('#post_ID').val()
                 },
                 beforeSend: function () {
-                    container.css({'pointer-events': 'none', 'opacity': '0.5'})
+                    container.css({ 'pointer-events': 'none', 'opacity': '0.5' })
                     cal.addClass('tf-content-loading');
                     btn.addClass('tf-btn-loading');
                 },
@@ -2161,18 +1764,18 @@
                     }
 
                     $('.tf-reset-confirmation-box').hide();
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
 
                 },
                 error: function (e) {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
                 complete: function () {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'});
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' });
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                     $('.tf-tour-cal-field').removeClass('tf-bulk-popup');
@@ -2185,19 +1788,18 @@
             e.preventDefault();
             let btn = $(this);
             let container = btn.closest('.tf-room-cal-wrap');
-            let containerEl = btn.closest('.tf-room-cal-wrap')[0];
             let cal = container.find('.tf-room-cal');
             let roomAvailability = container.find('avail_date');
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 type: 'POST',
                 data: {
-                    'action': 'tf_reset_room_availability',
-                    '_nonce': tf_admin_params.tf_nonce,
+                    'action': 'tourfic_reset_room_availability',
+                    '_nonce': tourficAdminParams.tf_nonce,
                     'room_id': $('#post_ID').val()
                 },
                 beforeSend: function () {
-                    container.css({'pointer-events': 'none', 'opacity': '0.5'})
+                    container.css({ 'pointer-events': 'none', 'opacity': '0.5' })
                     cal.addClass('tf-content-loading');
                     btn.addClass('tf-btn-loading');
                 },
@@ -2207,27 +1809,23 @@
                         notyf.success(response.data.message);
                         roomResetForm(container);
 
-                        var room_cal = new roomCal(containerEl);
-                        room_cal.init();
-                        if (room_cal.fullCalendar) {
-                            room_cal.fullCalendar.refetchEvents();
-                        }
+                        refetchRoomCalendar(container);
                     } else {
                         notyf.error(response.data.message);
                     }
-                    
+
                     $('.tf-reset-confirmation-box').hide();
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
                 error: function (e) {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
                 complete: function () {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'});
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' });
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
@@ -2243,15 +1841,15 @@
             let cal = container.find('.tf-apt-cal');
             let aptAvailability = container.find('.apt_availability');
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 type: 'POST',
                 data: {
-                    'action': 'tf_reset_apt_availability',
-                    '_nonce': tf_admin_params.tf_nonce,
+                    'action': 'tourfic_reset_apt_availability',
+                    '_nonce': tourficAdminParams.tf_nonce,
                     'apartment_id': $('#post_ID').val()
                 },
                 beforeSend: function () {
-                    container.css({'pointer-events': 'none', 'opacity': '0.5'})
+                    container.css({ 'pointer-events': 'none', 'opacity': '0.5' })
                     cal.addClass('tf-content-loading');
                     btn.addClass('tf-btn-loading');
                 },
@@ -2269,20 +1867,20 @@
                     } else {
                         notyf.error(response.data.message);
                     }
-                    
+
                     $('.tf-reset-confirmation-box').hide();
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
 
                 },
                 error: function (e) {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'})
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' })
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                 },
                 complete: function () {
-                    container.css({'pointer-events': 'auto', 'opacity': '1'});
+                    container.css({ 'pointer-events': 'auto', 'opacity': '1' });
                     cal.removeClass('tf-content-loading');
                     btn.removeClass('tf-btn-loading');
                     $('.tf-tour-cal-field').removeClass('tf-bulk-popup');
@@ -2301,255 +1899,34 @@
             }
         });
 
-        // add pacakge
-        // $(document).on("click", ".tf-repeater-add-package_pricing", function (e) {
-        //     $(this).hide(); // Hide the popup
-        // });
-        // Save Package
-        $(document).on('click', ".tf_tour_package_save", function(e) {
-            e.preventDefault();
-            
-            var $repeater = $(this).closest('.tf-single-repeater-package_pricing');
-            var data = {};
-            var packageIndex = null;
-
-            // First pass: Find the package index
-            $repeater.find('[name^="tf_tours_opt[package_pricing]"]').each(function() {
-                var name = $(this).attr('name');
-                var matches = name.match(/tf_tours_opt\[package_pricing\]\[(\d+)\]/);
-                if (matches && matches[1]) {
-                    packageIndex = matches[1];
-                    return false; // Exit loop once we find the index
-                }
-            });
-
-            if (packageIndex === null) {
-                alert('Could not determine package index');
-                return;
-            }
-
-            // Second pass: Collect all data with proper structure
-            var packageData = {
-                pack_status: '',
-                pack_title: '',
-                pricing_type: 'person',
-                desc: '',
-                adult_tabs: [{}, {}, {}, {}],
-                child_tabs: [{}, {}, {}, {}],
-                infant_tabs: [{}, {}, {}, {}],
-                group_tabs: [{}, {}, {}, {}, {}, {}]
-            };
-
-            // Collect all form data
-            $repeater.find('input, select, textarea').each(function() {
-                var $el = $(this);
-                var name = $el.attr('name');
-                
-                // Skip system fields
-                if (name === 'tf_parent_field' || name === 'tf_repeater_count' || name === 'tf_current_field') {
-                    return;
-                }
-
-                // Extract the field path
-                var path = name.replace(/^tf_tours_opt\[package_pricing\]\[\d+\]/, '')
-                            .replace(/^\[|\]$/g, '')
-                            .split('][');
-                
-                // Build the nested structure
-                var current = packageData;
-                for (var i = 0; i < path.length; i++) {
-                    var key = path[i];
-                    
-                    // Handle numeric array indexes
-                    if (!isNaN(key) && i > 0) {
-                        key = parseInt(key);
-                    }
-                    
-                    if (i === path.length - 1) {
-                        // Set the value
-                        if ($el.attr('type') === 'checkbox') {
-                            current[key] = $el.is(':checked') ? ($el.val() || '1') : '';
-                        } else {
-                            current[key] = $el.val();
-                        }
-                    } else {
-                        // Create nested objects if they don't exist
-                        if (current[key] === undefined) {
-                            current[key] = isNaN(path[i+1]) ? {} : [];
-                        }
-                        current = current[key];
-                    }
-                }
-            });
-
-            // Handle group discount repeater fields - filter out empty discounts
-            var discountRepeaters = [];
-            $repeater.find('.tf-single-repeater-group_discount_package').each(function() {
-                var $repeaterItem = $(this);
-                var discountData = {};
-                var hasValidDiscount = false;
-                
-                $repeaterItem.find('input[type="number"]').each(function() {
-                    var name = $(this).attr('name').match(/\[group_discount_package\]\[(\d+)\]\[([^\]]+)\]/);
-                    if (name && name[1] && name[2]) {
-                        var val = $(this).val();
-                        discountData[name[2]] = val;
-                        
-                        // Check if this is a discount_price with a valid value
-                        if (name[2] === 'discount_price' && val && parseFloat(val) > 0) {
-                            hasValidDiscount = true;
-                        }
-                    }
-                });
-                
-                // Only include discounts with valid discount_price
-                if (hasValidDiscount && Object.keys(discountData).length > 0) {
-                    discountRepeaters.push(discountData);
-                }
-            });
-
-            // Add discount repeater data to package if we have valid discounts
-            if (discountRepeaters.length > 0) {
-                packageData.group_tabs[5] = {
-                    group_discount_package: discountRepeaters
-                };
-            } else {
-                // Remove discount data if no valid discounts
-                packageData.group_tabs[5] = [];
-            }
-
-    
-            // Prepare AJAX data
-            var ajaxData = {
-                action: 'save_tour_package_pricing',
-                post_id: $('#post_ID').val(),
-                pricing_type: $('.tf_tour_pricing_type').val(),
-                package_index: packageIndex,
-                package_data: packageData,
-                nonce: tf_admin_params.tf_nonce
-            };
-    
-            // UI feedback
-            var $button = $(this);
-            $button.text('Saving...').prop('disabled', true);
-    
-            $.post(tf_options.ajax_url, ajaxData, function(response) {
-                if (response.success) {
-                    if(packageData.pack_title){
-                        $repeater.find(' > .tf-repeater-header .tf-repeater-title').html(packageData.pack_title);
-                    }else{
-                        $repeater.find(' > .tf-repeater-header .tf-repeater-title').html('Create your Tour Packages');
-                    }
-                    $repeater.find('.tf-repeater-content-wrap').hide();
-                    $repeater.find('.tf-repeater-header').removeClass('active-repeater');
-
-                    $repeater.find('.tf-repeater-header .package-action-hide').addClass('show');
-                    // $('.tf-repeater-add-package_pricing').show();
-                    notyf.success('Package saved successfully!');
-                } else {
-                    notyf.error('There is an error!');
-                }
-                $button.text('Save').prop('disabled', false);
-            }).fail(function(xhr, status, error) {
-                notyf.error('There is an error!');
-                $button.text('Save').prop('disabled', false);
-            });
-        });
-
-        // Package Dependancy
-        $(".group_discount_switcher").each(function() {
-            let $switcher = $(this);
-            let $checkbox = $switcher.find('input[type="checkbox"]');
-            let $box = $switcher.next(".group_discount_package_box");
-
-            $box.toggle($checkbox.is(":checked"));
-        });
-
-        $(document).on("change", ".group_discount_switcher input[type='checkbox']", function() {
-            let $switcher = $(this).closest(".group_discount_switcher");
-            let $box = $switcher.next(".group_discount_package_box");
-
-            $box.toggle($(this).is(":checked"));
-        });
-
-        // pricing type update when change
-        $(document).on('change', '#tf_tours_opt .tf_tour_pricing_type', function (e) {
-            let pricingType = $(this).val();
-            if(pricingType=='person'){
-                $('.tf-show-for-group').hide();
-                $('.tf-show-for-package').hide();
-                $('.tf-show-for-person').show();
-            }else if(pricingType=='group'){
-                $('.tf-show-for-package').hide();
-                $('.tf-show-for-person').hide();
-                $('.tf-show-for-group').show();
-            }else if(pricingType=='package'){
-                $('.tf-show-for-person').hide();
-                $('.tf-show-for-group').hide();
-                $('.tf-show-for-package').show();
-            }
-            // Prepare AJAX data
-            var ajaxData = {
-                action: 'save_tour_pricing_type',
-                post_id: $('#post_ID').val(),
-                pricing_type: pricingType,
-                nonce: tf_admin_params.tf_nonce
-            };
-
-            $.post(tf_options.ajax_url, ajaxData, function(response) {
-                if (response.success) {
-                    
-                } 
-            }).fail(function(xhr, status, error) {
-            });
-        });
-
-
-        $(document).on('change', '.tf_tour_pricing_type', function (e) {
-            let pricingType = $(this).val();
-
-            if (pricingType === 'per_night') {
-                $('.tf-price-by-night').show();
-                $('.tf-price-by-person').hide();
-            } else if (pricingType === '2') {
-                $('.tf-price-by-person').show();
-                $('.tf-price-by-night').hide();
-            }
-        });
-
         // Tour Map Initialize based on Tab
         $(document).on("click", "#tf_tours_opt .tf-tablinks", function (e) {
             var $this = $(this);
-            if ($this.attr('data-tab')=='availability'){
+            if ($this.attr('data-tab') == 'availability') {
                 tfTourCalendar();
             }
         });
 
         // Bulk Popup Open
         $(document).on("click", ".tf_tour_cal_bulk_edit", function (e) {
-            tourResetForm('');
-            $('.tf-tour-cal-field').addClass('tf-bulk-popup');
-            $('.tf-bulk-repeater-section').show();
-            $('.tf-check-dates').hide();
-            $('.tf_tour_cal_bulk_edit').hide();
-            $('.tf_tour_cal_reset').hide();
-            $('.bulk-popup-content .tf-repeater-wrap-group_discount_package').html('');
-            $('.bulk-popup-content .tf_tour_allowed_times').html('');
-            $('.tf-bulk-edit-header').css('display', 'flex');
-            $('.tf_bulk_edit_option').val('1');
+            const $field = $(this).closest('.tf-tour-cal-wrap').find('.tf-tour-cal-field').first();
+            tourResetForm($field);
+            $field.addClass('tf-bulk-popup');
+            $field.find('.tf-bulk-repeater-section').show();
+            $field.find('.tf-check-dates').hide();
+            $field.find('.tf_tour_cal_bulk_edit, .tf_tour_cal_reset').hide();
+            $field.find('.tf-bulk-edit-header').css('display', 'flex');
+            $field.find('.tf_bulk_edit_option').val('1');
         });
 
         // Bulk Popup Close
         $(document).on("click", ".tf_tour_bulk_close", function (e) {
-            $('.tf-tour-cal-field').removeClass('tf-bulk-popup');
-            $('.tf-bulk-repeater-section').hide();
-            $('.tf-check-dates').show();
-            $('.tf_tour_cal_reset').show();
-            $('.bulk-popup-content .tf-repeater-wrap-group_discount_package').html('');
-            $('.bulk-popup-content .tf_tour_allowed_times').html('');
-            $('.tf_tour_cal_bulk_edit').show();
-            $('.tf-bulk-edit-header').hide();
-            $('.tf_bulk_edit_option').val('');
+            const $field = $(this).closest('.tf-tour-cal-wrap').find('.tf-tour-cal-field').first();
+            $field.removeClass('tf-bulk-popup');
+            $field.find('.tf-bulk-repeater-section').hide();
+            $field.find('.tf-check-dates, .tf_tour_cal_reset, .tf_tour_cal_bulk_edit').show();
+            $field.find('.tf-bulk-edit-header').hide();
+            $field.find('.tf_bulk_edit_option').val('');
         });
 
         /*
@@ -2565,7 +1942,7 @@
                     toolbar2: 'styleselect,strikethrough,hr,forecolor,pastetext,removeformat,charmap,outdent,indent,undo,redo,wp_help',
                     //   textarea_rows : 20
                 },
-                quicktags: {buttons: 'strong,em,link,block,del,ins,img,ul,ol,li,code,more,close'},
+                quicktags: { buttons: 'strong,em,link,block,del,ins,img,ul,ol,li,code,more,close' },
                 mediaButtons: false,
             });
         }
@@ -2573,10 +1950,10 @@
         $('textarea.wp_editor, textarea.tf_wp_editor').each(function () {
             let $id = $(this).attr('id');
 
-            setTimeout(function() { 
+            setTimeout(function () {
                 TF_wp_editor($id);
             }, 1000);
-            
+
         });
 
         /*
@@ -2630,20 +2007,11 @@
             var $this = $(this);
             var $this_parent = $this.parent().parent();
             var id = $(this).attr("data-repeater-id");
-            var max = $(this).attr("data-repeater-max");
             var add_value = $this_parent.find('.tf-single-repeater-clone-' + id + ' .tf-single-repeater-' + id + '').clone();
-            var count = $this_parent.find('.tf-repeater-wrap-' + id + ' .tf-single-repeater-' + id + '').length;
             var parent_field = add_value.find(':input[name="tf_parent_field"]').val();
             var current_field = add_value.find(':input[name="tf_current_field"]').val();
             var maxIndex = parseInt($(this).closest('.tf-repeater').attr("data-max-index")) + 1;
             $(this).closest('.tf-repeater').attr("data-max-index", maxIndex);
-
-            $this_parent.find('.tf-repeater-wrap .tf-field-notice-inner').remove();
-            // Chacked maximum repeater
-            if (!tf_admin_params.is_pro && max != '' && count >= max) {
-                $this_parent.find('.tf-repeater-wrap').append('<div class="tf-field-notice-inner tf-notice-danger" style="display: block;">You have reached limit in free version. Please subscribe to Pro for unlimited access</div>');
-                return false;
-            }
 
             // Repeater Count Add Value
             add_value.find(':input[name="tf_repeater_count"]').val(maxIndex);
@@ -2667,14 +2035,14 @@
             let repeatColorField = add_value.find('.tf-field-color');
             if (repeatColorField.length > 0) {
                 repeatColorField.find('input.tf-color').each(function () {
-                    var color_field =  $(this).clone(); 
-                    if($(this).closest('li').length > 0){
+                    var color_field = $(this).clone();
+                    if ($(this).closest('li').length > 0) {
                         $(this).closest('li').append(color_field);
-                    }else{
+                    } else {
                         $(this).closest('.tf-fieldset').append(color_field);
                     }
                     $(this).closest('.wp-picker-container').remove();
-                 });
+                });
                 tfColorInt(repeatColorField);
             }
 
@@ -2779,7 +2147,6 @@
 
         // Repeater Delete Value
         $(document).on('click', '.tf-repeater-icon-delete', function () {
-            var max = $(this).attr("data-repeater-max");
             var $this_parent = $(this).closest('.tf-repeater-wrap');
             var count = $this_parent.find('.tf-single-repeater').length;
             // Chacked maximum repeater
@@ -2802,16 +2169,8 @@
             var parent_field = clone_value.find('input[name="tf_parent_field"]').val();
             var current_field = clone_value.find('input[name="tf_current_field"]').val();
             var repeater_count = clone_value.find('input[name="tf_repeater_count"]').val();
-            var count = $this_parent.find('.tf-single-repeater-' + current_field + '').length;
             var maxIndex = parseInt($(this).closest('.tf-repeater').attr("data-max-index")) + 1;
             $(this).closest('.tf-repeater').attr("data-max-index", maxIndex);
-
-            $this_parent.find('.tf-field-notice-inner').remove();
-            // Chacked maximum repeater
-            if (!tf_admin_params.is_pro && max != '' && count >= max) {
-                $this_parent.append('<div class="tf-field-notice-inner tf-notice-danger" style="display: block;">You have reached limit in free version. Please subscribe to Pro for unlimited access</div>');
-                return false;
-            }
 
             let repeatDateField = clone_value.find('.tf-field-date');
 
@@ -2832,14 +2191,14 @@
             let repeatColorField = clone_value.find('.tf-field-color');
             if (repeatColorField.length > 0) {
                 repeatColorField.find('input.tf-color').each(function () {
-                    var color_field =  $(this).clone(); 
-                    if($(this).closest('li').length > 0){
+                    var color_field = $(this).clone();
+                    if ($(this).closest('li').length > 0) {
                         $(this).closest('li').append(color_field);
-                    }else{
+                    } else {
                         $(this).closest('.tf-fieldset').append(color_field);
                     }
                     $(this).closest('.wp-picker-container').remove();
-                 });
+                });
                 tfColorInt(repeatColorField);
             }
 
@@ -2998,28 +2357,6 @@
             placeholder: "tf-switch-drag-highlight"
         });
 
-        // Discount Repeater Add
-        $(document).on('click', '.tf-repeater-add-group_discount_package', function (e) {
-            e.preventDefault();
-        
-            // Find the closest repeater container
-            var $repeater = $(this).closest('.tf-repeater');
-            
-            // Find the clone template
-            var $clone = $repeater.find('.tf-repeater-wrap-group_discount_package .tf-single-repeater .tf-repeater-content-wrap').show();
-        });
-
-        // Package Time Repeater Add
-        $(document).on('click', '.tf-package-add-allowed-time', function (e) {
-            e.preventDefault();
-        
-            // Find the closest repeater container
-            var $repeater = $(this).closest('.tf-repeater');
-            
-            // Find the clone template
-            var $clone = $repeater.find('.tf_tour_allowed_times .tf-single-repeater .tf-repeater-content-wrap').show();
-        });
-
         // Repeater show hide
         $(document).on('click', '.tf-field-accordion .tf-tab-field-header .tf-field-collapas', function () {
             $(this).toggleClass('rotated');
@@ -3029,24 +2366,7 @@
                     $(this).css('display', 'flex');
                 }
             });
-            
-        });
 
-        // Repeater Pacakge Cancel
-        $(document).on('click', '.tf-action-button-group .tf_tour_package_cancel', function () {
-            $(this).closest('.tf-repeater-content-wrap').hide();
-            $(this).closest('.tf-single-repeater').find('.tf-repeater-header').removeClass('active-repeater');
-            // $('.tf-repeater-add-package_pricing').show();
-        });
-
-        $(document).on('click', '.tf-action-button-group .tf_tour_package_deleted', function () {
-            $(this).closest('.tf-single-repeater').empty();
-            // $('.tf-repeater-add-package_pricing').show();
-        });
-
-        // Repeater show hide
-        $(document).on('click', '.tf-avail-repeater-collapse, .tf-avail-repeater-title', function () {
-            $(this).closest('.tf-single-repeater').find('.tf-repeater-content-wrap').first().slideToggle(200);
         });
 
         // TAB jquery
@@ -3068,7 +2388,7 @@
         });
 
         // Select 2 add new category
-        $(document).on('click', '.tf-add-category span', function (event) { 
+        $(document).on('click', '.tf-add-category span', function (event) {
             event.preventDefault();
             var $this = $(this);
             var parentDiv = $this.closest('.tf-fieldset');
@@ -3076,13 +2396,13 @@
         });
 
         // Close Popup
-        $(document).on('click', '.tf-add-category-box-close', function (event) { 
+        $(document).on('click', '.tf-add-category-box-close', function (event) {
             event.preventDefault();
             $('.tf-popup-box').hide();
         });
 
         // Create Category
-        $(document).on('click', '.tf-category-button', function (event) { 
+        $(document).on('click', '.tf-category-button', function (event) {
             event.preventDefault();
             var $this = $(this);
             var parentDiv = $this.closest('.tf-add-category-box');
@@ -3092,36 +2412,41 @@
             let categorySelect = parentDiv.find('#category_select_field_name').val();
 
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 method: 'POST',
                 data: {
-                    action: 'tf_insert_category_data',
-                    _nonce: tf_admin_params.tf_nonce,
+                    action: 'tourfic_insert_category_data',
+                    _nonce: tourficAdminParams.insert_category_nonce,
                     categoryName: categoryName,
                     categoryTitle: categoryTitle,
                     parentCategory: parentCategory
                 },
                 success: function (response) {
-                    var data = JSON.parse(response);
-                    if (data.insert_category) {
+                    if (response.success && response.data.insert_category) {
                         // Store to List and Selected
-                        var newOption = new Option(data.insert_category.title, data.insert_category.id, true, true);
-                        $('#'+categorySelect).append(newOption).trigger('change');
+                        var newOption = new Option(response.data.insert_category.title, response.data.insert_category.id, true, true);
+                        $('#' + categorySelect).append(newOption).trigger('change');
 
                         // Store to Popup List
-                        var newPopuOption = new Option(data.insert_category.title, data.insert_category.id, false, false);
+                        var newPopuOption = new Option(response.data.insert_category.title, response.data.insert_category.id, false, false);
                         parentDiv.find('#parent_category').append(newPopuOption).trigger('change');
                     }
                     $('.tf-popup-box').hide();
                     parentDiv.find('#category_title').val('');
                     parentDiv.find('#parent_category').val('');
+                },
+                error: function (xhr) {
+                    var message = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message
+                        ? xhr.responseJSON.data.message
+                        : 'Unable to add this term.';
+                    notyf.error(message);
                 }
             });
 
         });
 
         // Create Post
-        $(document).on('click', '.tf-add-new-post-button', function (event) { 
+        $(document).on('click', '.tf-add-new-post-button', function (event) {
             event.preventDefault();
             var $this = $(this);
             var parentDiv = $this.closest('.tf-add-category-box');
@@ -3131,36 +2456,42 @@
             let fieldId = parentDiv.find('.field_id').val();
             let postId = parentDiv.find('.post_id').val();
 
-            if(postTitle){
+            if (postTitle) {
                 $.ajax({
-                    url: tf_options.ajax_url,
+                    url: tourficOptions.ajax_url,
                     method: 'POST',
                     data: {
-                        action: 'tf_insert_post_data',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_insert_post_data',
+                        _nonce: tourficAdminParams.insert_post_nonce,
                         postType: postType,
                         postTitle: postTitle,
                         fieldId: fieldId,
                         postId: postId
                     },
-                    beforeSend: function(){
+                    beforeSend: function () {
                         $this.addClass('tf-btn-loading');
                     },
                     success: function (response) {
-                        var data = JSON.parse(response);
-                        if (data.insert_post) {
+                        if (response.success && response.data.insert_post) {
                             // Store to List and Selected
-                            var newOption = new Option(data.insert_post.title, data.insert_post.id, true, true);
-                            
-                            if(fieldId == 'tf_rooms'){
-                                $(newOption).attr('data-edit-url', data.insert_post.edit_url);
+                            var newOption = new Option(response.data.insert_post.title, response.data.insert_post.id, true, true);
+
+                            if (fieldId == 'tf_rooms') {
+                                $(newOption).attr('data-edit-url', response.data.insert_post.edit_url);
                             }
-                            
-                            $('#'+postSelect).append(newOption).trigger('change');
+
+                            $('#' + postSelect).append(newOption).trigger('change');
                         }
                         $this.removeClass('tf-btn-loading');
                         $('.tf-popup-box').hide();
                         parentDiv.find('.post_title').val('');
+                    },
+                    error: function (xhr) {
+                        $this.removeClass('tf-btn-loading');
+                        var message = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message
+                            ? xhr.responseJSON.data.message
+                            : 'Unable to create this room.';
+                        notyf.error(message);
                     }
                 });
             } else {
@@ -3296,7 +2627,7 @@ var frame, gframe;
             $(".tf-fieldset-media-preview").html("");
         });
 
-        if (tf_options.gmaps != "googlemap") {
+        if (tourficOptions.gmaps != "googlemap") {
             $(".tf-field-map").each(function () {
                 var $this = $(this),
                     $map = $this.find('.tf--map-osm'),
@@ -3313,7 +2644,7 @@ var frame, gframe;
                     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 }).addTo(mapInit);
 
-                var mapMarker = L.marker(map_data.center, {draggable: true}).addTo(mapInit);
+                var mapMarker = L.marker(map_data.center, { draggable: true }).addTo(mapInit);
 
                 var update_latlng = function (data) {
                     $latitude.val(data.lat);
@@ -3733,7 +3064,7 @@ const legendSpacingPlugin = {
 (function ($) {
     let tfChart = null;
     $(document).ready(function () {
-        if (tf_options.tf_chart_enable == 1) {
+        if (tourficOptions.tf_chart_enable == 1) {
             var ctx = document.getElementById('tf_months'); // node
             var ctx = document.getElementById('tf_months').getContext('2d'); // 2d context
             var ctx = $('#tf_months'); // jQuery instance
@@ -3746,30 +3077,30 @@ const legendSpacingPlugin = {
             tfChart = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: tf_options.months,
+                    labels: tourficOptions.months,
                     // Information about the dataset
                     datasets: [{
                         label: "Complete Booking",
                         backgroundColor: '#0185FF',
                         borderColor: '#0185FF',
                         tension: 0.1,
-                        data: tf_options.tf_complete_order,
+                        data: tourficOptions.tf_complete_order,
                         fill: false
                     },
-                        {
-                            label: "Cancel Booking",
-                            borderColor: '#E7000B',
-                            backgroundColor: '#E7000B',
-                            tension: 0.1,
-                            data: tf_options.tf_cancel_orders,
-                            fill: false
-                        }
+                    {
+                        label: "Cancel Booking",
+                        borderColor: '#E7000B',
+                        backgroundColor: '#E7000B',
+                        tension: 0.1,
+                        data: tourficOptions.tf_cancel_orders,
+                        fill: false
+                    }
                     ]
                 },
 
                 // Configuration options
                 options: {
-                    plugins:{
+                    plugins: {
                         legend: {
                             display: true,
                             position: 'top',
@@ -3777,7 +3108,7 @@ const legendSpacingPlugin = {
                             labels: {
                                 usePointStyle: true,
                                 pointStyle: 'circle',
-                                fontSize: 10,    
+                                fontSize: 10,
                                 fontStyle: '400',
                                 fontColor: '#242B31',
                             },
@@ -3800,10 +3131,10 @@ const legendSpacingPlugin = {
                 var yearTarget = $("#tf-year-report").val();
                 jQuery.ajax({
                     type: 'post',
-                    url: tf_options.ajax_url,
+                    url: tourficOptions.ajax_url,
                     data: {
-                        action: 'tf_month_reports',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_month_reports',
+                        _nonce: tourficAdminParams.month_reports_nonce,
                         month: monthTarget,
                         year: yearTarget,
                     },
@@ -3831,20 +3162,20 @@ const legendSpacingPlugin = {
                                     data: response.tf_complete_orders,
                                     fill: false
                                 },
-                                    {
-                                        label: "Cancel Booking",
-                                        borderColor: '#E7000B',
-                                        backgroundColor: '#E7000B',
-                                        tension: 0.1,
-                                        data: response.tf_cancel_orders,
-                                        fill: false
-                                    }
+                                {
+                                    label: "Cancel Booking",
+                                    borderColor: '#E7000B',
+                                    backgroundColor: '#E7000B',
+                                    tension: 0.1,
+                                    data: response.tf_cancel_orders,
+                                    fill: false
+                                }
                                 ]
                             },
 
                             // Configuration options
                             options: {
-                                plugins:{
+                                plugins: {
                                     legend: {
                                         display: true,
                                         position: 'top',
@@ -3852,7 +3183,7 @@ const legendSpacingPlugin = {
                                         labels: {
                                             usePointStyle: true,
                                             pointStyle: 'circle',
-                                            fontSize: 10,    
+                                            fontSize: 10,
                                             fontStyle: '400',
                                             fontColor: '#242B31',
                                         },
@@ -3882,10 +3213,10 @@ const legendSpacingPlugin = {
                 $('.tf-order-report').find('iframe').remove();
                 jQuery.ajax({
                     type: 'post',
-                    url: tf_options.ajax_url,
+                    url: tourficOptions.ajax_url,
                     data: {
-                        action: 'tf_month_reports',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_month_reports',
+                        _nonce: tourficAdminParams.month_reports_nonce,
                         month: monthTarget,
                         year: yearTarget,
                     },
@@ -3913,20 +3244,20 @@ const legendSpacingPlugin = {
                                     data: response.tf_complete_orders,
                                     fill: false
                                 },
-                                    {
-                                        label: "Cancel Booking",
-                                        borderColor: '#E7000B',
-                                        backgroundColor: '#E7000B',
-                                        tension: 0.1,
-                                        data: response.tf_cancel_orders,
-                                        fill: false
-                                    }
+                                {
+                                    label: "Cancel Booking",
+                                    borderColor: '#E7000B',
+                                    backgroundColor: '#E7000B',
+                                    tension: 0.1,
+                                    data: response.tf_cancel_orders,
+                                    fill: false
+                                }
                                 ]
                             },
 
                             // Configuration options
                             options: {
-                                plugins:{
+                                plugins: {
                                     legend: {
                                         display: true,
                                         position: 'top',
@@ -3934,7 +3265,7 @@ const legendSpacingPlugin = {
                                         labels: {
                                             usePointStyle: true,
                                             pointStyle: 'circle',
-                                            fontSize: 10,    
+                                            fontSize: 10,
                                             fontStyle: '400',
                                             fontColor: '#242B31',
                                         },
@@ -3992,22 +3323,22 @@ const legendSpacingPlugin = {
             if (section_title != undefined && section_title != '' && data.length) {
                 data = section_title + '=' + (data.length ? `"${data}"` : '""');
             }
-            if (section_subtitle != undefined && section_subtitle != '' && data.length ) {
+            if (section_subtitle != undefined && section_subtitle != '' && data.length) {
                 data = section_subtitle + '=' + (data.length ? `"${data}"` : '""');
             }
             if (tour_tab_title != undefined && tour_tab_title != '' && data.length) {
                 data = tour_tab_title + '=' + (data.length ? `"${data}"` : '""');
             }
-            if (hotel_tab_title != undefined && hotel_tab_title != '' && data.length ) {
+            if (hotel_tab_title != undefined && hotel_tab_title != '' && data.length) {
                 data = hotel_tab_title + '=' + (data.length ? `"${data}"` : '""');
             }
-            if (room_tab_title != undefined && room_tab_title != '' && data.length ) {
+            if (room_tab_title != undefined && room_tab_title != '' && data.length) {
                 data = room_tab_title + '=' + (data.length ? `"${data}"` : '""');
             }
-            if (apartment_tab_title != undefined && apartment_tab_title != '' && data.length ) {
+            if (apartment_tab_title != undefined && apartment_tab_title != '' && data.length) {
                 data = apartment_tab_title + '=' + (data.length ? `"${data}"` : '""');
             }
-            if (car_tab_title != undefined && car_tab_title != '' && data.length ) {
+            if (car_tab_title != undefined && car_tab_title != '' && data.length) {
                 data = car_tab_title + '=' + (data.length ? `"${data}"` : '""');
             }
             arr.push(data);
@@ -4047,13 +3378,13 @@ const legendSpacingPlugin = {
         }
         //show the copied message
         $(this).parents('.tf-copy-item').append('<div><span class="tf-copied-msg">Copied<span></div>');
-        $("span.tf-copied-msg").animate({opacity: 0}, 1000, function () {
+        $("span.tf-copied-msg").animate({ opacity: 0 }, 1000, function () {
             $(this).slideUp('slow', function () {
                 $(this).remove();
             });
         });
     });
-    
+
     $(document).ready(function () {
         // $('.tf-import-btn').on('click', function (event) {
         //     event.preventDefault();
@@ -4062,14 +3393,14 @@ const legendSpacingPlugin = {
         //     // Get the import data from the textarea
         //     var importData = $('textarea[name="tf_import_option"]').val().trim();
         //     if (importData == '') {
-        //         alert(tf_options.tf_export_import_msg.import_empty);
+        //         alert(tourficOptions.tf_export_import_msg.import_empty);
         //         let importField = $('textarea[name="tf_import_option"]');
         //         importField.focus();
         //         importField.css('border', '1px solid red');
         //         return;
         //     } else {
         //         //confirm data before send
-        //         if (!confirm(tf_options.tf_export_import_msg.import_confirm)) {
+        //         if (!confirm(tourficOptions.tf_export_import_msg.import_confirm)) {
         //             return;
         //         }
         //         $.ajax({
@@ -4077,7 +3408,7 @@ const legendSpacingPlugin = {
         //             method: 'POST',
         //             data: {
         //                 action: 'tf_import',
-        //                 nonce: tf_admin_params.tf_nonce,
+        //                 nonce: tourficAdminParams.tf_nonce,
         //                 tf_import_option: importData,
         //             },
         //             beforeSend: function () {
@@ -4086,7 +3417,7 @@ const legendSpacingPlugin = {
         //             },
         //             success: function (response) {
         //                 if (response.success) {
-        //                     alert(tf_options.tf_export_import_msg.imported);
+        //                     alert(tourficOptions.tf_export_import_msg.imported);
         //                     $('.tf-import-btn').html('Imported');
         //                     window.location.reload();
         //                 } else {
@@ -4096,33 +3427,33 @@ const legendSpacingPlugin = {
         //         });
         //     }
         // })
-        $(document).on('click', '.tf-import-btn', function (event) { 
+        $(document).on('click', '.tf-import-btn', function (event) {
             event.preventDefault();
-            var textarea = $('textarea[name="tf_import_option"]'); 
+            var textarea = $('textarea[name="tf_import_option"]');
             var importData = textarea.val().trim();
             if (importData == '') {
-                alert(tf_options.tf_export_import_msg.import_empty);
+                alert(tourficOptions.tf_export_import_msg.import_empty);
                 let importField = $('textarea[name="tf_import_option"]');
                 importField.focus();
                 importField.css('border', '1px solid red');
                 return;
-            } 
+            }
             // Triger the form submit
-            $(".tf-option-form").submit(); 
+            $(".tf-option-form").submit();
         });
 
         $(document).on('click', '.tf-export-btn', function (event) {
             event.preventDefault();
 
             $.ajax({
-                url: tf_options.ajax_url,
+                url: tourficOptions.ajax_url,
                 method: 'POST',
                 data: {
-                    action: 'tf_export_data',
-                    _nonce: tf_admin_params.tf_nonce,
+                    action: 'tourfic_export_data',
+                    _nonce: tourficAdminParams.tf_nonce,
                 },
                 beforeSend: function () {
-                    $('.tf-export-btn').html(tf_admin_params.setting_exporting_text);
+                    $('.tf-export-btn').html(tourficAdminParams.setting_exporting_text);
                     $('.tf-export-btn').attr('disabled', 'disabled');
                 },
                 success: function (response) {
@@ -4130,7 +3461,7 @@ const legendSpacingPlugin = {
 
                     if (obj.status === 'success') {
                         // Create a blob with the response value
-                        var blob = new Blob([obj.data], {type: 'text/plain'});
+                        var blob = new Blob([obj.data], { type: 'text/plain' });
 
                         // Create a temporary URL for the blob
                         var url = window.URL.createObjectURL(blob);
@@ -4148,12 +3479,12 @@ const legendSpacingPlugin = {
                     } else {
                         notyf.error(obj.message);
                     }
-                    $('.tf-export-btn').html(tf_admin_params.setting_export_text);
+                    $('.tf-export-btn').html(tourficAdminParams.setting_export_text);
                     $('.tf-export-btn').removeAttr('disabled');
                 },
                 error: function (response) {
                     console.log(response);
-                    $('.tf-export-btn').html(tf_admin_params.setting_export_text);
+                    $('.tf-export-btn').html(tourficAdminParams.setting_export_text);
                     $('.tf-export-btn').removeAttr('disabled');
                 }
             });
@@ -4162,7 +3493,7 @@ const legendSpacingPlugin = {
         });
 
         // Select 2 add new category
-        $(document).on('click', '.tf-add-category i', function (event) { 
+        $(document).on('click', '.tf-add-category i', function (event) {
             event.preventDefault();
             $this = $(this);
             parentDiv = $this.closest('.tf-fieldset');
@@ -4170,7 +3501,7 @@ const legendSpacingPlugin = {
         });
 
         // Close Popup
-        $(document).on('click', '.tf-add-category-box-close', function (event) { 
+        $(document).on('click', '.tf-add-category-box-close', function (event) {
             event.preventDefault();
             $('#tf-popup-box').hide();
         });
@@ -4186,9 +3517,9 @@ const legendSpacingPlugin = {
 
         // Function to get the selected design
         function getSelectedDesign() {
-            return $('input[name="tf_settings\\[color-palette-template\\]"]:checked').val();
+            return $('input[name="tourfic_settings\\[color-palette-template\\]"]:checked').val();
         }
-        
+
         const designDefault = {
             'd1': {
                 brand: {
@@ -4271,37 +3602,37 @@ const legendSpacingPlugin = {
                 },
             },
         };
-    
+
         // Function to update custom colors based on the selected design
         function updateCustomColors(selectedDesign) {
             if (!selectedDesign) return;
-    
+
             const colorPalettes = {
                 'design-1': 'tf-d1',
                 'design-2': 'tf-d2',
                 'design-3': 'tf-d3',
                 'design-4': 'tf-d4'
             };
-    
+
             const selectedPalette = colorPalettes[selectedDesign];
             if (!selectedPalette) return;
-    
+
             // Define the fields to be updated
             const fields = ['brand', 'text', 'border', 'filling'];
-    
+
             fields.forEach(field => {
                 $(`input[name^="tf_settings[${selectedPalette}-${field}]"]`).each(function () {
                     let fieldName = $(this).attr('name').split('[')[2].replace(']', ''); // Extract the sub-field (e.g., 'default', 'dark', 'lite')
                     let fieldValue = $(this).val();
-                    let $customField = $(`input[name="tf_settings[tf-custom-${field}][${fieldName}]"]`);
+                    let $customField = $(`input[name="tourfic_settings[tf-custom-${field}][${fieldName}]"]`);
 
                     if ($customField.length) {
                         $customField.val(fieldValue).trigger('change');
                     }
                 });
             });
-        }     
-    
+        }
+
         // Initialize wpColorPicker for all relevant inputs
         $('input[name^="tf_settings[tf-d"]').wpColorPicker({
             change: function (event, ui) {
@@ -4310,92 +3641,34 @@ const legendSpacingPlugin = {
                 let newValue = ui.color.toString();
 
                 updateCustomColors(getSelectedDesign());
-    
+
                 if (newValue !== originalValue) {
                     // Switch to custom palette
                     $('#tf_settings\\[color-palette-template\\]\\[custom\\]').prop("checked", true);
                     $('.tf-field.tf-field-color.tf-depend-hidden').addClass('tf-depend-on');
                     $('.tf-field.tf-field-color.tf-depend-hidden[data-value="custom"]').removeClass('tf-depend-on');
-    
+
                     // Extract the field type and sub-field name
                     let nameAttr = $colorField.attr('name');
                     let match = nameAttr.match(/\[tf-(d\d+)-(brand|text|border|filling)]\[(.*?)\]/);
                     if (!match) return;
-    
+
                     let design = match[1]; // e.g., 'd1', 'd2', etc.
                     let fieldType = match[2]; // e.g., 'brand', 'text', etc.
                     let fieldName = match[3]; // e.g., 'default', 'dark', 'lite', etc.
-    
+
                     // Update the corresponding custom field
-                    let $customColorField = $(`input[name="tf_settings[tf-custom-${fieldType}][${fieldName}]"]`);
+                    let $customColorField = $(`input[name="tourfic_settings[tf-custom-${fieldType}][${fieldName}]"]`);
                     if ($customColorField.length) {
-                        
-                        let value = $(`input[name="tf_settings[tf-${design}-${fieldType}][${fieldName}]"]`).val();
-                        $(`input[name="tf_settings[tf-custom-${fieldType}][${fieldName}]"]`).val(value).trigger('change');
-                        $(`input[name="tf_settings[tf-${design}-${fieldType}][${fieldName}]"]`).val(designDefault[design][fieldType][fieldName]).trigger('change');
+
+                        let value = $(`input[name="tourfic_settings[tf-${design}-${fieldType}][${fieldName}]"]`).val();
+                        $(`input[name="tourfic_settings[tf-custom-${fieldType}][${fieldName}]"]`).val(value).trigger('change');
+                        $(`input[name="tourfic_settings[tf-${design}-${fieldType}][${fieldName}]"]`).val(designDefault[design][fieldType][fieldName]).trigger('change');
                         $customColorField.val(newValue).trigger('change');
                     }
                 }
             }
         });
     });
-    
-    /* Plugin insatall from dashboard sidebar */
-    jQuery(document).ready(function($) {
-        $('.tf-plugin-button').not('.pro').on('click', function(e) {
-            e.preventDefault();
 
-            let button = $(this);
-            let action = button.data('action');
-            let pluginSlug = button.data('plugin');
-            let pluginFileName = button.data('plugin_filename');
-
-            if (!action || !pluginSlug) return;
-
-            let loader = button.find('.loader');
-            let originalText = button.clone().children().remove().end().text().trim();
-
-            if (action === 'install') {
-                button.contents().first().replaceWith('Installing..');
-            } else if (action === 'activate') {
-                button.contents().first().replaceWith('Activating..');
-            }
-
-            button.addClass('loading').prop('disabled', true);
-            loader.show();
-
-            $.ajax({
-                url: ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'themefic_manage_plugin',
-                    security: tf_admin_params.tf_nonce,
-                    plugin_slug: pluginSlug,
-                    plugin_filename: pluginFileName,
-                    plugin_action: action
-                },
-                success: function(response) {
-                    button.removeClass('loading').prop('disabled', false);
-                    loader.hide();
-
-                    if (response.success) {
-                        if (action === 'install') {
-                            button.contents().first().replaceWith('Activate');
-                            button.data('action', 'activate').removeClass('install').addClass('activate');
-                        } else if (action === 'activate') {
-                            button.replaceWith('<span class="tf-plugin-button tf-plugin-status active">Activated</span>');
-                        }
-                    } else {
-                        button.contents().first().replaceWith(originalText);
-                        alert('Error: ' + response.data);
-                    }
-                },
-                error: function() {
-                    button.contents().first().replaceWith(originalText).removeClass('loading').prop('disabled', false);
-                    loader.hide();
-                    alert('An error occurred. Please try again.');
-                }
-            });
-        });
-    });
 })(jQuery);

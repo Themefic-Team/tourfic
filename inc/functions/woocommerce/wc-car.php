@@ -4,14 +4,66 @@ defined( 'ABSPATH' ) || exit;
 use \Tourfic\Classes\Car_Rental\Pricing;
 use \Tourfic\Classes\Helper;
 use \Tourfic\Classes\Car_Rental\Availability;
+use Tourfic\Classes\Car_Rental\Booking;
+use Tourfic\Classes\Woocommerce\Booking_Validation;
+use Tourfic\Classes\Woocommerce\Booking_Context;
 
 /**
  * car booking ajax function
  *
  * @since 2.12.10
  */
-add_action( 'wp_ajax_tf_car_booking', 'tf_car_booking_callback' );
-add_action( 'wp_ajax_nopriv_tf_car_booking', 'tf_car_booking_callback' );
+add_action( 'wp_ajax_tourfic_car_booking', 'tourfic_car_booking_callback' );
+add_action( 'wp_ajax_nopriv_tourfic_car_booking', 'tourfic_car_booking_callback' );
+
+if ( ! function_exists( 'tourfic_car_get_supported_booking_location' ) ) {
+	/**
+	 * Get a supported car booking location by exact name or matching slug/name pair.
+	 *
+	 * @since 2.12.10
+	 *
+	 * @param string $location_name Location display name.
+	 * @param string $location_slug Optional location slug.
+	 * @return WP_Term|false
+	 */
+	function tourfic_car_get_supported_booking_location( $location_name, $location_slug = '' ) {
+		$location_name = trim( $location_name );
+		$location_slug = trim( $location_slug );
+
+		if ( '' === $location_name ) {
+			return false;
+		}
+
+		if ( '' !== $location_slug ) {
+			$term = get_term_by( 'slug', $location_slug, 'carrental_location' );
+
+			if ( $term && ! is_wp_error( $term ) && $location_name === $term->name ) {
+				return $term;
+			}
+
+			return false;
+		}
+
+		$terms = get_terms(
+			array(
+				'taxonomy'   => 'carrental_location',
+				'hide_empty' => false,
+			)
+		);
+
+		if ( empty( $terms ) || is_wp_error( $terms ) ) {
+			return false;
+		}
+
+		foreach ( $terms as $term ) {
+			if ( $location_name === $term->name ) {
+				return $term;
+			}
+		}
+
+		return false;
+	}
+}
 
 /**
  * Handles AJAX for Booking
@@ -22,7 +74,7 @@ add_action( 'wp_ajax_nopriv_tf_car_booking', 'tf_car_booking_callback' );
  */
 
 
-function tf_car_booking_callback() {
+function tourfic_car_booking_callback() {
 	// Check nonce security
 	if ( ! isset( $_POST['_nonce'] ) || ! wp_verify_nonce( sanitize_text_field(wp_unslash($_POST['_nonce'])), 'tf_ajax_nonce' ) ) {
 		return;
@@ -31,22 +83,65 @@ function tf_car_booking_callback() {
 	/**
 	 * Get car meta values
 	 */
-	$post_id   = isset( $_POST['post_id'] ) ? intval( sanitize_text_field( $_POST['post_id'] ) ) : null;
-	$pickup   = isset( $_POST['pickup'] ) ? sanitize_text_field( $_POST['pickup'] ) : '';
-	$dropoff = isset( $_POST['dropoff'] ) ? sanitize_text_field( $_POST['dropoff'] ) : '';
-	$tf_pickup_date  = isset( $_POST['pickup_date'] ) ? tf_normalize_date(sanitize_text_field( $_POST['pickup_date'] )) : '';
-	$tf_dropoff_date  = isset( $_POST['dropoff_date'] ) ? tf_normalize_date(sanitize_text_field( $_POST['dropoff_date'] )) : '';
-	$tf_pickup_time  = isset( $_POST['pickup_time'] ) ? sanitize_text_field( $_POST['pickup_time'] ) : '';
-	$tf_dropoff_time  = isset( $_POST['dropoff_time'] ) ? sanitize_text_field( $_POST['dropoff_time'] ) : '';
-	$tf_protection = isset( $_POST['protection'] ) && is_array( $_POST['protection'] ) ? wp_unslash( $_POST['protection'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$extra_ids  = isset( $_POST['extra_ids'] ) ? wp_unslash( $_POST['extra_ids'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$extra_qty  = isset( $_POST['extra_qty'] ) ? wp_unslash( $_POST['extra_qty'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$partial_payment  = isset( $_POST['partial_payment'] ) ? sanitize_text_field($_POST['partial_payment']) : 'no';
+	$post_id = Booking_Context::request( 'post_id' );
+	$selection = array();
+	foreach ( array( 'pickup_date', 'dropoff_date', 'pickup_time', 'dropoff_time', 'protection', 'extra_ids', 'extra_qty', 'partial_payment' ) as $key ) {
+		if ( isset( $_POST[ $key ] ) ) { $selection[ $key ] = Booking_Context::request( $key ); }
+	}
+	$quote = Booking::quote( $post_id, $selection );
+	if ( is_wp_error( $quote ) ) {
+		wp_send_json( array( 'status' => 'error', 'errors' => array( $quote->get_error_message() ) ), 400 );
+	}
+	$pickup   = isset( $_POST['pickup'] ) ? sanitize_text_field( wp_unslash( $_POST['pickup'] ) ) : '';
+	$dropoff = isset( $_POST['dropoff'] ) ? sanitize_text_field( wp_unslash( $_POST['dropoff'] ) ) : '';
+	$pickup_slug = isset( $_POST['pickup_slug'] ) ? sanitize_text_field( wp_unslash( $_POST['pickup_slug'] ) ) : '';
+	$dropoff_slug = isset( $_POST['dropoff_slug'] ) ? sanitize_text_field( wp_unslash( $_POST['dropoff_slug'] ) ) : '';
+	$tf_pickup_date = $quote['selection']['pickup_date'];
+	$tf_dropoff_date = $quote['selection']['dropoff_date'];
+	$tf_pickup_time = $quote['selection']['pickup_time'];
+	$tf_dropoff_time = $quote['selection']['dropoff_time'];
 
 	// Booking Confirmation Details
-	$tf_confirmation_details = isset( $_POST['travellerData'] ) && is_array( $_POST['travellerData'] ) ? wp_unslash( $_POST['travellerData'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	$tf_confirmation_details = isset( $_POST['travellerData'] ) && is_array( $_POST['travellerData'] ) ? map_deep( wp_unslash( $_POST['travellerData'] ), 'sanitize_text_field' ) : [];
 
-	$meta = get_post_meta( $post_id, 'tf_carrental_opt', true );
+	$should_validate_pickup = '' !== trim( $pickup ) || '' !== trim( $pickup_slug );
+	$should_validate_dropoff = '' !== trim( $dropoff ) || '' !== trim( $dropoff_slug );
+	$pickup_location = $should_validate_pickup ? tourfic_car_get_supported_booking_location( $pickup, $pickup_slug ) : false;
+	$dropoff_location = $should_validate_dropoff ? tourfic_car_get_supported_booking_location( $dropoff, $dropoff_slug ) : false;
+
+	if ( ( $should_validate_pickup && ! $pickup_location ) || ( $should_validate_dropoff && ! $dropoff_location ) ) {
+		$response = array(
+			'status' => 'error',
+			'errors' => array(),
+		);
+
+		if ( $should_validate_pickup && ! $pickup_location ) {
+			$response['errors'][] = esc_html__(
+				'Please select a supported Pick-up location from the suggestions.',
+				'tourfic'
+			);
+		}
+
+		if ( $should_validate_dropoff && ! $dropoff_location ) {
+			$response['errors'][] = esc_html__(
+				'Please select a supported Drop-off location from the suggestions.',
+				'tourfic'
+			);
+		}
+
+		echo wp_json_encode( $response );
+		wp_die();
+	}
+
+	if ( $pickup_location ) {
+		$pickup = $pickup_location->name;
+	}
+
+	if ( $dropoff_location ) {
+		$dropoff = $dropoff_location->name;
+	}
+
+	$meta = $quote['meta'];
 	$post_author   = get_post_field( 'post_author', $post_id );
 
 	// Booking
@@ -57,43 +152,13 @@ function tf_car_booking_callback() {
 	$tf_booking_attribute = !empty( $meta['booking-attribute'] ) ? $meta['booking-attribute'] : '';
 
 	$product_id    = get_post_meta( $post_id, 'product_id', true );
-	$get_prices = Pricing::set_total_price($meta, $tf_pickup_date, $tf_dropoff_date, $tf_pickup_time, $tf_dropoff_time);
-	
-
-	$total_prices = ! empty( $get_prices['sale_price'] ) ? (float) $get_prices['sale_price'] : 0;
-	if ( $total_prices <= 0 && ! empty( $get_prices['regular_price'] ) ) {
-		$total_prices = (float) $get_prices['regular_price'];
-	}
-
-	$response      = array();
-	$tf_cars_data = array();
-
-	// Deposit
-	$car_allow_deposit = ! empty( $meta['allow_deposit'] ) ? $meta['allow_deposit'] : '';
-	$car_deposit_type = ! empty( $meta['deposit_type'] ) ? $meta['deposit_type'] : 'none';
-	$car_deposit_amount = ! empty( $meta['deposit_amount'] ) ? $meta['deposit_amount'] : 0;
-
-	$car_inventory = Availability::tf_car_inventory($post_id, $meta, $tf_pickup_date, $tf_dropoff_date, $tf_pickup_time, $tf_dropoff_time);
-	// Check Inventory
-	if ( ! $car_inventory ) {
-		$response['errors'][] = esc_html__( 'Car Not Available this Slot!', 'tourfic' );
-	}
-
-	if(!empty($extra_ids)){
-		$total_extra = Pricing::set_extra_price($meta, $tf_pickup_date, $tf_dropoff_date, $tf_pickup_time, $tf_dropoff_time, $extra_ids, $extra_qty);
-		$total_prices = $total_prices + $total_extra['price'];
-		$tf_cars_data['tf_car_data']['extras'] = $total_extra['title'];
-	}
-
-	if(!empty($tf_protection)){
-		$total_protection_prices = Pricing::set_protection_price($meta, $tf_protection, $tf_pickup_date, $tf_dropoff_date, $tf_pickup_time, $tf_dropoff_time);
-		if(!empty($total_protection_prices['price'])){
-			$total_prices = $total_prices + $total_protection_prices['price'];
-		}
-		if(!empty($total_protection_prices['title'])){
-			$tf_cars_data['tf_car_data']['protection'] = $total_protection_prices['title'];
-		}
-	}
+	$total_prices = $quote['total'];
+	$response = array();
+	$tf_cars_data = array( 'tf_car_data' => array(
+		'tourfic_booking_selection' => $quote['selection'],
+		'extras' => $quote['extras'],
+		'protection' => $quote['protection'],
+	) );
 
 	/**
 	 * If no errors then process
@@ -109,23 +174,11 @@ function tf_car_booking_callback() {
 		$tf_cars_data['tf_car_data']['tf_dropoff_date']    = $tf_dropoff_date;
 		$tf_cars_data['tf_car_data']['tf_pickup_time']     = $tf_pickup_time;
 		$tf_cars_data['tf_car_data']['tf_dropoff_time']    = $tf_dropoff_time;
-		$tf_cars_data['tf_car_data']['price_total']    	   = $total_prices;
+		$tf_cars_data['tf_car_data']['price_total'] = $quote['payable'];
 
-		# Deposit information
-		if ( function_exists( 'is_tf_pro' ) && is_tf_pro() && !empty($car_allow_deposit) && 'none'!=$car_deposit_type && 'yes'==$partial_payment) {
-			if( !empty($car_deposit_amount) ){
-				if ( 'percent'==$car_deposit_type ) {
-					$deposit_amount = ($tf_cars_data['tf_car_data']['price_total'] * $car_deposit_amount)/100;
-				}
-				if ( 'fixed'==$car_deposit_type ) {
-					$deposit_amount = $car_deposit_amount;
-				}
-				$tf_cars_data['tf_car_data']['due']   = $tf_cars_data['tf_car_data']['price_total'] - $deposit_amount;
-				$tf_cars_data['tf_car_data']['price_total'] = $deposit_amount;
-			}
-		}
-		
-		if( function_exists( 'is_tf_pro' ) && is_tf_pro() && !empty($car_booking_by) && '3'==$car_booking_by ){
+		if ( $quote['due'] > 0 ) { $tf_cars_data['tf_car_data']['due'] = $quote['due']; }
+
+		if( !empty($car_booking_by) && '3'==$car_booking_by ){
 
 			$tf_booking_fields = !empty(Helper::tfopt( 'car-book-confirm-field' )) ? Helper::tf_data_types(Helper::tfopt( 'car-book-confirm-field' )) : '';
 			if(empty($tf_booking_fields)){
@@ -201,7 +254,7 @@ function tf_car_booking_callback() {
 				// get user id
 				$tf_offline_user_id = $current_user->ID;
 			} else {
-				$tf_offline_user_id = 1;
+				$tf_offline_user_id = 0;
 			}
 
 			$order_details = [
@@ -234,8 +287,8 @@ function tf_car_booking_callback() {
 			$response['without_payment'] = 'true';
 			$order_id = Helper::tf_set_order( $order_data );
 			
-			if ( function_exists('is_tf_pro') && is_tf_pro() && !empty($order_id) ) {
-				do_action( 'tf_offline_payment_booking_confirmation', $order_id, $order_data );
+			if ( ! empty( $order_id ) ) {
+				do_action( 'tourfic_offline_payment_booking_confirmation', $order_id, $order_data );
 
 				if ( ! empty( Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] ) && Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] == "1" ) {
 					
@@ -246,12 +299,12 @@ function tf_car_booking_callback() {
 					 * @param array  $order_data The items in the order.
 					 * @param string $type Order type
 					 */
-					apply_filters( 'tf_after_booking_completed_calendar_data', $order_id, $order_data, '' );
+					apply_filters( 'tourfic_after_booking_completed_calendar_data', $order_id, $order_data, '' );
 				}
 			}
 
 		}else{
-			if( function_exists( 'is_tf_pro' ) && is_tf_pro() && '2'==$car_booking_by && !empty($tf_booking_url) ){
+			if( '2'==$car_booking_by && !empty($tf_booking_url) ){
 				$external_search_info = array(
 					'{pickup}'    => $pickup,
 					'{dropoff}'    => $dropoff,
@@ -269,6 +322,10 @@ function tf_car_booking_callback() {
 				$response['add_to_cart'] = 'true';
 				$response['redirect_to'] = $tf_booking_url;
 			}else{
+				$tf_cars_data = Booking_Validation::seal( 'car', $tf_cars_data );
+				if ( is_wp_error( $tf_cars_data ) ) {
+					wp_send_json( array( 'status' => 'error', 'errors' => array( $tf_cars_data->get_error_message() ) ), 400 );
+				}
 				$added_to_cart = WC()->cart->add_to_cart( $post_id, 1, '0', array(), $tf_cars_data );
 				if ( ! $added_to_cart ) {
 					$response['status']   = 'error';
@@ -294,28 +351,15 @@ function tf_car_booking_callback() {
 /**
  * Over write WooCommerce Price
  */
-function tf_car_set_order_price( $cart ) {
-
-	if ( is_admin() && ! defined( 'DOING_AJAX' ) ) {
-		return;
-	}
-
-	if ( did_action( 'woocommerce_before_calculate_totals' ) >= 2 ) {
-		return;
-	}
-
-	foreach ( $cart->get_cart() as $cart_item ) {
-		if ( isset( $cart_item['tf_car_data']['price_total'] ) ) {
-			$cart_item['data']->set_price( $cart_item['tf_car_data']['price_total'] );
-		}
-	}
-
+function tourfic_car_set_order_price( $cart ) {
+	if ( is_admin() && ! defined( 'DOING_AJAX' ) ) { return; }
+	Booking_Validation::set_prices( $cart, 'car' );
 }
 
-add_action( 'woocommerce_before_calculate_totals', 'tf_car_set_order_price', 30, 1 );
+add_action( 'woocommerce_before_calculate_totals', 'tourfic_car_set_order_price', 30, 1 );
 
 // Display custom cart item meta data (in cart and checkout)
-function car_display_cart_item_custom_meta_data( $item_data, $cart_item ) {
+function tourfic_car_display_cart_item_custom_meta_data( $item_data, $cart_item ) {
 
 	if ( isset( $cart_item['tf_car_data']['pickup'] ) ) {
 		$item_data[] = array(
@@ -364,13 +408,13 @@ function car_display_cart_item_custom_meta_data( $item_data, $cart_item ) {
 
 }
 
-add_filter( 'woocommerce_get_item_data', 'car_display_cart_item_custom_meta_data', 10, 2 );
+add_filter( 'woocommerce_get_item_data', 'tourfic_car_display_cart_item_custom_meta_data', 10, 2 );
 
 
 /**
  * Show custom data in order details
  */
-function tf_car_custom_order_data( $item, $cart_item_key, $values, $order ) {
+function tourfic_car_custom_order_data( $item, $cart_item_key, $values, $order ) {
 
 	// Assigning data into variables
 	$order_type = !empty($values['tf_car_data']['order_type']) ? $values['tf_car_data']['order_type'] : '';
@@ -434,7 +478,7 @@ function tf_car_custom_order_data( $item, $cart_item_key, $values, $order ) {
 
 }
 
-add_action( 'woocommerce_checkout_create_order_line_item', 'tf_car_custom_order_data', 10, 4 );
+add_action( 'woocommerce_checkout_create_order_line_item', 'tourfic_car_custom_order_data', 10, 4 );
 
 
 /**
@@ -443,7 +487,7 @@ add_action( 'woocommerce_checkout_create_order_line_item', 'tf_car_custom_order_
  *
  * @author Jahid
  */
-function tf_add_car_data_checkout_order_processed( $order_id, $posted_data, $order ) {
+function tourfic_add_car_data_checkout_order_processed( $order_id, $posted_data, $order ) {
 
 	$tf_integration_order_data   = array(
 		'order_id' => $order_id
@@ -461,7 +505,7 @@ function tf_add_car_data_checkout_order_processed( $order_id, $posted_data, $ord
 			//Tax Calculation
 			$meta = get_post_meta( $post_id, 'tf_carrental_opt', true );
 			$tax_labels = array();
-			if( function_exists( 'is_tf_pro' ) && is_tf_pro() && !empty($meta['is_taxable'])){
+			if( !empty($meta['is_taxable'])){
 				$single_price = $item->get_subtotal();
 				$finding_location = array(
 					'country' => !empty($order->get_billing_country()) ? $order->get_billing_country() : '',
@@ -586,7 +630,7 @@ function tf_add_car_data_checkout_order_processed( $order_id, $posted_data, $ord
 
 
 			global $wpdb;
-			$wpdb->query(
+			$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare(
 					"INSERT INTO {$wpdb->prefix}tf_order_data
 				( order_id, post_id, post_type, check_in, check_out, billing_details, shipping_details, order_details, customer_id, payment_method, ostatus, order_date )
@@ -616,13 +660,13 @@ function tf_add_car_data_checkout_order_processed( $order_id, $posted_data, $ord
 	 * @author Jahid
 	 */
 
-	if ( function_exists( 'is_tf_pro' ) && is_tf_pro() && ! empty( $tf_integration_order_status ) ) {
-		do_action( 'tf_new_order_pabbly_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
-		do_action( 'tf_new_order_zapier_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
+	if ( ! empty( $tf_integration_order_status ) ) {
+		do_action( 'tourfic_new_order_pabbly_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
+		do_action( 'tourfic_new_order_zapier_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
 	}
 }
 
-add_action( 'woocommerce_checkout_order_processed', 'tf_add_car_data_checkout_order_processed', 10, 4 );
+add_action( 'woocommerce_checkout_order_processed', 'tourfic_add_car_data_checkout_order_processed', 10, 4 );
 
 /**
  *
@@ -631,7 +675,7 @@ add_action( 'woocommerce_checkout_order_processed', 'tf_add_car_data_checkout_or
  * @author Jahid
  */
 
-function tf_add_car_data_checkout_order_processed_block_checkout( $order ) {
+function tourfic_add_car_data_checkout_order_processed_block_checkout( $order ) {
 
 	$order_id = $order->get_id();
 
@@ -651,7 +695,7 @@ function tf_add_car_data_checkout_order_processed_block_checkout( $order ) {
 			//Tax Calculation
 			$meta = get_post_meta( $post_id, 'tf_carrental_opt', true );
 			$tax_labels = array();
-			if( function_exists( 'is_tf_pro' ) && is_tf_pro() && !empty($meta['is_taxable'])){
+			if( !empty($meta['is_taxable'])){
 				$single_price = $item->get_subtotal();
 				$finding_location = array(
 					'country' => !empty($order->get_billing_country()) ? $order->get_billing_country() : '',
@@ -776,7 +820,7 @@ function tf_add_car_data_checkout_order_processed_block_checkout( $order ) {
 
 
 			global $wpdb;
-			$wpdb->query(
+			$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare(
 					"INSERT INTO {$wpdb->prefix}tf_order_data
 				( order_id, post_id, post_type, check_in, check_out, billing_details, shipping_details, order_details, customer_id, payment_method, ostatus, order_date )
@@ -806,10 +850,10 @@ function tf_add_car_data_checkout_order_processed_block_checkout( $order ) {
 	 * @author Jahid
 	 */
 
-	if ( function_exists( 'is_tf_pro' ) && is_tf_pro() && ! empty( $tf_integration_order_status ) ) {
-		do_action( 'tf_new_order_pabbly_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
-		do_action( 'tf_new_order_zapier_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
+	if ( ! empty( $tf_integration_order_status ) ) {
+		do_action( 'tourfic_new_order_pabbly_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
+		do_action( 'tourfic_new_order_zapier_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
 	}
 }
 
-add_action( 'woocommerce_store_api_checkout_order_processed', 'tf_add_car_data_checkout_order_processed_block_checkout', 10, 4 );
+add_action( 'woocommerce_store_api_checkout_order_processed', 'tourfic_add_car_data_checkout_order_processed_block_checkout', 10, 4 );

@@ -4,15 +4,12 @@ defined( 'ABSPATH' ) || exit;
 
 use Tourfic\Classes\Helper;
 
-$badge_up     = '<div class="tf-csf-badge"><span class="tf-upcoming">' . esc_html__( "Upcoming", "tourfic" ) . '</span></div>';
-$badge_pro    = '<div class="tf-csf-badge"><span class="tf-pro">' . esc_html__( "Pro Feature", "tourfic" ) . '</span></div>';
-$badge_up_pro = '<div class="tf-csf-badge"><span class="tf-upcoming">' . esc_html__( "Upcoming", "tourfic" ) . '</span><span class="tf-pro">' . esc_html__( "Pro Feature", "tourfic" ) . '</span></div>';
 
-$hotel_name = apply_filters( 'tf_hotel_post_type_name_change_singular', esc_html__( 'Hotel', 'tourfic' ) );
-$hotels_name = apply_filters( 'tf_hotel_post_type_name_change_plural', esc_html__( 'Hotels', 'tourfic' ) );
+$tourfic_hotel_name = apply_filters( 'tourfic_hotel_post_type_name_change_singular', esc_html__( 'Hotel', 'tourfic' ) );
+$tourfic_hotels_name = apply_filters( 'tourfic_hotel_post_type_name_change_plural', esc_html__( 'Hotels', 'tourfic' ) );
 
-if(!function_exists('tf_hotel_facilities_categories')) {
-	function tf_hotel_facilities_categories() {
+if(!function_exists('tourfic_hotel_facilities_categories')) {
+	function tourfic_hotel_facilities_categories() {
 		$facilities_cats = ! empty( Helper::tf_data_types( Helper::tfopt( 'hotel_facilities_cats' ) ) ) ? Helper::tf_data_types( Helper::tfopt( 'hotel_facilities_cats' ) ) : '';
 		$all_cats       = [];
 		if ( ! empty( $facilities_cats ) && is_array( $facilities_cats ) ) {
@@ -29,11 +26,11 @@ if(!function_exists('tf_hotel_facilities_categories')) {
 	}
 }
 
-TF_Metabox::metabox( 'tf_hotels_opt', array(
+Tourfic_Metabox::metabox( 'tf_hotels_opt', array(
 	/* translators: %s is the hotel name */
-	'title' => sprintf( esc_html__( '%s Settings', 'tourfic' ), $hotel_name ),
+	'title' => sprintf( esc_html__( '%s Settings', 'tourfic' ), $tourfic_hotel_name ),
 	'post_type' => 'tf_hotel',
-	'sections'  => apply_filters( 'tf_hotels_opt_sections', array(
+	'sections'  => apply_filters( 'tourfic_hotels_opt_sections', array(
 		'general' => array(
 			'title'  => esc_html__( 'General', 'tourfic' ),
 			'icon'   => 'fa fa-cog',
@@ -49,9 +46,9 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'        => 'featured',
 					'type'      => 'switch',
 					/* translators: %s is the hotel name */
-					'label'    => sprintf( esc_html__( 'Featured %s', 'tourfic' ), $hotel_name ),
+					'label'    => sprintf( esc_html__( 'Featured %s', 'tourfic' ), $tourfic_hotel_name ),
 					/* translators: %s is the hotel name */
-					'subtitle' => sprintf( esc_html__( 'Enable this option to feature this %s at the top of search results.', 'tourfic' ), strtolower( $hotel_name ) ),
+					'subtitle' => sprintf( esc_html__( 'Enable this option to feature this %s at the top of search results.', 'tourfic' ), strtolower( $tourfic_hotel_name ) ),
 					'label_on'  => esc_html__( 'Yes', 'tourfic' ),
 					'label_off' => esc_html__( 'No', 'tourfic' ),
 					'default'   => false,
@@ -60,11 +57,11 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'          => 'featured_text',
 					'type'        => 'text',
 					/* translators: %s is the hotel name */
-					'label'       => sprintf( esc_html__( '%s Featured Text', 'tourfic' ), $hotel_name ),
+					'label'       => sprintf( esc_html__( '%s Featured Text', 'tourfic' ), $tourfic_hotel_name ),
 					/* translators: %s is the hotel name */
-					'subtitle'    => sprintf( esc_html__( 'Enter Featured %s Text', 'tourfic' ), $hotel_name ),
+					'subtitle'    => sprintf( esc_html__( 'Enter Featured %s Text', 'tourfic' ), $tourfic_hotel_name ),
 					/* translators: %s is the hotel name */
-					'placeholder' => sprintf( esc_html__( 'Enter Featured %s Text', 'tourfic' ), $hotel_name ),
+					'placeholder' => sprintf( esc_html__( 'Enter Featured %s Text', 'tourfic' ), $tourfic_hotel_name ),
 					'default'     => esc_html__( 'Hot Deal', 'tourfic' ),
 					'dependency'  => array( 'featured', '==', true ),
 				),
@@ -72,7 +69,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'       => 'tf_single_hotel_layout_opt',
 					'type'     => 'select',
 					/* translators: %s is the hotel name */
-					'label'    => sprintf( esc_html__( 'Single %s Template Settings', 'tourfic' ), $hotel_name ),
+					'label'    => sprintf( esc_html__( 'Single %s Template Settings', 'tourfic' ), $tourfic_hotel_name ),
 					'subtitle' => esc_html__( 'You can keep the Global Template settings or choose a different layout for this hotel.', 'tourfic' ),
 					'options'  => [
 						'global' => esc_html__( 'Global Settings', 'tourfic' ),
@@ -84,21 +81,21 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'       => 'tf_single_hotel_template',
 					'type'     => 'imageselect',
 					/* translators: %s is the hotel name */
-					'label' => sprintf( esc_html__( 'Single %s Page Layout', 'tourfic' ), $hotel_name ),
+					'label' => sprintf( esc_html__( 'Single %s Page Layout', 'tourfic' ), $tourfic_hotel_name ),
 					'options'   	=> array(
 						'design-1' => array(
 							'title' => esc_html__('Design 1', 'tourfic'),
-							'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-design-1.png",
+							'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-design-1.png",
 							'preview_link' => esc_url('https://tourfic.com/preview/hotels/tuvo-suites-hotel/'),
 						),
 						'design-2' 	=> array(
 							'title'	=> esc_html__('Design 2', 'tourfic'),
-							'url' 	=> TF_ASSETS_ADMIN_URL."images/template/preview-single-design-2.png",
+							'url' 	=> TOURFIC_ASSETS_ADMIN_URL."images/template/preview-single-design-2.png",
 							'preview_link' => esc_url('https://tourfic.com/preview/hotels/melbourne-mastlereagh/'),
 						),
 						'default'  => array(
 							'title' => esc_html__('Legacy', 'tourfic'),
-							'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-default.png",
+							'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-default.png",
 							'preview_link' => esc_url('https://tourfic.com/preview/hotels/rio-ontho-palace/'),
 						),
 					),
@@ -127,8 +124,8 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'type'  => 'notice',
 					'class' => 'tf-pro-notice',
 					'notice' => 'info',
-					'icon' => 'ri-information-fill',
-					'content' => wp_kses_post(__( 'We\'re offering some additional features like <b>external booking</b>, <b>taxable hotel</b>, <b>tax class for Woocommerce</b> in our pro plan. The external booking option provides seamless integration with external booking systems, enhancing your booking capabilities significantly. <a href="https://tourfic.com/" target="_blank">Upgrade to our pro package today to take advantage of this fantastic option!</a>', 'tourfic' ) ),
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some additional features like <b>external booking</b>, <b>taxable hotel</b>, <b>tax class for Woocommerce</b> in our pro plan. The external booking option provides seamless integration with external booking systems, enhancing your booking capabilities significantly.', 'tourfic' ) ),
 				),
 			),
 		),
@@ -150,8 +147,8 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'label'    => esc_html__( 'Dynamic Location Search', 'tourfic' ),
 					// translators: %s is the link to the Google Maps API Key settings page.
 					'subtitle' => wp_kses_post(sprintf(__( 'Enter the specific address you wish to use for the %1$s and select the correct option from the suggested addresses. This will be used to hyperlink the address and display it on the front-end map. <strong>Google Maps is also available for location. Simply set up your <a href="%2$s" target="_blank">Google Maps API Key</a></strong>', 'tourfic'),
-							strtolower( $hotel_name ),
-							esc_url( admin_url( 'admin.php?page=tf_settings#tab=map_settings' ) )
+							strtolower( $tourfic_hotel_name ),
+							esc_url( admin_url( 'admin.php?page=tourfic_settings#tab=map_settings' ) )
 						)
 					),
 
@@ -189,7 +186,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'type'         => 'repeater',
 					/* translators: %s is the hotel name */
 					'label' => sprintf(esc_html__( 'Insert / Create your %s Place', 'tourfic' ),
-						strtolower($hotel_name)
+						strtolower($tourfic_hotel_name)
 					),
 					'button_title' => esc_html__( 'Add New Place', 'tourfic' ),
 					'class'        => 'tf-field-class',
@@ -208,7 +205,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 							'label'       => esc_html__( 'Place Distance and Unit', 'tourfic' ),
 							/* translators: %s is the hotel name */
 							'subtitle' => sprintf(esc_html__( 'Distance of the place from the %s with Unit', 'tourfic' ),
-								$hotel_name
+								$tourfic_hotel_name
 							),
 							'field_width' => 50,
 							'attributes'  => array(
@@ -230,7 +227,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'type'    => 'heading',
 					/* translators: %s is the hotel name */
 					'title' => sprintf(esc_html__( '%s Facilities', 'tourfic' ),
-						$hotel_name
+						$tourfic_hotel_name
 					),
 					'class'   => 'tf-field-class',
 				),
@@ -249,7 +246,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'type'         => 'repeater',
 					/* translators: %s is the hotel name */
 					'label' => sprintf(esc_html__( 'Insert / Create %s Facilities', 'tourfic' ),
-						$hotel_name
+						$tourfic_hotel_name
 					),
 					'button_title' => esc_html__( 'Add New', 'tourfic' ),
 					'class'        => 'tf-field-class',
@@ -271,8 +268,8 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 							'type'        => 'select2',
 							'label'       => esc_html__( 'Facilities Category', 'tourfic' ),
 							'placeholder' => esc_html__( 'Select facilities category', 'tourfic' ),
-							'options'     => tf_hotel_facilities_categories(),
-							'description' => esc_html__( 'Add new category from ', 'tourfic' ) . '<a target="_blank" href="' . esc_url( admin_url('admin.php?page=tf_settings#tab=single_page') ) .'">' . esc_html__("Facilities Categories", 'tourfic') . '</a>',
+							'options'     => tourfic_hotel_facilities_categories(),
+							'description' => esc_html__( 'Add new category from ', 'tourfic' ) . '<a target="_blank" href="' . esc_url( admin_url('admin.php?page=tourfic_settings#tab=single_page') ) .'">' . esc_html__("Facilities Categories", 'tourfic') . '</a>',
 							'field_width' => 50,
 						),
 						array(
@@ -302,17 +299,17 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'       => 'gallery',
 					'type'     => 'gallery',
 					/* translators: %s is the hotel name */
-					'label'    => sprintf( esc_html__( '%s Gallery', 'tourfic' ), $hotel_name ),
+					'label'    => sprintf( esc_html__( '%s Gallery', 'tourfic' ), $tourfic_hotel_name ),
 					/* translators: %s is the hotel name */
-					'subtitle' => sprintf( esc_html__( 'Add multiple images to craft a captivating gallery for your %s, giving potential customers a visual tour.', 'tourfic' ), strtolower( $hotel_name ) ),
+					'subtitle' => sprintf( esc_html__( 'Add multiple images to craft a captivating gallery for your %s, giving potential customers a visual tour.', 'tourfic' ), strtolower( $tourfic_hotel_name ) ),
 				),
 				array(
 					'id'          => 'video',
 					'type'        => 'text',
 					/* translators: %s is the hotel name */
-					'label'       => sprintf( esc_html__( '%s Video', 'tourfic' ), $hotel_name ),
+					'label'       => sprintf( esc_html__( '%s Video', 'tourfic' ), $tourfic_hotel_name ),
 					/* translators: %s is the hotel name */
-					'subtitle'    => sprintf( esc_html__( 'If you have an enticing video of your %s, simply upload it to YouTube or Vimeo and insert the URL here to showcase it to your guests.', 'tourfic' ), $hotel_name ),
+					'subtitle'    => sprintf( esc_html__( 'If you have an enticing video of your %s, simply upload it to YouTube or Vimeo and insert the URL here to showcase it to your guests.', 'tourfic' ), $tourfic_hotel_name ),
 					'placeholder' => esc_html__( 'Input full URL here (no embed code)', 'tourfic' ),
 				),				
 			),
@@ -321,52 +318,50 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 		'hotel_service'    => array(
 			// translators: %s is the hotel name.
 			'title' => sprintf(esc_html__( '%s Services', 'tourfic' ),
-				$hotel_name
+				$tourfic_hotel_name
 			),
 
 			'icon'   => 'fa-solid fa-van-shuttle',
-			'fields' => array(
+			'fields' => array_merge(
 				array(
-					'id'    => 'hotel-service-heading',
-					'type'  => 'heading',
-					// translators: %s is the hotel name.
-					'title' => sprintf(esc_html__( 'Additional %s Services', 'tourfic' ),
-						$hotel_name
-					),
-					// translators: %s is the hotel name in lowercase.
-					'content' => sprintf(esc_html__( 'This section includes additional services which your %s may offer. You may offer these services for free, or opt to charge your guests for them.', 'tourfic' ),
-						strtolower( $hotel_name )
-					),
-				),				
-				array(
-					'id'      => 'hotel-service-docs',
-					'type'    => 'notice',
-					'style'   => 'success',
-					'content' => esc_html__( 'If anything is not clear, please', 'tourfic' ) . ' <a href="https://themefic.com/docs/tourfic/how-it-works/hotel-services/" target="_blank" class="tf-admin-btn tf-btn-secondary tf-small-btn"><strong>' . esc_html__( 'Check our Documentation', 'tourfic' ) . '</strong></a>',
-				),
-				array(
-					'id'     => 'tf-pro-notice',
-					'type'   => 'notice',
-					'class'  => 'tf-pro-notice',
-					'notice' => 'info',
-					'icon'   => 'ri-information-fill',
-				
-					/* translators: 1: lowercased hotel name, 2: lowercased hotel name again. */
-					'content' => wp_kses_post( sprintf(__( 'Do you need to add %1$s airport services such as pickup, dropoff, or both? Our Pro plan includes the <b>%2$s service</b> feature, allowing you to easily add these services with pricing options <b>per person</b>, <b>fixed</b>, or <b>complimentary</b>. Enhance your guest experience by integrating these convenient services seamlessly into your offerings. <a href="https://tourfic.com/" target="_blank">Upgrade to our pro package today to take advantage of this fantastic option!</a>', 'tourfic' ),
-							strtolower( $hotel_name ),
-							strtolower( $hotel_name )
-						)
+					array(
+						'id'    => 'hotel-service-heading',
+						'type'  => 'heading',
+						// translators: %s is the hotel name.
+						'title' => sprintf(esc_html__( 'Additional %s Services', 'tourfic' ),
+							$tourfic_hotel_name
+						),
+						// translators: %s is the hotel name in lowercase.
+						'content' => sprintf(esc_html__( 'This section includes additional services which your %s may offer. You may offer these services for free, or opt to charge your guests for them.', 'tourfic' ),
+							strtolower( $tourfic_hotel_name )
+						),
+						'docs' => esc_url('https://themefic.com/docs/tourfic/how-it-works/hotel-services/')
+
 					),
 				),
-				
+				array(
+					array(
+						'id'     => 'tf-pro-notice',
+						'type'   => 'notice',
+						'class'  => 'tf-pro-notice',
+						'notice' => 'info',
+						'icon'   => 'ri-megaphone-fill',
+
+						/* translators: 1: lowercased hotel name, 2: lowercased hotel name again. */
+						'content' => wp_kses_post( sprintf(__( 'Do you need to add %1$s airport services such as pickup, dropoff, or both? Our Pro plan includes the <b>%2$s service</b> feature, allowing you to easily add these services with pricing options <b>per person</b>, <b>fixed</b>, or <b>complimentary</b>. Enhance your guest experience by integrating these convenient services seamlessly into your offerings.', 'tourfic' ),
+								strtolower( $tourfic_hotel_name ),
+								strtolower( $tourfic_hotel_name )
+							)
+						),
+					),
+				)
 			),
 		),
 
-		//  Hotel Extra
 		'hotel_extra'           => array(
 			// translators: %s is the hotel name.
 			'title' => sprintf(esc_html__( '%s Extras', 'tourfic' ),
-				$hotel_name
+				$tourfic_hotel_name
 			),
 			'icon'   => 'fa-solid fa-route',
 			'fields' => array(
@@ -382,8 +377,8 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'type'  => 'notice',
 					'class' => 'tf-pro-notice',
 					'notice' => 'info',
-					'icon' => 'ri-information-fill',
-					'content' => wp_kses_post(__( 'Are you interested in enriching your hotel offerings with exciting services? With our Pro package, you can easily add exciting activities such as paragliding, along with meals and hotel accommodations, through our <b>Hotel Extra Services</b>. This feature allows you to customize and expand your services as much as you want, providing a better experience for your customers. <a href="https://tourfic.com/" target="_blank">Upgrade to our Pro package today to take advantage of these fantastic options!</a>', 'tourfic' ) ),
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'Are you interested in enriching your hotel offerings with exciting services? With our Pro package, you can easily add exciting activities such as paragliding, along with meals and hotel accommodations, through our <b>Hotel Extra Services</b>. This feature allows you to customize and expand your services as much as you want, providing a better experience for your customers.', 'tourfic' ) ),
 				),
 			),
 		),
@@ -411,9 +406,9 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'          => 'tf_rooms',
 					'type'        => 'select2',
 					/* translators: %s is the lowercased hotel name. */
-					'label'       => sprintf( esc_html__( 'Manage your %s rooms', 'tourfic' ), strtolower( $hotel_name ) ),
+					'label'       => sprintf( esc_html__( 'Manage your %s rooms', 'tourfic' ), strtolower( $tourfic_hotel_name ) ),
 					/* translators: %1$s is the lowercased hotel name and %2$s is return hotel name. */
-					'subtitle'    => sprintf( esc_html__( 'Select an existing %1$s room, if available. Note: Rooms already assigned to a %2$s cannot be selected.', 'tourfic' ), strtolower( $hotel_name ), strtolower( $hotel_name ) ),
+					'subtitle'    => sprintf( esc_html__( 'Select an existing %1$s room, if available. Note: Rooms already assigned to a %2$s cannot be selected.', 'tourfic' ), strtolower( $tourfic_hotel_name ), strtolower( $tourfic_hotel_name ) ),
 					'placeholder' => esc_html__( 'Select Rooms', 'tourfic' ),
 					'options'     => 'posts',
 					'multiple'    => true,
@@ -422,22 +417,21 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 						'posts_per_page' => -1,
 					),
 					'inline_add_new'  => true,
-					'inline_delete'   => true,
 					'add_button_text' => esc_html__( 'Add New Room', 'tourfic' ),
 				),
-				
 				array(
 					'id'     => 'tf-pro-notice',
 					'type'   => 'notice',
 					'class'  => 'tf-pro-notice',
 					'notice' => 'info',
-					'icon'   => 'ri-information-fill',
+					'icon'   => 'ri-megaphone-fill',
 					/* translators: %s is the lowercased hotel name. */
-					'content' => wp_kses_post(sprintf(__( 'We\'re offering some extra features in every room like <b>child age limit</b>, <b>%s room custom availability</b>, <b>deposit</b>, <b>ical sync</b> and <b>per person basis pricing</b> in our pro plan. <a href="https://tourfic.com/" target="_blank">Upgrade to our pro package today to take advantage of these fantastic options!</a>', 'tourfic' ),
-							strtolower( $hotel_name )
+					'content' => wp_kses_post(sprintf(__( 'We\'re offering some extra features in every room like <b>child age limit</b>, <b>%s room custom availability</b>, <b>deposit</b>, <b>ical sync</b> and <b>per person basis pricing</b> in our pro plan.', 'tourfic' ),
+							strtolower( $tourfic_hotel_name )
 						)
 					),
-				),				
+				),
+				
 			),
 		),
 		// FAQ Details
@@ -465,7 +459,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'label'        => esc_html__( 'Add Your Questions', 'tourfic' ),
 					/* translators: %s is the lowercased hotel name. */
 					'subtitle' => sprintf(esc_html__( 'Click the button below to add Frequently Asked Questions (FAQs) for your %s. Feel free to add as many as needed. Additionally, you can duplicate or rearrange each FAQ using the icons on the right side.', 'tourfic' ),
-						strtolower( $hotel_name )
+						strtolower( $tourfic_hotel_name )
 					),
 
 					'button_title' => esc_html__( 'Add New FAQ', 'tourfic' ),
@@ -497,14 +491,14 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'      => 'enquiry-section',
 					'type'    => 'heading',
 					/* translators: %s is the hotel name */
-					'title' => sprintf( esc_html__( '%s Enquiry Form', 'tourfic' ), $hotel_name ),
+					'title' => sprintf( esc_html__( '%s Enquiry Form', 'tourfic' ), $tourfic_hotel_name ),
 					'class'   => 'tf-field-class',
 				),
 				array(
 					'id'        => 'h-enquiry-section',
 					'type'      => 'switch',
 					/* translators: %s is the hotel name */
-					'label'     => sprintf( esc_html__( 'Enable %s Enquiry Form Option', 'tourfic' ), $hotel_name ),
+					'label'     => sprintf( esc_html__( 'Enable %s Enquiry Form Option', 'tourfic' ), $tourfic_hotel_name ),
 					'label_on'  => esc_html__( 'Yes', 'tourfic' ),
 					'label_off' => esc_html__( 'No', 'tourfic' ),
 					'default'   => true
@@ -513,7 +507,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'       => 'h-enquiry-option-icon',
 					'type'     => 'icon',
 					/* translators: %s is the hotel name */
-					'label'    => sprintf( esc_html__( '%s Enquiry icon', 'tourfic' ), $hotel_name ),
+					'label'    => sprintf( esc_html__( '%s Enquiry icon', 'tourfic' ), $tourfic_hotel_name ),
 					'subtitle' => esc_html__( 'Choose an Icon', 'tourfic' ),
 					'default'  => 'fa fa-question-circle-o',
 					'dependency' => array( 'h-enquiry-section', '==', '1' ),
@@ -551,7 +545,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'    => 'tf-hotel-tags-heading',
 					'type'  => 'heading',
 					/* translators: %s is the hotel name */
-					'title' => sprintf( esc_html__( '%s tags', 'tourfic' ), esc_html($hotel_name) ),
+					'title' => sprintf( esc_html__( '%s tags', 'tourfic' ), esc_html($tourfic_hotel_name) ),
 					'class' => 'tf-field-class',
 				),
 				array(
@@ -560,7 +554,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'label'        => esc_html__( 'Promotional Tags', 'tourfic' ),
 					/* translators: %s is the hotel name */
 					'subtitle'     => sprintf(esc_html__( 'Add some keywords that highlight your %s\'s Unique Selling Point (USP). This tag will be displayed on both the Archive Page and the Search Results Page.', 'tourfic' ),
-						strtolower( $hotel_name )
+						strtolower( $tourfic_hotel_name )
 					),
 					'button_title' => esc_html__( 'Add / Insert New Tag', 'tourfic' ),
 					'field_title'  => 'hotel-tag-title',
@@ -615,9 +609,9 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'id'    => 'tc',
 					'type'  => 'editor',
 					/* translators: %s is the hotel name */
-					'label' => sprintf( esc_html__( '%s Terms & Conditions', 'tourfic' ), $hotel_name ),
+					'label' => sprintf( esc_html__( '%s Terms & Conditions', 'tourfic' ), $tourfic_hotel_name ),
 					/* translators: %s is the hotel name */
-					'subtitle' => sprintf( esc_html__( 'Enter your %s\'s terms and conditions in the text editor provided below.', 'tourfic' ), $hotel_name ),
+					'subtitle' => sprintf( esc_html__( 'Enter your %s\'s terms and conditions in the text editor provided below.', 'tourfic' ), $tourfic_hotel_name ),
 				),				
 			),
 		),
@@ -632,7 +626,7 @@ TF_Metabox::metabox( 'tf_hotels_opt', array(
 					'title' => esc_html__( 'Other Settings', 'tourfic' ),
 					/* translators: %s is the hotel name */
 					'subtitle' => sprintf(esc_html__( 'These are some additional settings specific to this %s. Note that some of these settings may override the global settings.', 'tourfic' ),
-						$hotel_name
+						$tourfic_hotel_name
 					),
 				),
 				array(

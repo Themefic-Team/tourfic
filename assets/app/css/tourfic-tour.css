@@ -1149,15 +1149,15 @@
 .single-tf_tours .tf-single-template__one .tf-itinerary-wrapper .tf-single-itinerary-item .tf-itinerary-content-box .tf-itinerary-content p {
   margin: 0;
 }
-.single-tf_tours .tf-single-template__one .tf-itinerary-wrapper .tf-single-itinerary-item .tf-itinerary-content-box .tf-itinerary-content-details {
-  flex-basis: 80%;
-}
 .single-tf_tours .tf-single-template__one .tf-itinerary-wrapper .tf-single-itinerary-item .tf-itinerary-content-box .tf-itinerary-content-details p {
   margin-bottom: 5px;
 }
 .single-tf_tours .tf-single-template__one .tf-itinerary-wrapper .tf-single-itinerary-item .tf-itinerary-content-box .tf-itinerary-content-details p:empty {
   display: none;
   margin: 0;
+}
+.single-tf_tours .tf-single-template__one .tf-itinerary-wrapper .tf-single-itinerary-item .tf-itinerary-content-box .tf-itinerary-content-details {
+  flex-basis: 80%;
 }
 @media only screen and (max-width: 768px) {
   .single-tf_tours .tf-single-template__one .tf-itinerary-wrapper .tf-single-itinerary-item .tf-itinerary-content-box .tf-itinerary-content-details {
@@ -1556,14 +1556,14 @@
   max-width: 480px;
   margin: auto;
 }
+.single-tf_tours .tf-single-template__legacy .tf-suggestion-wrapper .tf-suggestion-rating i {
+  color: #ffc107;
+}
 .single-tf_tours .tf-single-template__legacy .tf-suggestion-wrapper .tf-suggestion-rating {
   display: flex;
   justify-content: space-between;
   font-size: 1.125rem;
   margin-top: 30px;
-}
-.single-tf_tours .tf-single-template__legacy .tf-suggestion-wrapper .tf-suggestion-rating i {
-  color: #ffc107;
 }
 @media only screen and (max-width: 1024px) {
   .single-tf_tours .tf-single-template__legacy .tf-suggestion-wrapper .tf-suggestion-rating {
@@ -1895,7 +1895,8 @@
     width: 100%;
   }
 }
-.single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-bottom-booking-field input.tf-field, .single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-bottom-booking-field select.tf-field {
+.single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-bottom-booking-field input.tf-field,
+.single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-bottom-booking-field select.tf-field {
   border-radius: 8px;
   border: 1px solid var(--tf-primary);
   padding: 0 16px;
@@ -1907,7 +1908,8 @@
   height: 56px;
 }
 @media only screen and (max-width: 768px) {
-  .single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-bottom-booking-field input.tf-field, .single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-bottom-booking-field select.tf-field {
+  .single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-bottom-booking-field input.tf-field,
+  .single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-bottom-booking-field select.tf-field {
     flex: 1;
     height: auto;
   }
@@ -1998,6 +2000,7 @@
 .single-tf_tours .tf-single-template__one .tf-bottom-booking-bar .tf-tours-booking-btn .tf-btn-wrap .tf_btn {
   height: 100%;
   align-items: center;
+  box-sizing: border-box;
 }
 .single-tf_tours .tf-single-template__two .tf-bottom-booking-bar {
   position: fixed;

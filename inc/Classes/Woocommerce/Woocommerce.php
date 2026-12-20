@@ -9,6 +9,7 @@ class Woocommerce {
 	use \Tourfic\Traits\Singleton;
 
 	public function __construct() {
+		new Booking_Validation();
 		add_filter( 'woocommerce_data_stores', array( $this, 'tf_woocommerce_data_stores' ) );
 		add_action( 'publish_tf_apartment', array($this, 'tf_add_price_field_to_post'), 10, 2 );
 		add_action( 'publish_tf_hotel', array($this, 'tf_add_price_field_to_post'), 10, 2 );
@@ -129,9 +130,9 @@ class Woocommerce {
 	*/
 	function tf_order_status_changed( $order_id, $old_status, $new_status, $order ) {
 		global $wpdb;
-		$tf_order_checked = $wpdb->query( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE order_id=%s", $order_id ) );
+		$tf_order_checked = $wpdb->query( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE order_id=%s", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( ! empty( $tf_order_checked ) ) {
-			$wpdb->query(
+			$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare( "UPDATE {$wpdb->prefix}tf_order_data SET ostatus=%s WHERE order_id=%s", $new_status, $order_id )
 			);
 		}
@@ -232,7 +233,7 @@ class Woocommerce {
 				$infants    = $item->get_meta( 'Infants', true );
 	
 				if ( $tour_date ) {
-					list( $tour_in, $tour_out ) = tf_split_date_range( $tour_date, false );
+					list( $tour_in, $tour_out ) = tourfic_split_date_range( $tour_date, false );
 				}
 	
 				$tf_integration_order_data[] = [
@@ -265,7 +266,7 @@ class Woocommerce {
 				$due               = $item->get_meta( '_due_price', true );
 	
 				if ( $check_in_out_date ) {
-					list( $check_in, $check_out ) = tf_split_date_range( $check_in_out_date );
+					list( $check_in, $check_out ) = tourfic_split_date_range( $check_in_out_date );
 				}
 	
 				$tf_integration_order_data[] = [
@@ -328,10 +329,8 @@ class Woocommerce {
 		 * @author Jahid
 		 */
 	
-		if ( function_exists( 'is_tf_pro' ) && is_tf_pro() ) {
-			do_action( 'tf_new_order_pabbly_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
-			do_action( 'tf_new_order_zapier_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
-		}
+		do_action( 'tourfic_new_order_pabbly_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
+		do_action( 'tourfic_new_order_zapier_form_trigger', $tf_integration_order_data, $billinginfo, $shippinginfo, $tf_integration_order_status );
 	
 	}
 
@@ -369,9 +368,9 @@ class Woocommerce {
 		];
 		$tf_payment_method = $items['_payment_method'];
 		global $wpdb;
-		$tf_order_checked = $wpdb->query( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE order_id=%s", $order_id ) );
+		$tf_order_checked = $wpdb->query( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE order_id=%s", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( ! empty( $tf_order_checked ) ) {
-			$wpdb->query(
+			$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->prepare( "UPDATE {$wpdb->prefix}tf_order_data SET billing_details=%s, shipping_details=%s, payment_method=%s WHERE order_id=%s", wp_json_encode( $billinginfo ), wp_json_encode( $shippinginfo ), $tf_payment_method, $order_id )
 			);
 		}

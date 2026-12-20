@@ -16,12 +16,153 @@ abstract Class TF_Booking_Details {
         add_action( 'admin_menu', [ $this, 'tf_add_booking_details_submenu' ] );   
 
         // Ajax
-        add_action( 'wp_ajax_tf_order_status_edit', array( $this, 'tf_order_status_edit_function' ) );
-        add_action( 'wp_ajax_tf_visitor_details_edit', array( $this, 'tf_visitor_details_edit_function') );
-        add_action( 'wp_ajax_tf_checkinout_details_edit', array( $this, 'tf_checkinout_details_edit_function' ) );
-        add_action( 'wp_ajax_tf_order_bulk_action_edit', array( $this, 'tf_order_bulk_action_edit_function' ) );
-        add_action( 'wp_ajax_tf_booking_details_popup', array( $this, 'tf_booking_details_popup_function' ) );
-        add_action( 'wp_ajax_tf_booking_calendar_filter', array( $this, 'tf_booking_calendar_filter_function' ) );
+        add_action( 'wp_ajax_tourfic_order_status_edit', array( $this, 'tf_order_status_edit_function' ) );
+        add_action( 'wp_ajax_tourfic_visitor_details_edit', array( $this, 'tf_visitor_details_edit_function') );
+        add_action( 'wp_ajax_tourfic_checkinout_details_edit', array( $this, 'tf_checkinout_details_edit_function' ) );
+        add_action( 'wp_ajax_tourfic_order_bulk_action_edit', array( $this, 'tf_order_bulk_action_edit_function' ) );
+        add_action( 'wp_ajax_tourfic_booking_details_popup', array( $this, 'tf_booking_details_popup_function' ) );
+        add_action( 'wp_ajax_tourfic_booking_calendar_filter', array( $this, 'tf_booking_calendar_filter_function' ) );
+    }
+
+    protected function tf_format_order_detail_text( $value ) {
+        return wp_strip_all_tags( html_entity_decode( (string) $value, ENT_QUOTES, get_bloginfo( 'charset' ) ) );
+    }
+
+    /**
+     * Get the display name for a payment method.
+     *
+     * @param string $payment_method Payment gateway ID.
+     * @return string
+     */
+    protected function tf_get_payment_method_full_name( $payment_method ) {
+        $payment_gateways = \WC_Payment_Gateways::instance()->get_available_payment_gateways();
+
+        return isset( $payment_gateways[ $payment_method ] )
+            ? $payment_gateways[ $payment_method ]->title
+            : __( 'Offline Payment', 'tourfic' );
+    }
+
+    /**
+     * Get the capability required to manage a booking type.
+     *
+     * @param string $booking_type Booking type stored in the order table.
+     * @return string
+     */
+    protected function tf_get_booking_capability( $booking_type ) {
+        $capabilities = array(
+            'tour'      => 'edit_tf_tourss',
+            'hotel'     => 'edit_tf_hotels',
+            'apartment' => 'edit_tf_apartments',
+            'car'       => 'edit_tf_carrentals',
+        );
+
+        return isset( $capabilities[ $booking_type ] ) ? $capabilities[ $booking_type ] : '';
+    }
+
+    /**
+     * Get the admin screen context for a booking type.
+     *
+     * @param string $booking_type Booking type stored in the order table.
+     * @return array
+     */
+    protected function tf_get_booking_admin_context( $booking_type ) {
+        $contexts = array(
+            'tour'      => array( 'post_type' => 'tf_tours', 'page' => 'tourfic_tours_booking' ),
+            'hotel'     => array( 'post_type' => 'tf_hotel', 'page' => 'tourfic_hotel_booking' ),
+            'apartment' => array( 'post_type' => 'tf_apartment', 'page' => 'tourfic_apartment_booking' ),
+            'car'       => array( 'post_type' => 'tf_carrental', 'page' => 'tourfic_carrental_booking' ),
+        );
+
+        return isset( $contexts[ $booking_type ] ) ? $contexts[ $booking_type ] : array();
+    }
+
+    /**
+     * Check whether the current user may access this booking screen.
+     *
+     * Record ownership is enforced separately when a booking is read or
+     * changed. Requiring a record here would block vendors from reaching the
+     * list that is subsequently filtered to their own bookings.
+     *
+     * @return bool
+     */
+    protected function tf_current_user_can_access_booking_screen() {
+        $booking_type = isset( $this->booking_args['booking_type'] )
+            ? sanitize_key( $this->booking_args['booking_type'] )
+            : '';
+        $capability   = $this->tf_get_booking_capability( $booking_type );
+
+        return ! empty( $capability ) && current_user_can( $capability );
+    }
+
+    /**
+     * Check whether the current user may manage a booking record.
+     *
+     * @param array|object|null $record Booking record, or null for the current booking screen.
+     * @return bool
+     */
+    protected function tf_current_user_can_manage_booking( $record = null ) {
+        $booking_type = $this->booking_args['booking_type'];
+        $post_id      = 0;
+
+        if ( is_array( $record ) ) {
+            $booking_type = isset( $record['post_type'] ) ? sanitize_key( $record['post_type'] ) : '';
+            $post_id      = isset( $record['post_id'] ) ? absint( $record['post_id'] ) : 0;
+        } elseif ( is_object( $record ) ) {
+            $booking_type = isset( $record->post_type ) ? sanitize_key( $record->post_type ) : '';
+            $post_id      = isset( $record->post_id ) ? absint( $record->post_id ) : 0;
+        }
+
+        $capability = $this->tf_get_booking_capability( $booking_type );
+        if ( empty( $capability ) || ! current_user_can( $capability ) ) {
+            return false;
+        }
+
+        $current_user = wp_get_current_user();
+        if ( in_array( 'tf_vendor', (array) $current_user->roles, true ) ) {
+            return $post_id > 0 && absint( get_post_field( 'post_author', $post_id ) ) === get_current_user_id();
+        }
+
+        return true;
+    }
+
+    /**
+     * Get a booking record by its internal ID.
+     *
+     * @param int $booking_id Internal booking record ID.
+     * @return object|null
+     */
+    protected function tf_get_booking_record( $booking_id ) {
+        global $wpdb;
+
+        if ( empty( $booking_id ) ) {
+            return null;
+        }
+
+        return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->prepare(
+                "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE id = %d",
+                absint( $booking_id )
+            )
+        );
+    }
+
+    /**
+     * Verify an AJAX booking request and return its authorized record.
+     *
+     * @param int $booking_id Internal booking record ID.
+     * @return object
+     */
+    protected function tf_get_authorized_ajax_booking_record( $booking_id ) {
+        $record = $this->tf_get_booking_record( $booking_id );
+        if ( empty( $record ) ) {
+            wp_send_json_error( esc_html__( 'Booking not found.', 'tourfic' ), 404 );
+        }
+
+        if ( ! $this->tf_current_user_can_manage_booking( $record ) ) {
+            wp_send_json_error( esc_html__( 'You do not have permission to access this booking.', 'tourfic' ), 403 );
+        }
+
+        return $record;
     }
 
     public function tf_add_booking_details_submenu() {
@@ -38,108 +179,126 @@ abstract Class TF_Booking_Details {
     }
 
     public function tf_booking_page_callback() {
-        
-        $booking_type = ! empty( $this->booking_args["booking_type"] ) ? $this->booking_args["booking_type"] : '';
+        $booking_type = ! empty( $this->booking_args['booking_type'] ) ? $this->booking_args['booking_type'] : '';
+		$hook_post_type = 0 === strpos( $this->booking_args['post_type'], 'tf_' ) ? substr( $this->booking_args['post_type'], 3 ) : $this->booking_args['post_type'];
 
-        if ( ! empty( $_GET['order_id'] ) && ! empty( $_GET['action'] ) && ! empty( $_GET['book_id'] ) ) {
+        if ( ! $this->tf_current_user_can_access_booking_screen() ) {
+            wp_die( esc_html__( 'You are not allowed to access this page.', 'tourfic' ), 403 );
+        }
 
-			global $wpdb;
-			$tf_order_details = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE id = %s AND order_id = %s", sanitize_key( $_GET['book_id'] ), sanitize_key( $_GET['order_id'] ) ) );
+        if ( isset( $_GET['order_id'], $_GET['action'], $_GET['book_id'] ) ) {
+            $book_id = absint( wp_unslash( $_GET['book_id'] ) );
+            check_admin_referer( 'tourfic_view_booking_' . $book_id );
 
-			$this->tf_single_booking_details( $booking_type, $tf_order_details );
+            $order_id         = absint( wp_unslash( $_GET['order_id'] ) );
+            $request_action   = sanitize_key( wp_unslash( $_GET['action'] ) );
+            $tf_order_details = $this->tf_get_booking_record( $book_id );
 
-		} else {
-			$current_user = wp_get_current_user();
+            if (
+                'preview' !== $request_action
+                || empty( $tf_order_details )
+                || $order_id !== absint( $tf_order_details->order_id )
+                || $booking_type !== $tf_order_details->post_type
+                || ! $this->tf_current_user_can_manage_booking( $tf_order_details )
+            ) {
+                wp_die( esc_html__( 'You are not allowed to access this booking.', 'tourfic' ), 403 );
+            }
 
-			// get user role
-			$current_user_role = $current_user->roles[0];
+            $this->tf_single_booking_details( $booking_type, $tf_order_details );
+        } else {
+            $has_filter_request = isset( $_GET['checkinout'] )
+                || isset( $_GET['post'] )
+                || isset( $_GET['order_id'] )
+                || isset( $_GET['payment'] )
+                || isset( $_GET['paged'] )
+                || isset( $_GET['nonce'] );
 
-			// if is not desired user role die
-			if ( $current_user_role == 'administrator' || $current_user_role == 'tf_vendor' ) {
-			} else {
-				wp_die( esc_html__( 'You are not allowed in this page', 'tourfic' ) );
-			}
+            if ( $has_filter_request ) {
+                check_admin_referer( 'tourfic_filter_bookings_' . $this->booking_args['menu_slug'] );
+            }
 
-			if ( $current_user_role == 'administrator' ) {
+            $checkinout_perms = isset( $_GET['checkinout'] ) ? sanitize_key( wp_unslash( $_GET['checkinout'] ) ) : '';
+            $tf_post_perms    = isset( $_GET['post'] ) ? absint( wp_unslash( $_GET['post'] ) ) : 0;
+            $tf_order_perms   = isset( $_GET['order_id'] ) ? absint( wp_unslash( $_GET['order_id'] ) ) : 0;
+            $tf_payment_perms = isset( $_GET['payment'] ) ? sanitize_key( wp_unslash( $_GET['payment'] ) ) : '';
+            $paged            = isset( $_GET['paged'] ) ? max( 1, absint( wp_unslash( $_GET['paged'] ) ) ) : 1;
+            $list_view        = isset( $_GET['nonce'] );
 
-				// Filter Perameters
-				$checkinout_perms = ! empty( $_GET['checkinout'] ) ? sanitize_text_field( wp_unslash( $_GET['checkinout'] ) ) : '';
-				$tf_post_perms    = ! empty( $_GET['post'] ) ? sanitize_text_field( wp_unslash( $_GET['post'] ) ) : '';
-				$tf_payment_perms = ! empty( $_GET['payment'] ) ? sanitize_text_field( wp_unslash( $_GET['payment'] ) ) : '';
+            $tf_order_filters = array();
+            if ( in_array( $checkinout_perms, array( 'in', 'out', 'not' ), true ) ) {
+                $tf_order_filters['checkinout'] = $checkinout_perms;
+            }
+            if ( $tf_post_perms ) {
+                $tf_order_filters['post_id'] = $tf_post_perms;
+            }
+            if ( $tf_order_perms ) {
+                $tf_order_filters['order_id'] = $tf_order_perms;
+            }
+            if ( in_array( $tf_payment_perms, array( 'processing', 'on-hold', 'completed', 'cancelled', 'refunded' ), true ) ) {
+                $tf_order_filters['ostatus'] = $tf_payment_perms;
+            }
 
-				$tf_filter_query = "";
-				if ( $checkinout_perms ) {
-					$tf_filter_query .= " AND checkinout = '$checkinout_perms'";
-				}
-				if ( $tf_post_perms ) {
-					$tf_filter_query .= " AND post_id = '$tf_post_perms'";
-				}
-				if ( $tf_payment_perms ) {
-					$tf_filter_query .= " AND ostatus = '$tf_payment_perms'";
-				}
+            $tf_booking_details_select = array(
+                'select'    => '*',
+                'post_type' => $booking_type,
+                'where'     => $tf_order_filters,
+                'orderby'   => 'id',
+                'order'     => 'DESC',
+            );
 
-				if ( function_exists( 'is_tf_pro' ) && is_tf_pro() ) {
+            $tf_booking_result = Helper::tourfic_order_table_data( $tf_booking_details_select );
+            $tf_booking_result = array_values(
+                array_filter(
+                    $tf_booking_result,
+                    array( $this, 'tf_current_user_can_manage_booking' )
+                )
+            );
 
-					if ( isset( $_GET['paged'] ) ) {
-						$paged = sanitize_text_field( wp_unslash( $_GET['paged'] ) );
-					} else {
-						$paged = 1;
-					}
-
-					$no_of_booking_per_page = 15;
-					$offset                 = ( $paged - 1 ) * $no_of_booking_per_page;
-
-					$tf_booking_details_select = array(
-						'select'    => "*",
-						'post_type' => $booking_type,
-						'query'     => " $tf_filter_query ORDER BY id DESC"
-					);
-
-					$tf_hotel_booking_result = Helper::tourfic_order_table_data( $tf_booking_details_select );
-					$total_rows              = ! empty( count( $tf_hotel_booking_result ) ) ? count( $tf_hotel_booking_result ) : 0;
-					$total_pages             = ceil( $total_rows / $no_of_booking_per_page );
-
-					$tf_orders_select = array(
-						'select'    => "*",
-						'post_type' => $booking_type,
-						'query'     => " $tf_filter_query ORDER BY id DESC LIMIT $offset, $no_of_booking_per_page"
-					);
-
-					$tf_order_details_result = Helper::tourfic_order_table_data( $tf_orders_select );
-
-				} else {
-					$tf_orders_select        = array(
-						'select'    => "*",
-						'post_type' => $booking_type,
-						'query'     => " $tf_filter_query ORDER BY id DESC LIMIT 15"
-					);
-					$tf_order_details_result = Helper::tourfic_order_table_data( $tf_orders_select );
-                    $total_pages = 1;
-				}
+            $no_of_booking_per_page  = 15;
+            $offset                  = ( $paged - 1 ) * $no_of_booking_per_page;
+            $total_rows              = count( $tf_booking_result );
+            $total_pages             = (int) ceil( $total_rows / $no_of_booking_per_page );
+            $tf_order_details_result = array_slice( $tf_booking_result, $offset, $no_of_booking_per_page );
+            $calendar_events         = array();
+            foreach ( $tf_booking_result as $booking_record ) {
+                $calendar_events[] = array(
+                    'title'      => '#' . absint( $booking_record['order_id'] ) . ' ' . get_the_title( $booking_record['post_id'] ),
+                    'start'      => sanitize_text_field( $booking_record['check_in'] ),
+                    'end'        => sanitize_text_field( $booking_record['check_out'] ),
+                    'id'         => absint( $booking_record['id'] ),
+                    'status'     => sanitize_key( $booking_record['ostatus'] ),
+                    'classNames' => array( 'tf-order-' . sanitize_html_class( $booking_record['ostatus'] ) ),
+                );
+            }
 			?>
-            <div class="wrap tf_booking_details_wrap" style="margin-right: 20px;">
+            <div
+                class="wrap tf_booking_details_wrap"
+                style="margin-right: 20px;"
+                data-booking-nonce="<?php echo esc_attr( wp_create_nonce( 'tourfic_manage_bookings' ) ); ?>"
+                data-filter-nonce="<?php echo esc_attr( wp_create_nonce( 'tourfic_filter_bookings_' . $this->booking_args['menu_slug'] ) ); ?>"
+            >
                 <div id="tf-booking-status-loader">
-                    <img src="<?php echo esc_url(TF_ASSETS_URL); ?>app/images/loader.gif" alt="Loader">
+                    <img src="<?php echo esc_url(TOURFIC_ASSETS_URL); ?>app/images/loader.gif" alt="Loader">
                 </div>
                 <div class="tf_booking_wrap_header">
                     <?php 
                     $heading_title = sprintf(" %s %s", $this->booking_args['booking_title'], esc_html__('Booking Details', 'tourfic') );
                     ?>
-                    <h1 class="wp-heading-inline"><?php echo esc_html(apply_filters( $this->booking_args["post_type"] . '_booking_details_main_title', $heading_title)); ?></h1>
+                    <h1 class="wp-heading-inline"><?php echo esc_html(apply_filters( 'tourfic_' . $hook_post_type . '_booking_details_main_title', $heading_title)); ?></h1>
                     <div class="tf_header_wrap_button">
                         <?php
-                        $_tf_integration_settings = get_option( '_tf_integration_settings' ) ? get_option( '_tf_integration_settings' ) : array();
-                        if ( function_exists('is_tf_pro') && is_tf_pro() && !empty($_tf_integration_settings['google_calendar']['tf_google_calendar']['refresh_token']) && !empty( Helper::tf_data_types(Helper::tfopt( 'tf-integration' ))['tf-new-order-google-calendar'] ) && Helper::tf_data_types(Helper::tfopt( 'tf-integration' ))['tf-new-order-google-calendar']=="1" ){ ?>
+                        $_tf_integration_settings = get_option( 'tourfic_integration_settings' ) ? get_option( 'tourfic_integration_settings' ) : array();
+                        if ( !empty($_tf_integration_settings['google_calendar']['tf_google_calendar']['refresh_token']) && !empty( Helper::tf_data_types(Helper::tfopt( 'tf-integration' ))['tf-new-order-google-calendar'] ) && Helper::tf_data_types(Helper::tfopt( 'tf-integration' ))['tf-new-order-google-calendar']=="1" ){ ?>
                         <div class="tf-google-sync-button">
                             <button class="tf-google-calendar-sync" data-bookingtype="<?php echo esc_attr($this->booking_args["booking_type"]); ?>"><?php esc_html_e("Sync Booking", "tourfic"); ?></button>
                         </div>
                         <?php } ?>
                         <div class="tf_booking_views_button">
                             <ul>
-                                <li class="<?php echo empty($_GET['nonce']) ? esc_attr('active') : '' ?>" data-view="<?php echo esc_attr("calendar"); ?>">
+                                <li class="<?php echo ! $list_view ? esc_attr( 'active' ) : ''; ?>" data-view="<?php echo esc_attr("calendar"); ?>">
                                     <i class="fa-solid fa-calendar-days"></i>
                                 </li>
-                                <li class="<?php echo !empty($_GET['nonce']) ? esc_attr('active') : '' ?>" data-view="<?php echo esc_attr("list"); ?>">
+                                <li class="<?php echo $list_view ? esc_attr( 'active' ) : ''; ?>" data-view="<?php echo esc_attr("list"); ?>">
                                     <i class="fa-solid fa-list"></i>
                                 </li>
                             </ul>
@@ -147,29 +306,29 @@ abstract Class TF_Booking_Details {
                         <?php
                         /**
                          * Before Hotel booking details table hook
-                         * @hooked tf_before_hotel_booking_details - 10
+                         * @hooked tourfic_before_hotel_booking_details - 10
                          * @since 2.9.18
                          */
                         if ( "tf_hotel" == $this->booking_args['post_type'] ) {
-                            do_action( 'tf_before_hotel_booking_details' );
+                            do_action( 'tourfic_before_hotel_booking_details' );
                         }
 
                         /**
                          * Before Tour booking details table hook
-                         * @hooked tf_before_tour_booking_details - 10
+                         * @hooked tourfic_before_tour_booking_details - 10
                          * @since 2.9.18
                          */
                         if ( "tf_tours" == $this->booking_args['post_type'] ) {
-                            do_action( 'tf_before_tour_booking_details' );
+                            do_action( 'tourfic_before_tour_booking_details' );
                         }
 
                         /**
                          * Before Apartment booking details table hook
-                         * @hooked tf_before_apartment_booking_details - 10
+                         * @hooked tourfic_before_apartment_booking_details - 10
                          * @since 2.9.18
                          */
                         if ( "tf_apartment" == $this->booking_args['post_type'] ) {
-                            do_action( 'tf_before_apartment_booking_details' );
+                            do_action( 'tourfic_before_apartment_booking_details' );
                         }
 
                         ?>
@@ -183,23 +342,45 @@ abstract Class TF_Booking_Details {
                  * @since 2.9.26
                  */
 
-                $this->tf_booking_details_list( $booking_type, $tf_order_details_result, $total_pages );
+                $this->tf_booking_details_list(
+                    $booking_type,
+                    $tf_order_details_result,
+                    $total_pages,
+                    $paged,
+                    $list_view,
+                    $tf_post_perms,
+                    $tf_order_perms,
+                    $tf_payment_perms,
+                    $checkinout_perms,
+                    $calendar_events
+                );
                 ?>
             </div>
 
             <?php }
-            do_action( 'tf_google_calendar_notice_box' );
+            do_action( 'tourfic_google_calendar_notice_box' );
         }
 
-    }
-
-    function tf_booking_details_list( $booking_type, $tf_order_details_result, $total_pages ) {
-
-        if ( isset( $_GET['paged'] ) ) {
-            $paged = sanitize_text_field( wp_unslash( $_GET['paged'] ) );
-        } else {
-            $paged = 1;
-        }
+    function tf_booking_details_list(
+        $booking_type,
+        $tf_order_details_result,
+        $total_pages,
+        $paged,
+        $list_view,
+        $selected_post,
+        $selected_order,
+        $selected_payment,
+        $selected_checkinout,
+        $calendar_events
+    ) {
+		$hook_post_type = 0 === strpos( $this->booking_args['post_type'], 'tf_' ) ? substr( $this->booking_args['post_type'], 3 ) : $this->booking_args['post_type'];
+		$pagination_filters = array(
+			'checkinout' => $selected_checkinout,
+			'post'       => $selected_post,
+			'order_id'   => $selected_order,
+			'payment'    => $selected_payment,
+			'list_view'  => $list_view,
+		);
 
 		?>
         <div class="tf-booking-calendar-popup-box">
@@ -208,7 +389,7 @@ abstract Class TF_Booking_Details {
             </div>
         </div>
 
-        <div class="tf-calendar-booking-header-filter" style="<?php echo !empty($_GET['nonce']) ? esc_attr('display: none') : '' ?>">
+        <div class="tf-calendar-booking-header-filter" style="<?php echo $list_view ? esc_attr( 'display: none' ) : ''; ?>">
             <div class="tf-left-search-filter">
                 <input type="hidden" id="tf_booking_post_type" value="<?php echo esc_attr($this->booking_args['booking_type']); ?>">
                 <div class="tf-filter-options">
@@ -259,15 +440,18 @@ abstract Class TF_Booking_Details {
 								'post_type'      => $this->booking_args['post_type'],
 								'post_status'    => 'publish'
 							);
+							if ( in_array( 'tf_vendor', (array) wp_get_current_user()->roles, true ) ) {
+								$tf_posts_list['author'] = get_current_user_id();
+							}
 							$tf_posts_list_query = new \WP_Query( $tf_posts_list );
 							if ( $tf_posts_list_query->have_posts() ):
 								while ( $tf_posts_list_query->have_posts() ) : $tf_posts_list_query->the_post();
 									?>
-                                    <option value="<?php echo esc_attr(get_the_ID()); ?>" <?php echo ! empty( $_GET['post'] ) && get_the_ID() == $_GET['post'] ? esc_attr( 'selected' ) : ''; ?>><?php echo esc_html(get_the_title()); ?></option>
+                                    <option value="<?php echo esc_attr(get_the_ID()); ?>" <?php selected( get_the_ID(), $selected_post ); ?>><?php echo esc_html(get_the_title()); ?></option>
 								<?php
 								endwhile;
 							endif;
-							wp_reset_query();
+							wp_reset_postdata();
 							?>
                         </select>
                     </div>
@@ -275,9 +459,14 @@ abstract Class TF_Booking_Details {
             </div>
         </div>
 
-        <div id="tf-booking-calendar" data-set="<?php echo !empty($_GET['nonce']) ? esc_attr('yes') : '' ?>" style="<?php echo !empty($_GET['nonce']) ? esc_attr('padding: 0;') : '' ?>"></div>
+        <div
+            id="tf-booking-calendar"
+            data-set="<?php echo $list_view ? esc_attr( 'yes' ) : ''; ?>"
+            data-events="<?php echo esc_attr( wp_json_encode( $calendar_events ) ); ?>"
+            style="<?php echo $list_view ? esc_attr( 'padding: 0;' ) : ''; ?>"
+        ></div>
 
-        <div class="tf-booking-header-filter" style="<?php echo !empty($_GET['nonce']) ? esc_attr('display: flex') : '' ?>">
+        <div class="tf-booking-header-filter" style="<?php echo $list_view ? esc_attr( 'display: flex' ) : ''; ?>">
             <div class="tf-left-search-filter">
                 <div class="tf-bulk-action-form">
                     <div class="tf-filter-options">
@@ -301,11 +490,11 @@ abstract Class TF_Booking_Details {
                     <div class="tf-order-status-filter">
                         <select class="tf-tour-filter-options tf-order-payment-status">
                             <option value=""><?php echo esc_html_e( "Order status", "tourfic" ); ?></option>
-                            <option value="processing" <?php echo ! empty( $_GET['payment'] ) && "processing" == $_GET['payment'] ? esc_attr( 'selected' ) : ''; ?>><?php esc_html_e( "Processing", "tourfic" ); ?></option>
-                            <option value="on-hold" <?php echo ! empty( $_GET['payment'] ) && "on-hold" == $_GET['payment'] ? esc_attr( 'selected' ) : ''; ?>><?php esc_html_e( "On Hold", "tourfic" ); ?></option>
-                            <option value="completed" <?php echo ! empty( $_GET['payment'] ) && "completed" == $_GET['payment'] ? esc_attr( 'selected' ) : ''; ?>><?php esc_html_e( "Completed", "tourfic" ); ?></option>
-                            <option value="cancelled" <?php echo ! empty( $_GET['payment'] ) && "cancelled" == $_GET['payment'] ? esc_attr( 'selected' ) : ''; ?>><?php esc_html_e( "Cancelled", "tourfic" ); ?></option>
-                            <option value="refunded" <?php echo ! empty( $_GET['payment'] ) && "refunded" == $_GET['payment'] ? esc_attr( 'selected' ) : ''; ?>><?php esc_html_e( "Refund", "tourfic" ); ?></option>
+                            <option value="processing" <?php selected( 'processing', $selected_payment ); ?>><?php esc_html_e( "Processing", "tourfic" ); ?></option>
+                            <option value="on-hold" <?php selected( 'on-hold', $selected_payment ); ?>><?php esc_html_e( "On Hold", "tourfic" ); ?></option>
+                            <option value="completed" <?php selected( 'completed', $selected_payment ); ?>><?php esc_html_e( "Completed", "tourfic" ); ?></option>
+                            <option value="cancelled" <?php selected( 'cancelled', $selected_payment ); ?>><?php esc_html_e( "Cancelled", "tourfic" ); ?></option>
+                            <option value="refunded" <?php selected( 'refunded', $selected_payment ); ?>><?php esc_html_e( "Refund", "tourfic" ); ?></option>
                         </select>
                     </div>
                 </div>
@@ -315,8 +504,8 @@ abstract Class TF_Booking_Details {
                         <div class="tf-order-status-filter">
                             <select class="tf-tour-checkinout-options">
                                 <option value=""><?php echo esc_html_e( "Checked in status", "tourfic" ); ?></option>
-                                <option value="in" <?php echo ! empty( $_GET['checkinout'] ) && "in" == $_GET['checkinout'] ? esc_attr( 'selected' ) : ''; ?>><?php echo esc_html_e( "Checked in", "tourfic" ); ?></option>
-                                <option value="out" <?php echo ! empty( $_GET['checkinout'] ) && "out" == $_GET['checkinout'] ? esc_attr( 'selected' ) : ''; ?>><?php echo esc_html_e( "Checked out", "tourfic" ); ?></option>
+                                <option value="in" <?php selected( 'in', $selected_checkinout ); ?>><?php echo esc_html_e( "Checked in", "tourfic" ); ?></option>
+                                <option value="out" <?php selected( 'out', $selected_checkinout ); ?>><?php echo esc_html_e( "Checked out", "tourfic" ); ?></option>
                             </select>
                         </div>
                     </div>
@@ -345,22 +534,25 @@ abstract Class TF_Booking_Details {
 								'post_type'      => $this->booking_args['post_type'],
 								'post_status'    => 'publish'
 							);
+							if ( in_array( 'tf_vendor', (array) wp_get_current_user()->roles, true ) ) {
+								$tf_posts_list['author'] = get_current_user_id();
+							}
 							$tf_posts_list_query = new \WP_Query( $tf_posts_list );
 							if ( $tf_posts_list_query->have_posts() ):
 								while ( $tf_posts_list_query->have_posts() ) : $tf_posts_list_query->the_post();
 									?>
-                                    <option value="<?php echo esc_attr(get_the_ID()); ?>" <?php echo ! empty( $_GET['post'] ) && get_the_ID() == $_GET['post'] ? esc_attr( 'selected' ) : ''; ?>><?php echo esc_html(get_the_title()); ?></option>
+                                    <option value="<?php echo esc_attr(get_the_ID()); ?>" <?php selected( get_the_ID(), $selected_post ); ?>><?php echo esc_html(get_the_title()); ?></option>
 								<?php
 								endwhile;
 							endif;
-							wp_reset_query();
+							wp_reset_postdata();
 							?>
                         </select>
                     </div>
                 </div>
             </div>
             <form class="tf-right-search-filter">
-                <input type="number" value="<?php echo ! empty( $_GET['post'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['post'] ) ) ) : ''; ?>" placeholder="Search by <?php echo esc_html( $this->booking_args['booking_title'] ); ?> ID"
+                <input type="number" value="<?php echo esc_attr( $selected_order ); ?>" placeholder="<?php esc_attr_e( 'Search by Booking ID', 'tourfic' ); ?>"
                        id="tf-searching-key">
                 <button class="tf-search-by-id" type="submit">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -371,9 +563,9 @@ abstract Class TF_Booking_Details {
             </form>
         </div>
 
-        <?php do_action( $this->booking_args["post_type"] . '_before_booking_order_table'); ?>
+        <?php do_action( 'tourfic_' . $hook_post_type . '_before_booking_order_table'); ?>
 
-        <div class="<?php echo esc_html( apply_filters( $this->booking_args["post_type"] . '_booking_oder_table_class', "tf-order-table-responsive") ) ?>" style="<?php echo !empty($_GET['nonce']) ? esc_attr('display: block') : '' ?>">
+        <div class="<?php echo esc_html( apply_filters( 'tourfic_' . $hook_post_type . '_booking_oder_table_class', "tf-order-table-responsive") ) ?>" style="<?php echo $list_view ? esc_attr( 'display: block' ) : ''; ?>">
             <table class="wp-list-table table" cellpadding="0" cellspacing="0">
                 <thead>
                 <tr>
@@ -409,7 +601,21 @@ abstract Class TF_Booking_Details {
                 <tbody>
 				<?php
 				$tf_key = 1;
-				foreach ( $tf_order_details_result as $tf_order ) { ?>
+				foreach ( $tf_order_details_result as $tf_order ) {
+					$booking_url = wp_nonce_url(
+						add_query_arg(
+							array(
+								'post_type' => $this->booking_args['post_type'],
+								'page'      => $this->booking_args['menu_slug'],
+								'order_id'  => absint( $tf_order['order_id'] ),
+								'book_id'   => absint( $tf_order['id'] ),
+								'action'    => 'preview',
+							),
+							admin_url( 'edit.php' )
+						),
+						'tourfic_view_booking_' . absint( $tf_order['id'] )
+					);
+					?>
                     <tr>
                         <th class="check-column">
                             <div class="tf-checkbox-listing">
@@ -417,7 +623,7 @@ abstract Class TF_Booking_Details {
                             </div>
                         </th>
                         <td>
-                            <a href="<?php echo esc_url(admin_url()); ?>edit.php?post_type=<?php echo esc_attr($this->booking_args['post_type']); ?>&amp;page=<?php echo esc_attr($this->booking_args['menu_slug']); ?>&amp;order_id=<?php echo esc_attr( $tf_order['order_id'] ); ?>&amp;book_id=<?php echo esc_attr( $tf_order['id'] ); ?>&amp;action=preview">
+							<a href="<?php echo esc_url( $booking_url ); ?>">
 								<?php echo esc_html( $tf_order['order_id'] ); ?>
                             </a>
                         </td>
@@ -466,7 +672,7 @@ abstract Class TF_Booking_Details {
                         </td>
                         <td>
 							<?php
-							$actions_details = '<a href="' . admin_url() . 'edit.php?post_type=' . $this->booking_args['post_type'] . '&amp;page=' . $this->booking_args['menu_slug'] . '&amp;order_id=' . $tf_order['order_id'] . '&amp;book_id=' . $tf_order['id'] . '&amp;action=preview" class="tf_booking_details_view"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+							$actions_details = '<a href="' . esc_url( $booking_url ) . '" class="tf_booking_details_view"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                         <path d="M7.82924 16.1427L8.31628 17.238C8.46106 17.5641 8.69734 17.8412 8.99647 18.0356C9.29559 18.23 9.6447 18.3335 10.0015 18.3334C10.3582 18.3335 10.7073 18.23 11.0065 18.0356C11.3056 17.8412 11.5419 17.5641 11.6866 17.238L12.1737 16.1427C12.3471 15.754 12.6387 15.43 13.007 15.2167C13.3777 15.0029 13.8065 14.9119 14.232 14.9566L15.4237 15.0834C15.7784 15.1209 16.1364 15.0547 16.4543 14.8929C16.7721 14.731 17.0362 14.4803 17.2144 14.1714C17.3929 13.8626 17.4779 13.5086 17.4592 13.1525C17.4405 12.7963 17.3188 12.4532 17.1089 12.1649L16.4033 11.1955C16.1521 10.8477 16.0178 10.4291 16.02 10.0001C16.0199 9.57224 16.1554 9.15537 16.407 8.80934L17.1126 7.8399C17.3225 7.55154 17.4442 7.20847 17.4629 6.85231C17.4816 6.49615 17.3966 6.1422 17.2181 5.83341C17.0399 5.52444 16.7758 5.27382 16.458 5.11194C16.1401 4.95005 15.7821 4.88386 15.4274 4.92138L14.2357 5.04823C13.8102 5.09292 13.3814 5.00185 13.0107 4.78804C12.6417 4.57362 12.35 4.24788 12.1774 3.85749L11.6866 2.76212C11.5419 2.43606 11.3056 2.15901 11.0065 1.96458C10.7073 1.77015 10.3582 1.66669 10.0015 1.66675C9.6447 1.66669 9.29559 1.77015 8.99647 1.96458C8.69734 2.15901 8.46106 2.43606 8.31628 2.76212L7.82924 3.85749C7.65668 4.24788 7.36497 4.57362 6.99591 4.78804C6.62526 5.00185 6.19647 5.09292 5.77091 5.04823L4.57554 4.92138C4.22081 4.88386 3.86282 4.95005 3.54497 5.11194C3.22711 5.27382 2.96305 5.52444 2.7848 5.83341C2.60632 6.1422 2.52128 6.49615 2.54002 6.85231C2.55876 7.20847 2.68046 7.55154 2.89035 7.8399L3.59591 8.80934C3.84753 9.15537 3.98302 9.57224 3.98295 10.0001C3.98302 10.4279 3.84753 10.8448 3.59591 11.1908L2.89035 12.1603C2.68046 12.4486 2.55876 12.7917 2.54002 13.1479C2.52128 13.504 2.60632 13.858 2.7848 14.1667C2.96323 14.4756 3.22732 14.726 3.54513 14.8879C3.86294 15.0498 4.22084 15.1161 4.57554 15.0788L5.76721 14.9519C6.19276 14.9072 6.62155 14.9983 6.99221 15.2121C7.36265 15.4259 7.65571 15.7517 7.82924 16.1427Z" stroke="#1D2327" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M9.99998 12.5001C11.3807 12.5001 12.5 11.3808 12.5 10.0001C12.5 8.61937 11.3807 7.50008 9.99998 7.50008C8.61926 7.50008 7.49998 8.61937 7.49998 10.0001C7.49998 11.3808 8.61926 12.5001 9.99998 12.5001Z" stroke="#1D2327" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg></a>';
@@ -475,15 +681,6 @@ abstract Class TF_Booking_Details {
                         </td>
                     </tr>
 					<?php
-					if ( ! defined( 'TF_PRO' ) && $tf_key == 15 ) { ?>
-                        <tr class="pro-row" style="text-align: center; background-color: #ededf8">
-                            <td colspan="8" style="text-align: center;">
-                                <a href="https://tourfic.com/" target="_blank">
-                                    <h3 class="tf-admin-btn tf-btn-secondary" style="color:#fff;margin: 15px 0;"><?php esc_html_e( 'Upgrade to Pro Version to See More', 'tourfic' ); ?></h3>
-                                </a>
-                            </td>
-                        </tr>
-					<?php }
 					$tf_key ++;
 				} ?>
                 </tbody>
@@ -491,9 +688,8 @@ abstract Class TF_Booking_Details {
                     <tr>
                         <th colspan="8">
                             <ul class="tf-booking-details-pagination">
-                                <?php if( function_exists( 'is_tf_pro' ) && is_tf_pro() ): ?>
-                                    <?php if ( ! empty( $paged ) && $paged >= 2 ) { ?>
-                                        <li><a href="<?php echo esc_url($this->tf_booking_details_pagination( $paged - 1 )); ?>">
+	                                <?php if ( ! empty( $paged ) && $paged >= 2 ) { ?>
+                                        <li><a href="<?php echo esc_url($this->tf_booking_details_pagination( $paged - 1, $pagination_filters )); ?>">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                                                     <path d="M15.8333 10.0001H4.16663M4.16663 10.0001L9.99996 15.8334M4.16663 10.0001L9.99996 4.16675" stroke="#1D2327" stroke-width="1.67" stroke-linecap="round"
                                                         stroke-linejoin="round"/>
@@ -504,43 +700,44 @@ abstract Class TF_Booking_Details {
                                             if ( $i == $paged ) {
                                                 ?>
                                                 <li class="active">
-                                                    <a href="<?php echo esc_url($this->tf_booking_details_pagination( $i )); ?>"><?php echo esc_html($i); ?></a>
+                                                    <a href="<?php echo esc_url($this->tf_booking_details_pagination( $i, $pagination_filters )); ?>"><?php echo esc_html($i); ?></a>
                                                 </li>
                                             <?php } else { ?>
                                                 <li>
-                                                    <a href="<?php echo esc_url($this->tf_booking_details_pagination( $i )); ?>"><?php echo esc_html($i); ?></a>
+                                                    <a href="<?php echo esc_url($this->tf_booking_details_pagination( $i, $pagination_filters )); ?>"><?php echo esc_html($i); ?></a>
                                                 </li>
                                             <?php }
                                         }
                                     }
                                     if ( ! empty( $total_pages ) && ! empty( $paged ) && $paged < $total_pages ) {
                                         ?>
-                                        <li><a href="<?php echo esc_url($this->tf_booking_details_pagination( $paged + 1 )); ?>"><?php esc_html_e( "Next", "tourfic" ); ?>
+                                        <li><a href="<?php echo esc_url($this->tf_booking_details_pagination( $paged + 1, $pagination_filters )); ?>"><?php esc_html_e( "Next", "tourfic" ); ?>
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                                                     <path d="M4.16669 10.0001H15.8334M15.8334 10.0001L10 4.16675M15.8334 10.0001L10 15.8334" stroke="#1D2327" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"/>
                                                 </svg>
                                             </a></li>
                                     <?php } ?>
-                                <?php endif; ?>
-                            </ul>
+	                        </ul>
                         </th>
                     </tr>
                 </tfoot>
             </table>
         </div>
 
-        <?php do_action( $this->booking_args["post_type"] . '_after_booking_order_table'); ?>
+        <?php do_action( 'tourfic_' . $hook_post_type . '_after_booking_order_table'); ?>
 
         <div class="tf-preloader-box">
             <div class="tf-loader-preview">
-                <img src="<?php echo esc_url(TF_ASSETS_APP_URL) ?>images/loader.gif" alt="Loader">
+                <img src="<?php echo esc_url(TOURFIC_ASSETS_APP_URL) ?>images/loader.gif" alt="Loader">
             </div>
         </div>
 		<?php
 	}
 
-	function tf_single_booking_details( $booking_type, $tf_order_details ) { ?>
-        <div class="tf-booking-details-preview">
+	function tf_single_booking_details( $booking_type, $tf_order_details ) {
+		$hook_post_type = 0 === strpos( $this->booking_args['post_type'], 'tf_' ) ? substr( $this->booking_args['post_type'], 3 ) : $this->booking_args['post_type'];
+		?>
+	        <div class="tf-booking-details-preview" data-booking-nonce="<?php echo esc_attr( wp_create_nonce( 'tourfic_manage_bookings' ) ); ?>">
             <div class="tf-details-preview-header">
                 <div class="tf-back">
                     <a href="<?php echo esc_url(get_admin_url( null, 'edit.php?post_type=' . $this->booking_args["post_type"] . '&page=' . $this->booking_args["menu_slug"] )); ?>">
@@ -550,13 +747,7 @@ abstract Class TF_Booking_Details {
                         <?php esc_html_e("Back", "tourfic"); ?>
                     </a>
                 </div>
-                <?php
-                global $wpdb;
-                $tf_order_details = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE id = %s AND order_id = %s",sanitize_key( $_GET['book_id'] ), sanitize_key( $_GET['order_id'] ) ) );
-                ?>
-                <input type="hidden" id="tf_email_order_id" value="<?php 
-                    echo isset( $_GET['order_id'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['order_id'] ) ) ) : ''; 
-                ?>">
+                <input type="hidden" id="tf_email_order_id" value="<?php echo esc_attr( absint( $tf_order_details->order_id ) ); ?>">
 
                 <div class="tf-title">
                     <h2><?php echo esc_html( get_the_title( $tf_order_details->post_id ) ); ?></h2>
@@ -578,7 +769,7 @@ abstract Class TF_Booking_Details {
                             ?>
                             </span>
                         </li>
-                        <?php do_action($this->booking_args["post_type"] . '_single_booking_details_after_title_text'); ?>
+                        <?php do_action( 'tourfic_' . $hook_post_type . '_single_booking_details_after_title_text'); ?>
                     </ul>
                 </div>
             </div>
@@ -586,12 +777,12 @@ abstract Class TF_Booking_Details {
                 <div class="tf-booking-details">
 
 
-                <?php do_action( 'tf_' . $this->booking_args["booking_type"] . '_single_booking_details_card_first'); ?>
+                <?php do_action( 'tourfic_' . $this->booking_args["booking_type"] . '_single_booking_details_card_first'); ?>
                     
                     <!-- Booking Details -->
                     <div class="customers-order-date details-box">
                         <h4>
-                            <?php apply_filters( 'tf_' . $this->booking_args["booking_type"] . 'booking_details_customer_section_title_change',  esc_html_e("Booking details", "tourfic") ); ?>
+                            <?php apply_filters( 'tourfic_' . $this->booking_args["booking_type"] . '_booking_details_customer_section_title_change',  esc_html_e("Booking details", "tourfic") ); ?>
                         </h4>
                         <div class="tf-grid-box tf-customer-details-boxs">
                             <?php
@@ -865,12 +1056,12 @@ abstract Class TF_Booking_Details {
                                                 <th><?php esc_html_e("Extra Service", "tourfic"); ?></th>
                                                 <td>:</td>
                                                 <td>
-                                                    <?php echo esc_html($hotel_extra); ?>
+                                                    <?php echo esc_html( $this->tf_format_order_detail_text( $hotel_extra ) ); ?>
                                                 </td>
                                             </tr>
                                        <?php } ?>
                                     <?php
-                                    $tf_order = wc_get_order( intval( $_GET['order_id'] ) );
+                                    $tf_order = wc_get_order( absint( $tf_order_details->order_id ) );
                                     if($tf_order_details->payment_method!='offline'){
                                         $customer_note = !empty($tf_order->get_customer_note()) ? $tf_order->get_customer_note() : '';
                                     }
@@ -894,7 +1085,7 @@ abstract Class TF_Booking_Details {
                     <!-- Pricing Details -->
                     <div class="customers-order-date details-box">
                         <h4>
-                            <?php echo esc_html( apply_filters( 'tf_' . $this->booking_args["booking_type"] . 'booking_details_pricing_section_title_change',  esc_html__( "Pricing details",  "tourfic"  ))); ?>
+                            <?php echo esc_html( apply_filters( 'tourfic_' . $this->booking_args["booking_type"] . '_booking_details_pricing_section_title_change',  esc_html__( "Pricing details",  "tourfic"  ))); ?>
                         </h4>
                         <div class="tf-grid-box tf-pricing-grid-box">
 
@@ -906,20 +1097,9 @@ abstract Class TF_Booking_Details {
                                             <th><?php esc_html_e("Payment method", "tourfic"); ?></th>
                                             <td>:</td>
                                             <td>
-                                            <?php 
-                                                if ( ! function_exists( 'tf_get_payment_method_full_name' ) ) {
-                                                    function tf_get_payment_method_full_name( $sort_name ) {
-                                                        $payment_gateways = \WC_Payment_Gateways::instance()->get_available_payment_gateways();
-                                        
-                                                        if ( isset( $payment_gateways[ $sort_name ] ) ) {
-                                                            return $payment_gateways[ $sort_name ]->title;
-                                                        } else {
-                                                            return 'Offline Payment';
-                                                        }
-                                                    }
-                                                }
+                                            <?php
                                                 $sort_name = $tf_order_details->payment_method;
-                                                echo esc_html(tf_get_payment_method_full_name( $sort_name ));
+                                                echo esc_html( $this->tf_get_payment_method_full_name( $sort_name ) );
                                             ?>
                                             </td>
                                         </tr>
@@ -993,11 +1173,17 @@ abstract Class TF_Booking_Details {
                         </div>
                     </div>
 
-                    <?php if ( function_exists( 'is_tf_pro' ) && is_tf_pro() && $tf_order_details->post_type == 'tour' ||  $tf_order_details->post_type == 'hotel' ) { ?>
-                    <!-- Visitor Details -->
-                    <div class="customers-order-date details-box">
+	                    <?php
+	                    $tf_visitors_details = !empty($tf_tour_details->visitor_details) ? json_decode($tf_tour_details->visitor_details) : '';
+	                    $traveler_fields = !empty(Helper::tfopt('without-payment-field')) ? Helper::tf_data_types(Helper::tfopt('without-payment-field')) : '';
+	                    $tf_show_tour_visitor_details = $tf_order_details->post_type == 'tour' && ( ! empty( $tf_visitors_details ) || ( function_exists( 'tourfic_tour_is_global_traveler_info_enabled' ) && tourfic_tour_is_global_traveler_info_enabled() ) );
+	                    $tf_show_visitor_details = ( $tf_show_tour_visitor_details ) || $tf_order_details->post_type == 'hotel';
+	                    if ( $tf_show_visitor_details ) { ?>
+	                    <!-- Visitor Details -->
+	                    <div class="customers-order-date details-box">
                         <h4>
-                            <?php apply_filters( 'tf_' . $this->booking_args["booking_type"] . 'booking_details_visitor_section_title_change',  $tf_order_details->post_type == 'tour' ? esc_html_e("Visitor details", "tourfic") : esc_html_e("Guest details", "tourfic") ); ?>
+                            <?php apply_filters( 'tourfic_' . $this->booking_args["booking_type"] . '_booking_details_visitor_section_title_change',  $tf_order_details->post_type == 'tour' ? esc_html_e("Visitor details", "tourfic") : esc_html_e("Guest details", "tourfic") ); ?>
+							<?php if ( current_user_can( 'manage_options' ) ) { ?>
                             <div class="others-button visitor_edit">
                                 <span>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -1006,12 +1192,11 @@ abstract Class TF_Booking_Details {
                                     <?php esc_html_e("Edit", "tourfic"); ?>
                                 </span>
                             </div>
+							<?php } ?>
                         </h4>
-                        <div class="tf-grid-box tf-visitor-grid-box">
-                            <?php 
-                            $tf_visitors_details = !empty($tf_tour_details->visitor_details) ? json_decode($tf_tour_details->visitor_details) : '';
-                            $traveler_fields = !empty(Helper::tfopt('without-payment-field')) ? Helper::tf_data_types(Helper::tfopt('without-payment-field')) : '';
-                            if(!empty($tf_visitors_details)){
+	                        <div class="tf-grid-box tf-visitor-grid-box">
+	                            <?php
+	                            if(!empty($tf_visitors_details)){
                                 $visitor_count = 1;
                                 foreach($tf_visitors_details as $visitor){
                             ?>
@@ -1039,9 +1224,9 @@ abstract Class TF_Booking_Details {
                                             <td><?php
                                             $field_key = $field['reg-field-name'];
                                             if ( ! empty( $field['reg-fields-type'] ) && 'file' === $field['reg-fields-type'] ) {
-                                                $file_value = ! empty( $visitor->$field_key ) ? tf_tour_normalize_file_field_value( $visitor->$field_key ) : array();
+                                                $file_value = ! empty( $visitor->$field_key ) ? tourfic_tour_normalize_file_field_value( $visitor->$field_key ) : array();
                                                 if ( ! empty( $file_value['attachment_id'] ) ) {
-                                                    $download_url = function_exists( 'tf_tour_get_traveler_document_download_url' ) ? tf_tour_get_traveler_document_download_url( $file_value['attachment_id'] ) : '';
+                                                    $download_url = function_exists( 'tourfic_tour_get_traveler_document_download_url' ) ? tourfic_tour_get_traveler_document_download_url( $file_value['attachment_id'] ) : '';
                                                     $file_name    = ! empty( $file_value['filename'] ) ? $file_value['filename'] : get_the_title( $file_value['attachment_id'] );
                                                     if ( ! empty( $download_url ) ) {
                                                         echo '<a href="' . esc_url( $download_url ) . '">' . esc_html( $file_name ) . '</a>';
@@ -1090,11 +1275,7 @@ abstract Class TF_Booking_Details {
                     <?php $this->check_in_out_status( $tf_order_details ); ?>
                     
                     <!-- Voucher details -->
-                    <?php 
-                    if ( function_exists( 'is_tf_pro' ) && is_tf_pro() ) {
-                        $this->voucher_details( $tf_tour_details, $tf_order_details, $tf_billing_details );
-                    }
-                    ?>
+					<?php $this->voucher_details( $tf_tour_details, $tf_order_details, $tf_billing_details ); ?>
 
                 </div>
                 <div class="tf-booking-actions">
@@ -1161,9 +1342,7 @@ abstract Class TF_Booking_Details {
                                 <path d="M5 7.5L10 12.5L15 7.5" stroke="#F0F0F1" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
                             </label>
-                            <input type="hidden" id="tf_email_order_id" value="<?php 
-                                echo isset($_GET['order_id']) ? esc_attr(sanitize_text_field(wp_unslash($_GET['order_id']))) : ''; 
-                            ?>">
+                            <input type="hidden" id="tf_email_order_id" value="<?php echo esc_attr( absint( $tf_order_details->order_id ) ); ?>">
                             <input type="hidden" class="tf_single_order_id" name="order_id" value="<?php echo esc_attr($tf_order_details->id); ?>">
                             <ul>
                                 <li class="checkin" data-value="in"><?php esc_html_e("Checked in", "tourfic"); ?></li>
@@ -1204,11 +1383,11 @@ abstract Class TF_Booking_Details {
 
         <div class="tf-preloader-box">
             <div class="tf-loader-preview">
-                <img src="<?php echo esc_url(TF_ASSETS_APP_URL) ?>images/loader.gif" alt="Loader">
+                <img src="<?php echo esc_url(TOURFIC_ASSETS_APP_URL) ?>images/loader.gif" alt="Loader">
             </div>
         </div>
 
-		<?php if ( "tf_tours" == $this->booking_args['post_type'] || "tf_hotel" == $this->booking_args['post_type'] ) { ?>
+		<?php if ( current_user_can( 'manage_options' ) && ( "tf_tours" == $this->booking_args['post_type'] || "tf_hotel" == $this->booking_args['post_type'] ) ) { ?>
             <div class="visitor-details-edit-form">
                 <form class="visitor-details-edit-popup">
                     <div class="tf-visitor-details-edit-header">
@@ -1290,7 +1469,7 @@ abstract Class TF_Booking_Details {
                                 }
                                 if("date"==$field['reg-fields-type']){
                                     $field_keys = $field['reg-field-name'];
-                                    $age_validation_required = ! empty( $field['reg-field-age-validation'] ) && function_exists( 'tf_tour_get_age_validation_settings' ) && ! empty( tf_tour_get_age_validation_settings()['enabled'] ) ? '1' : '0';
+                                    $age_validation_required = ! empty( $field['reg-field-age-validation'] ) && function_exists( 'tourfic_tour_get_age_validation_settings' ) && ! empty( tourfic_tour_get_age_validation_settings()['enabled'] ) ? '1' : '0';
                                     ?>
                                     <div class="traveller-single-info">
                                         <label for="<?php echo esc_attr($field['reg-field-name']).esc_attr($traveller_in) ?>"><?php echo esc_html( $field['reg-field-label'] ); ?></label>
@@ -1309,8 +1488,8 @@ abstract Class TF_Booking_Details {
                                 }
                                 if("file"==$field['reg-fields-type']){
                                     $field_keys = $field['reg-field-name'];
-                                    $file_value = !empty($tf_visitors_details->{$traveller_in}->{$field_keys}) ? tf_tour_normalize_file_field_value( $tf_visitors_details->{$traveller_in}->{$field_keys} ) : array();
-                                    $download_url = !empty($file_value['attachment_id']) && function_exists( 'tf_tour_get_traveler_document_download_url' ) ? tf_tour_get_traveler_document_download_url( $file_value['attachment_id'] ) : '';
+                                    $file_value = !empty($tf_visitors_details->{$traveller_in}->{$field_keys}) ? tourfic_tour_normalize_file_field_value( $tf_visitors_details->{$traveller_in}->{$field_keys} ) : array();
+                                    $download_url = !empty($file_value['attachment_id']) && function_exists( 'tourfic_tour_get_traveler_document_download_url' ) ? tourfic_tour_get_traveler_document_download_url( $file_value['attachment_id'] ) : '';
                                     ?>
                                     <div class="traveller-single-info">
                                         <label for="<?php echo esc_attr($field['reg-field-name']).esc_attr($traveller_in) ?>"><?php echo esc_html( $field['reg-field-label'] ); ?></label>
@@ -1396,55 +1575,69 @@ abstract Class TF_Booking_Details {
     abstract function check_in_out_status( $tf_order_details );
     // Pagination Function
 
-    function tf_booking_details_pagination($page){
-        $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-        $queryString   = isset( $_SERVER['QUERY_STRING'] ) ? sanitize_text_field( wp_unslash( $_SERVER['QUERY_STRING'] ) ) : '';
+    function tf_booking_details_pagination( $page, $filters ) {
+        $query_args = array(
+            'post_type' => sanitize_key( $this->booking_args['post_type'] ),
+            'page'      => sanitize_key( $this->booking_args['menu_slug'] ),
+            'paged'     => max( 1, absint( $page ) ),
+        );
 
-        $currentURL = home_url($request_uri);
-        $BaseURL = strtok($currentURL, '?');
-        
-        parse_str($queryString, $currentURLParams);
-
-        if (array_key_exists('paged', $currentURLParams)) {
-            $currentURLParams['paged'] = $page;
-            $updatedQuery = http_build_query($currentURLParams);
-            return esc_url($updatedUrl = $BaseURL . '?' . $updatedQuery);
-        } else {
-            return esc_url($updatedUrl = $currentURL . '&paged=' . $page);
+        $checkinout = isset( $filters['checkinout'] ) ? sanitize_key( $filters['checkinout'] ) : '';
+        if ( in_array( $checkinout, array( 'in', 'out', 'not' ), true ) ) {
+            $query_args['checkinout'] = $checkinout;
         }
+
+        $post_id = isset( $filters['post'] ) ? absint( $filters['post'] ) : 0;
+        if ( $post_id ) {
+            $query_args['post'] = $post_id;
+        }
+
+        $order_id = isset( $filters['order_id'] ) ? absint( $filters['order_id'] ) : 0;
+        if ( $order_id ) {
+            $query_args['order_id'] = $order_id;
+        }
+
+        $payment = isset( $filters['payment'] ) ? sanitize_key( $filters['payment'] ) : '';
+        if ( in_array( $payment, array( 'processing', 'on-hold', 'completed', 'cancelled', 'refunded' ), true ) ) {
+            $query_args['payment'] = $payment;
+        }
+
+        if ( ! empty( $filters['list_view'] ) ) {
+            $query_args['nonce'] = '1';
+        }
+
+        $pagination_url = add_query_arg( $query_args, admin_url( 'edit.php' ) );
+        $pagination_url = remove_query_arg( '_wpnonce', $pagination_url );
+
+        return wp_nonce_url(
+            $pagination_url,
+            'tourfic_filter_bookings_' . $this->booking_args['menu_slug']
+        );
     }
 
     // Ajax Callback Function
 
     function tf_order_status_edit_function() {
+        check_ajax_referer( 'tourfic_manage_bookings', '_ajax_nonce' );
 
-        // Add nonce for security and authentication.
-        check_ajax_referer('updates', '_ajax_nonce');
+        $tf_order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+        $tf_order    = $this->tf_get_authorized_ajax_booking_record( $tf_order_id );
+        $tf_status   = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '';
 
-        // Check if the current user has the required capability.
-        $user = wp_get_current_user();
-		if ((in_array( 'administrator', (array) $user->roles ) && !current_user_can('manage_options')) ||
-            (in_array( 'tf_vendor', (array) $user->roles ) && !current_user_can('tf_vendor_options')) ||
-            (in_array( 'tf_manager', (array) $user->roles ) && !current_user_can('tf_manager_options'))) {
-			wp_send_json_error(esc_html__('You do not have permission to access this resource.', 'tourfic'));
-			return;
-		}
+        if ( ! in_array( $tf_status, array( 'processing', 'on-hold', 'completed', 'cancelled', 'refunded' ), true ) ) {
+            wp_send_json_error( esc_html__( 'Invalid booking status.', 'tourfic' ), 400 );
+        }
 
-        // Order Id
-        $tf_order_id = !empty($_POST['order_id']) ? absint( wp_unslash( $_POST['order_id'] ) ) : "";
-        // status Value
-        $tf_status = !empty($_POST['status']) ? sanitize_text_field( wp_unslash( $_POST['status'] ) ) : "";
-    
         global $wpdb;
-        $tf_order = $wpdb->get_row( $wpdb->prepare( "SELECT id, order_id, payment_method FROM {$wpdb->prefix}tf_order_data WHERE id = %s",sanitize_key( $tf_order_id ) ) );
-    
-        // Order Status Update into Database
-        if(!empty($tf_order)){
-            $wpdb->query(
-            $wpdb->prepare("UPDATE {$wpdb->prefix}tf_order_data SET ostatus=%s WHERE id=%s", sanitize_title( $tf_status ), sanitize_key($tf_order_id))
-            );
+        $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->prepare(
+                "UPDATE {$wpdb->prefix}tf_order_data SET ostatus = %s WHERE id = %d",
+                $tf_status,
+                $tf_order_id
+            )
+        );
 
-            if ( 'offline'== $tf_order->payment_method && ! empty( Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] ) && Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] == "1" ) {
+        if ( 'offline' === $tf_order->payment_method && ! empty( Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] ) && '1' === Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] ) {
 
 				/**
 				 * Filters the data passed to the Google Calendar integration.
@@ -1453,91 +1646,74 @@ abstract Class TF_Booking_Details {
 				 * @param array  $order_data The items in the order.
 				 * @param string $type Order type
 				 */
-				apply_filters( 'tf_after_booking_completed_calendar_data', $tf_order->order_id, $order_data='', '' );
-			}
+			apply_filters( 'tourfic_after_booking_completed_calendar_data', $tf_order->order_id, '', '' );
+		}
 
-            // if ( 'offline'== $tf_order->payment_method) {
-            //     global $wpdb;
-	        //     $order_data = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE order_id = %d", $tf_order->order_id ), ARRAY_A );
-
-            //     // Decode JSON fields safely
-            //     $json_fields = [ 'billing_details', 'shipping_details', 'order_details' ];
-
-            //     foreach ( $json_fields as $field ) {
-            //         if ( ! empty( $order_data[ $field ] ) && is_string( $order_data[ $field ] ) ) {
-            //             $decoded = json_decode( $order_data[ $field ], true );
-            //             $order_data[ $field ] = is_array( $decoded ) ? $decoded : [];
-            //         }
-            //     }
-
-            //     do_action( 'tf_offline_payment_booking_confirmation', $tf_order->order_id, $order_data );
-            // }
-
-            // Woocommerce status
-            $order = wc_get_order($tf_order->order_id);
-            if (!empty($order)) {
-                $order->update_status( sanitize_key($tf_status), '', true );
-            }
+        $order = wc_get_order( $tf_order->order_id );
+        if ( ! empty( $order ) ) {
+            $order->update_status( $tf_status, '', true );
         }
-        
-        die();
+
+        wp_send_json_success();
     }
 
     function tf_visitor_details_edit_function() {
+        check_ajax_referer( 'tourfic_manage_bookings', '_ajax_nonce' );
 
-        // Add nonce for security and authentication.
-        check_ajax_referer('updates', '_ajax_nonce');
+        $tf_order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+        $tf_order    = $this->tf_get_authorized_ajax_booking_record( $tf_order_id );
 
-        // Check if the current user has the required capability.
-		if (!current_user_can('manage_options')) {
-			wp_send_json_error(esc_html__('You do not have permission to access this resource.', 'tourfic'));
-			return;
-		}
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( esc_html__( 'You do not have permission to edit traveler details.', 'tourfic' ), 403 );
+        }
 
-        // Order Id
-        $tf_order_id = !empty($_POST['order_id']) ? absint( wp_unslash( $_POST['order_id'] ) ) : "";
-        // Visitor Details
-        $tf_visitor_details = isset( $_POST['traveller'] ) ? wp_unslash( $_POST['traveller'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-    
+        $tf_visitor_details = isset( $_POST['traveller'] )
+			? tourfic_tour_sanitize_traveler_details( map_deep( wp_unslash( $_POST['traveller'] ), 'sanitize_text_field' ) )
+            : array();
+
         global $wpdb;
-        $tf_order = $wpdb->get_row( $wpdb->prepare( "SELECT id, post_id, order_details FROM {$wpdb->prefix}tf_order_data WHERE id = %s",sanitize_key( $tf_order_id ) ) );
-        if ( function_exists( 'tf_tour_process_traveler_document_fields' ) && ! empty( $tf_order->post_id ) ) {
-            $tf_visitor_details = tf_tour_process_traveler_document_fields( $tf_visitor_details, absint( $tf_order->post_id ) );
+        if ( function_exists( 'tourfic_tour_process_traveler_document_fields' ) && ! empty( $tf_order->post_id ) ) {
+            $uploaded_files     = isset( $_FILES['traveller'] )
+				? array( 'traveller' => map_deep( wp_unslash( $_FILES['traveller'] ), 'sanitize_text_field' ) )
+				: array();
+            $tf_visitor_details = tourfic_tour_process_traveler_document_fields(
+                $tf_visitor_details,
+                absint( $tf_order->post_id ),
+                $uploaded_files
+            );
             if ( is_wp_error( $tf_visitor_details ) ) {
-                wp_send_json_error( $tf_visitor_details->get_error_message() );
-                return;
+                wp_send_json_error( $tf_visitor_details->get_error_message(), 400 );
             }
         }
-        $tf_order_details = json_decode($tf_order->order_details);
-        $tf_order_details->visitor_details = wp_json_encode($tf_visitor_details);
-    
-        // Visitor Details Update
-        if(!empty($tf_order)){
-            $wpdb->query(
-                $wpdb->prepare("UPDATE {$wpdb->prefix}tf_order_data SET order_details=%s WHERE id=%s", wp_json_encode($tf_order_details), sanitize_key($tf_order_id))
-            );
+
+        $tf_order_details = json_decode( $tf_order->order_details );
+        if ( ! is_object( $tf_order_details ) ) {
+            wp_send_json_error( esc_html__( 'Invalid booking details.', 'tourfic' ), 400 );
         }
-        die();
+
+        $tf_order_details->visitor_details = wp_json_encode($tf_visitor_details);
+
+        $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->prepare(
+                "UPDATE {$wpdb->prefix}tf_order_data SET order_details = %s WHERE id = %d",
+                wp_json_encode( $tf_order_details ),
+                $tf_order_id
+            )
+        );
+
+        wp_send_json_success();
     }
 
     function tf_checkinout_details_edit_function() {
+        check_ajax_referer( 'tourfic_manage_bookings', '_ajax_nonce' );
 
-        // Add nonce for security and authentication.
-        check_ajax_referer('updates', '_ajax_nonce');
+        $tf_order_id   = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+        $tf_order      = $this->tf_get_authorized_ajax_booking_record( $tf_order_id );
+        $tf_checkinout = isset( $_POST['checkinout'] ) ? sanitize_key( wp_unslash( $_POST['checkinout'] ) ) : '';
 
-        // Check if the current user has the required capability.
-        $user = wp_get_current_user();
-		if ((in_array( 'administrator', (array) $user->roles ) && !current_user_can('manage_options')) ||
-            (in_array( 'tf_vendor', (array) $user->roles ) && !current_user_can('tf_vendor_options')) ||
-            (in_array( 'tf_manager', (array) $user->roles ) && !current_user_can('tf_manager_options'))) {
-			wp_send_json_error(esc_html__('You do not have permission to access this resource.', 'tourfic'));
-			return;
-		}
-
-        // Order Id
-        $tf_order_id = !empty($_POST['order_id']) ? absint( wp_unslash( $_POST['order_id'] ) ) : "";
-        // Checkinout Value
-        $tf_checkinout = !empty($_POST['checkinout']) ? sanitize_text_field( wp_unslash( $_POST['checkinout'] ) ) : "";
+        if ( ! in_array( $tf_checkinout, array( 'in', 'out', 'not' ), true ) ) {
+            wp_send_json_error( esc_html__( 'Invalid check-in status.', 'tourfic' ), 400 );
+        }
     
         /**
          * Get current logged in user
@@ -1551,70 +1727,90 @@ abstract Class TF_Booking_Details {
         );
     
         global $wpdb;
-        $tf_order = $wpdb->get_row( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}tf_order_data WHERE id = %s",sanitize_key( $tf_order_id ) ) );
-        $tf_woo_order_id = $wpdb->get_row( $wpdb->prepare( "SELECT order_id FROM {$wpdb->prefix}tf_order_data WHERE id = %s",sanitize_key( $tf_order_id ) ) );
-        $tf_order_post_type = $wpdb->get_row( $wpdb->prepare( "SELECT post_type FROM {$wpdb->prefix}tf_order_data WHERE id = %s",sanitize_key( $tf_order_id ) ) );
-    
-        $tf_order_uni_id = !empty($tf_woo_order_id) ? get_option("tf_order_uni_" . $tf_woo_order_id->order_id) : "";
-    
-        // Checkinout Status Update into Database
-        if(!empty($tf_order)){
-            $wpdb->query(
-                $wpdb->prepare("UPDATE {$wpdb->prefix}tf_order_data SET checkinout=%s, checkinout_by=%s WHERE id=%s", sanitize_title( $tf_checkinout ), wp_json_encode( $ft_checkinout_by ), sanitize_key($tf_order_id))
-            );
-            if(!empty( $tf_order_uni_id ) && $tf_order_post_type->post_type =='tour' ){
-                if($tf_checkinout == "in") {
-                    update_option("tf_" . $tf_order_uni_id, "in");
-                } else {
-                    update_option("tf_" . $tf_order_uni_id, "");
-                }
-            }
+        $tf_order_details = json_decode( $tf_order->order_details, true );
+        $tf_order_uni_id  = is_array( $tf_order_details ) && isset( $tf_order_details['unique_id'] )
+			? Helper::tourfic_booking_unique_id( $tf_order_details['unique_id'] )
+			: '';
+
+		if (
+			'' !== $tf_order_uni_id
+			&& (
+				absint( $tf_order->order_id ) !== Helper::tourfic_get_booking_order_id_by_unique_id( $tf_order_uni_id )
+				|| ! Helper::tourfic_booking_order_matches_unique_id(
+					$tf_order->order_id,
+					$tf_order_uni_id,
+					$tf_order->post_id
+				)
+			)
+		) {
+			$tf_order_uni_id = '';
+		}
+
+		if ( '' === $tf_order_uni_id && 'tour' === $tf_order->post_type ) {
+			$tf_order_uni_id = Helper::tourfic_get_single_tour_booking_unique_id(
+				$tf_order->order_id,
+				$tf_order->post_id
+			);
+		}
+
+        $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->prepare(
+                "UPDATE {$wpdb->prefix}tf_order_data SET checkinout = %s, checkinout_by = %s WHERE id = %d",
+                $tf_checkinout,
+                wp_json_encode( $ft_checkinout_by ),
+                $tf_order_id
+            )
+        );
+
+        if ( ! empty( $tf_order_uni_id ) && 'tour' === $tf_order->post_type ) {
+			Helper::tourfic_update_booking_checkin_status( $tf_order_uni_id, $tf_checkinout );
         }
-        die();
+
+        wp_send_json_success();
     }
 
     function tf_order_bulk_action_edit_function() {
+        check_ajax_referer( 'tourfic_manage_bookings', '_ajax_nonce' );
 
-        // Add nonce for security and authentication.
-        check_ajax_referer('updates', '_ajax_nonce');
-
-        // Check if the current user has the required capability.
-        $user = wp_get_current_user();
-		if ((in_array( 'administrator', (array) $user->roles ) && !current_user_can('manage_options')) ||
-            (in_array( 'tf_vendor', (array) $user->roles ) && !current_user_can('tf_vendor_options')) ||
-            (in_array( 'tf_manager', (array) $user->roles ) && !current_user_can('tf_manager_options'))) {
-			wp_send_json_error(esc_html__('You do not have permission to access this resource.', 'tourfic'));
-			return;
-		}
-
-        // Order Id
         $tf_orders = array();
         if ( isset( $_POST['orders'] ) ) {
             if ( is_array( $_POST['orders'] ) ) {
-                $tf_orders = array_map( 'absint', wp_unslash( $_POST['orders'] ) ); // sanitize each ID
+                $tf_orders = array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['orders'] ) ) ) );
             } else {
                 $tf_orders = array( absint( wp_unslash( $_POST['orders'] ) ) );
             }
         }
-        // status Value
-        $tf_status = !empty($_POST['status']) ? sanitize_text_field( wp_unslash( $_POST['status'] ) ) : "";
-    
+        $tf_status = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '';
+        if ( empty( $tf_orders ) || ! in_array( $tf_status, array( 'trash', 'processing', 'on-hold', 'completed', 'cancelled' ), true ) ) {
+            wp_send_json_error( esc_html__( 'Invalid bulk booking request.', 'tourfic' ), 400 );
+        }
+
+        $authorized_orders = array();
+        foreach ( $tf_orders as $booking_id ) {
+            $record = $this->tf_get_booking_record( $booking_id );
+            if ( empty( $record ) || ! $this->tf_current_user_can_manage_booking( $record ) ) {
+                wp_send_json_error( esc_html__( 'You do not have permission to manage one or more selected bookings.', 'tourfic' ), 403 );
+            }
+            $authorized_orders[] = $record;
+        }
+
         global $wpdb;
-        foreach($tf_orders as $order){
-            if("trash"==$tf_status){
-                $wpdb->query(
-                    $wpdb->prepare( "DELETE FROM {$wpdb->prefix}tf_order_data WHERE id = %s",sanitize_key( $order ) )
+        foreach ( $authorized_orders as $tf_single_order ) {
+            $booking_id = absint( $tf_single_order->id );
+            if ( 'trash' === $tf_status ) {
+                $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                    $wpdb->prepare( "DELETE FROM {$wpdb->prefix}tf_order_data WHERE id = %d", $booking_id )
                 );
-            }else{
-                $tf_single_order = $wpdb->get_row( $wpdb->prepare( "SELECT id, order_id, payment_method FROM {$wpdb->prefix}tf_order_data WHERE id = %s",sanitize_key( $order ) ) );
+            } else {
+                $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                    $wpdb->prepare(
+                        "UPDATE {$wpdb->prefix}tf_order_data SET ostatus = %s WHERE id = %d",
+                        $tf_status,
+                        $booking_id
+                    )
+                );
     
-                // Order Status Update into Database
-                if(!empty($tf_single_order)){
-                    $wpdb->query(
-                    $wpdb->prepare("UPDATE {$wpdb->prefix}tf_order_data SET ostatus=%s WHERE id=%s", sanitize_title( $tf_status ), sanitize_key($order))
-                    );
-    
-                    if ( 'offline'== $tf_single_order->payment_method && ! empty( Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] ) && Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] == "1" ) {
+                if ( 'offline' === $tf_single_order->payment_method && ! empty( Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] ) && '1' === Helper::tf_data_types( Helper::tfopt( 'tf-integration' ) )['tf-new-order-google-calendar'] ) {
 
                         /**
                          * Filters the data passed to the Google Calendar integration.
@@ -1623,35 +1819,49 @@ abstract Class TF_Booking_Details {
                          * @param array  $order_data The items in the order.
                          * @param string $type Order type
                          */
-                        apply_filters( 'tf_after_booking_completed_calendar_data', $tf_single_order->order_id, $order_data='', '' );
-                    }
+                    apply_filters( 'tourfic_after_booking_completed_calendar_data', $tf_single_order->order_id, '', '' );
+                }
 
-                    // Woocommerce status
-                    $order = wc_get_order($tf_single_order->order_id);
-                    if (!empty($order)) {
-                        $order->update_status( sanitize_key($tf_status), '', true );
-                    }
+                $woo_order = wc_get_order( $tf_single_order->order_id );
+                if ( ! empty( $woo_order ) ) {
+                    $woo_order->update_status( $tf_status, '', true );
                 }
             }
         }
-        die();
+
+        wp_send_json_success();
     }
 
     // Booking Details Popup
     function tf_booking_details_popup_function(){
+        check_ajax_referer( 'tourfic_manage_bookings', '_ajax_nonce' );
 
-        // Add nonce for security and authentication.
-        check_ajax_referer('updates', '_ajax_nonce');
-
-        global $wpdb;
-        $tf_order_details = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}tf_order_data WHERE id = %s",sanitize_key( $_POST['id'] ) ) );$tf_billing_details = json_decode($tf_order_details->billing_details);
-        $tf_tour_details = json_decode($tf_order_details->order_details);
+        $booking_id        = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
+        $tf_order_details  = $this->tf_get_authorized_ajax_booking_record( $booking_id );
+        $booking_context   = $this->tf_get_booking_admin_context( $tf_order_details->post_type );
+        $booking_url       = wp_nonce_url(
+            add_query_arg(
+                array(
+                    'post_type' => $booking_context['post_type'],
+                    'page'      => $booking_context['page'],
+                    'order_id'  => absint( $tf_order_details->order_id ),
+                    'book_id'   => absint( $tf_order_details->id ),
+                    'action'    => 'preview',
+                ),
+                admin_url( 'edit.php' )
+            ),
+            'tourfic_view_booking_' . absint( $tf_order_details->id )
+        );
+        $tf_billing_details = json_decode( $tf_order_details->billing_details );
+        $tf_tour_details    = json_decode( $tf_order_details->order_details );
         ?>
 
         <div class="tf-popup-header">
             <h3>
-            <?php echo esc_html( get_the_title( $tf_order_details->post_id ) ); ?>
-            <a href="<?php echo esc_url(admin_url() . 'edit.php?post_type=' . esc_attr(sanitize_text_field( wp_unslash( $_POST['type'] ) )) . '&amp;page=' . esc_attr(sanitize_text_field( wp_unslash( $_POST['page'] ) )) . '&amp;order_id=' . $tf_order_details->order_id . '&amp;book_id=' . $tf_order_details->id . '&amp;action=preview'); ?>" target="_blank"><i class="fa-solid fa-up-right-from-square"></i></a>
+            <?php 
+            echo esc_html( get_the_title( $tf_order_details->post_id ) ); 
+            ?>
+            <a href="<?php echo esc_url( $booking_url ); ?>" target="_blank"><i class="fa-solid fa-up-right-from-square"></i></a>
             </h3>
             <div class="tf-close">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1823,6 +2033,16 @@ abstract Class TF_Booking_Details {
                         </div>
                     <?php } ?>
 
+                    <?php
+                    $hotel_extra = ! empty( $tf_tour_details->hotel_extra ) ? $tf_tour_details->hotel_extra : '';
+                    if ( ! empty( $hotel_extra ) && $hotel_extra != 'undefined' && $hotel_extra != 'null' ) {
+                        ?>
+                        <div class="tf-single-content">
+                            <h5><?php esc_html_e("Extra Service", "tourfic"); ?></h5>
+                            <p><?php echo esc_html( $this->tf_format_order_detail_text( $hotel_extra ) ); ?></p>
+                        </div>
+                    <?php } ?>
+
                 </div>
             </div>
 
@@ -1834,29 +2054,43 @@ abstract Class TF_Booking_Details {
     // Booking Filter
     function tf_booking_calendar_filter_function(){
         $response = [];
-        // Add nonce for security and authentication.
-        check_ajax_referer('updates', '_ajax_nonce');
+        check_ajax_referer( 'tourfic_manage_bookings', '_ajax_nonce' );
 
-        $tf_payment_perms = ! empty( $_POST['ostatus'] ) ? sanitize_text_field( wp_unslash( $_POST['ostatus'] ) ) : '';
-        $checkinout_perms = ! empty( $_POST['checkinout'] ) ? sanitize_text_field( wp_unslash( $_POST['checkinout'] ) ) : '';
-        $tf_post_perms = ! empty( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : '';
-        $booking_type = ! empty( $_POST['post_type'] ) ? sanitize_text_field( wp_unslash( $_POST['post_type'] ) ) : '';
+        $tf_payment_perms = isset( $_POST['ostatus'] ) ? sanitize_key( wp_unslash( $_POST['ostatus'] ) ) : '';
+        $checkinout_perms = isset( $_POST['checkinout'] ) ? sanitize_key( wp_unslash( $_POST['checkinout'] ) ) : '';
+        $tf_post_perms    = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
+        $booking_type     = isset( $_POST['post_type'] ) ? sanitize_key( wp_unslash( $_POST['post_type'] ) ) : '';
+        $capability       = $this->tf_get_booking_capability( $booking_type );
 
-        $tf_filter_query = "";
+        if ( empty( $capability ) || ! current_user_can( $capability ) ) {
+            wp_send_json_error( esc_html__( 'You do not have permission to access these bookings.', 'tourfic' ), 403 );
+        }
+
+        if ( $tf_payment_perms && ! in_array( $tf_payment_perms, array( 'processing', 'on-hold', 'completed', 'cancelled', 'refunded' ), true ) ) {
+            wp_send_json_error( esc_html__( 'Invalid booking status filter.', 'tourfic' ), 400 );
+        }
+
+        if ( $checkinout_perms && ! in_array( $checkinout_perms, array( 'in', 'out', 'not' ), true ) ) {
+            wp_send_json_error( esc_html__( 'Invalid check-in status filter.', 'tourfic' ), 400 );
+        }
+
+        $tf_order_filters = array();
         if ( $checkinout_perms ) {
-            $tf_filter_query .= " AND checkinout = '$checkinout_perms'";
+            $tf_order_filters['checkinout'] = $checkinout_perms;
         }
         if ( $tf_post_perms ) {
-            $tf_filter_query .= " AND post_id = '$tf_post_perms'";
+            $tf_order_filters['post_id'] = $tf_post_perms;
         }
         if ( $tf_payment_perms ) {
-            $tf_filter_query .= " AND ostatus = '$tf_payment_perms'";
+            $tf_order_filters['ostatus'] = $tf_payment_perms;
         }
 
         $tf_booking_details_select = array(
             'select'    => "id, order_id, post_id, check_in, check_out, ostatus",
             'post_type' => $booking_type,
-            'query'     => " $tf_filter_query ORDER BY id DESC"
+            'where'     => $tf_order_filters,
+            'orderby'   => 'id',
+            'order'     => 'DESC'
         );
 
         $tf_booking_filter_result = Helper::tourfic_order_table_data( $tf_booking_details_select );
@@ -1864,6 +2098,9 @@ abstract Class TF_Booking_Details {
         $tf_filters_orders = [];
 		if(!empty($tf_booking_filter_result)){
 			foreach($tf_booking_filter_result as $order){
+				if ( ! $this->tf_current_user_can_manage_booking( $order ) ) {
+					continue;
+				}
 				$tf_filters_orders[] = array(
 					'title' => '#'.$order['order_id'].' '.html_entity_decode(get_the_title($order['post_id'])),
 					'start' => $order['check_in'],
@@ -1876,7 +2113,6 @@ abstract Class TF_Booking_Details {
 		}
 
         $response['events'] = $tf_filters_orders;
-        echo wp_json_encode( $response );
-        wp_die();
+        wp_send_json_success( $response );
     }
 }

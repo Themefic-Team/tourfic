@@ -77,7 +77,7 @@
                 // If no match found, show "No results found"
                 if (!found) {
                     let b = document.createElement("DIV");
-                    b.innerHTML = `<span>${tf_params.no_found}</span>`;
+                    b.innerHTML = `<span>${tourficParams.no_found}</span>`;
                     b.innerHTML += `<input type='hidden' value="">`;
                     b.addEventListener("click", function () {
                         inp.value = "";
@@ -219,7 +219,7 @@
         function validateApartmentBookingConfirmFields($popup) {
             let hasErrors = false;
             let firstErrorElement = null;
-            const requiredText = tf_params.field_required || 'This field is required.';
+            const requiredText = tourficParams.field_required || 'This field is required.';
             const checkedMap = {};
 
             const $visibleContainer = $popup.find('.tf-booking-content:visible');
@@ -304,12 +304,12 @@
 
             const $popup = $('.tf-apartment-booking-popup');
             const formData = new FormData($form[0]);
-            formData.append('action', 'tf_apartment_booking');
+            formData.append('action', 'tourfic_apartment_booking');
             appendApartmentBookingConfirmationData(formData, $popup);
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -344,7 +344,7 @@
                     try {
                         response = JSON.parse(data);
                     } catch (error) {
-                        response = { status: 'error', errors: [tf_params.something_went_wrong || 'Something went wrong.'] };
+                        response = { status: 'error', errors: [tourficParams.something_went_wrong || 'Something went wrong.'] };
                     }
 
                     if (response.status === 'error') {
@@ -376,7 +376,7 @@
                     }
                 },
                 error: function (data) {
-                    console.log(data);
+                    showApartmentBookingErrors(data.responseJSON && data.responseJSON.errors ? data.responseJSON.errors : [tourficParams.booking_error]);
                 },
             });
         }
@@ -384,12 +384,12 @@
         function loadApartmentBookingPopupSummary($form) {
             const $popup = $('.tf-apartment-booking-popup');
             const formData = new FormData($form[0]);
-            formData.append('action', 'tf_apartment_booking_popup');
-            formData.append('_nonce', tf_params.nonce);
+            formData.append('action', 'tourfic_apartment_booking_popup');
+            formData.append('_nonce', tourficParams.nonce);
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -404,7 +404,7 @@
                     try {
                         response = JSON.parse(data);
                     } catch (error) {
-                        response = { status: 'error', errors: [tf_params.something_went_wrong || 'Something went wrong.'] };
+                        response = { status: 'error', errors: [tourficParams.something_went_wrong || 'Something went wrong.'] };
                     }
 
                     if (response.status === 'error') {
@@ -419,7 +419,7 @@
                     $popup.addClass('show');
                 },
                 error: function (data) {
-                    console.log(data);
+                    showApartmentBookingErrors(data.responseJSON && data.responseJSON.errors ? data.responseJSON.errors : [tourficParams.booking_error]);
                 }
             });
         }
@@ -512,16 +512,16 @@
                 submitBtn = form.find('button[type="submit"]'),
                 formData = new FormData(form[0]);
 
-            formData.append('action', 'tf_apartments_search');
-            formData.append('_nonce', tf_params.nonce);
+            formData.append('action', 'tourfic_apartments_search');
+            formData.append('_nonce', tourficParams.nonce);
 
             if (formData.get('from') == null || formData.get('to') == null) {
-                formData.append('from', tf_params.tf_apartment_min_price);
-                formData.append('to', tf_params.tf_apartment_max_price);
+                formData.append('from', tourficParams.tf_apartment_min_price);
+                formData.append('to', tourficParams.tf_apartment_max_price);
             }
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: formData,
                 contentType: false,
@@ -554,8 +554,8 @@
             let post_id = $(this).data("post-id");
             let id = $(this).data("id");
             let data = {
-                action: 'tf_apt_room_details_qv',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_apt_room_details_qv',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 id: id,
                 design: 'default'
@@ -563,7 +563,7 @@
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 success: function (response) {
                     $("#tf_apt_room_details_qv").html(response);
@@ -589,8 +589,8 @@
             let post_id = $(this).data("post-id");
             let id = $(this).data("id");
             let data = {
-                action: 'tf_apt_room_details_qv',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_apt_room_details_qv',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 id: id,
                 design: 'design-1'
@@ -598,7 +598,7 @@
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 success: function (response) {
                     $(".tf-room-popup").html(response);
@@ -615,7 +615,7 @@
          * @author Foysal
          */
         var apartment_location_input = document.getElementById("tf-apartment-location");
-        var apartment_locations = tf_params.apartment_locations;
+        var apartment_locations = tourficParams.apartment_locations;
         if (apartment_location_input) {
             tourfic_autocomplete(apartment_location_input, apartment_locations);
         }
@@ -624,16 +624,16 @@
          * Apartment Min and Max Range
          * @author Foysal
          */
-        if (tf_params.tf_apartment_min_price >= 0 && tf_params.tf_apartment_max_price > 0) {
+        if (tourficParams.tf_apartment_min_price >= 0 && tourficParams.tf_apartment_max_price > 0) {
             $('.tf-apartment-filter-range').alRangeSlider({
                 range: {
-                    min: parseInt(tf_params.tf_apartment_min_price),
-                    max: parseInt(tf_params.tf_apartment_max_price),
+                    min: parseInt(tourficParams.tf_apartment_min_price),
+                    max: parseInt(tourficParams.tf_apartment_max_price),
                     step: 1
                 },
                 initialSelectedValues: {
-                    from: parseInt(tf_params.tf_apartment_min_price),
-                    to: parseInt(tf_params.tf_apartment_max_price)
+                    from: parseInt(tourficParams.tf_apartment_min_price),
+                    to: parseInt(tourficParams.tf_apartment_max_price)
                 },
                 grid: false,
                 theme: "dark",
@@ -644,7 +644,11 @@
          * Apartment highlights slider
          * @author Foysal
          */
-        $('.tf-apt-highlights-slider').slick({
+        win.tourfic_init_highlight_sliders = function (elements) {
+            $(elements).filter(function () {
+            return this && this.nodeType === 1 && this.isConnected && this.classList.contains('tf-apt-highlights-slider') &&
+                $(this).children('.tf-apt-highlight').length > 3 && !this.classList.contains('slick-initialized');
+        }).removeAttr('data-slick').removeData('slick').slick({
             dots: true,
             arrows: false,
             infinite: true,
@@ -679,6 +683,21 @@
                 }
             ]
         });
+        };
+        win.tourfic_init_highlight_sliders(Array.isArray(win.tourfic_highlight_sliders) ? win.tourfic_highlight_sliders : []);
+        function registerHighlightWidget() {
+            if (win.elementorFrontend && win.elementorFrontend.hooks) {
+                win.elementorFrontend.hooks.addAction('frontend/element_ready/tf-single-highlights.default', function ($scope) {
+                    win.tourfic_init_highlight_sliders($scope.find('.tf-apt-highlights-wrapper > .tf-apt-highlights-slider').toArray());
+                });
+            }
+        }
+        if (win.elementorFrontend && win.elementorFrontend.hooks) {
+            registerHighlightWidget();
+        } else {
+            $(win).on('elementor/frontend/init', registerHighlightWidget);
+        }
+
 
         /**
          * Apartment room slider
@@ -875,15 +894,15 @@
         });
 
         if ($('#apartment-location').length) {
-            const map = L.map('apartment-location').setView([tf_params.single_apartment_data.address_latitude, tf_params.single_apartment_data.address_longitude], tf_params.single_apartment_data.address_zoom);
+            const map = L.map('apartment-location').setView([tourficParams.single_apartment_data.address_latitude, tourficParams.single_apartment_data.address_longitude], tourficParams.single_apartment_data.address_zoom);
 
             const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">' + tf_params.open_street_map_text + '</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + tourficParams.open_street_map_text + '</a>'
             }).addTo(map);
 
-            const marker = L.marker([tf_params.single_apartment_data.address_latitude, tf_params.single_apartment_data.address_longitude], {alt: tf_params.single_apartment_data.address}).addTo(map)
-                .bindPopup(tf_params.single_apartment_data.address);
+            const marker = L.marker([tourficParams.single_apartment_data.address_latitude, tourficParams.single_apartment_data.address_longitude], {alt: tourficParams.single_apartment_data.address}).addTo(map)
+                .bindPopup(tourficParams.single_apartment_data.address);
         }
     });
 
@@ -965,6 +984,86 @@
         
         // Car Location Autocomplete
 
+        function getCarLocationSlug(locationName) {
+            var locations = tourficParams.car_locations || {};
+            var normalizedLocation = $.trim(locationName || '');
+
+            for (const [key, value] of Object.entries(locations)) {
+                if ($.trim(value) === normalizedLocation) {
+                    return key;
+                }
+            }
+
+            return '';
+        }
+
+        function setCarLocationError($input, message) {
+            let $field = $input.closest('.info-select, .tf_form-inner, .tf-search__form__field');
+
+            if (!$field.length) {
+                $field = $input.parent();
+            }
+
+            $field.find('.tf-car-location-error').remove();
+            $('<span class="tf-car-location-error error-text error-visible"></span>').text(message).appendTo($field);
+        }
+
+        function closeCarLocationSuggestions() {
+            $('#tf_pickup_location-autocomplete-list, #tf_dropoff_location-autocomplete-list').remove();
+            $('#tf_pickup_locationautocomplete-list, #tf_dropoff_locationautocomplete-list').remove();
+        }
+
+        function clearCarLocationError($input) {
+            let $field = $input.closest('.info-select, .tf_form-inner, .tf-search__form__field');
+
+            if (!$field.length) {
+                $field = $input.parent();
+            }
+
+            $field.find('.tf-car-location-error').remove();
+        }
+
+        function validateCarLocationField(selector, message) {
+            let $input = $(selector);
+
+            if (!$input.length) {
+                return true;
+            }
+
+            let locationName = $.trim($input.val());
+            let locationSlug = getCarLocationSlug(locationName);
+
+            if (!locationName || !locationSlug) {
+                setCarLocationError($input, message);
+                return false;
+            }
+
+            $input.val(locationName);
+            $input.next('input[type="hidden"]').val(locationSlug);
+            clearCarLocationError($input);
+
+            return true;
+        }
+
+        function validateCarBookingLocations() {
+            closeCarLocationSuggestions();
+
+            let validPickup = validateCarLocationField(
+                '#tf_pickup_location',
+                tourficParams.car_pickup_location_invalid_msg
+            );
+            let validDropoff = validateCarLocationField(
+                '#tf_dropoff_location',
+                tourficParams.car_dropoff_location_invalid_msg
+            );
+
+            if (!validPickup || !validDropoff) {
+                return false;
+            }
+
+            return true;
+        }
+
         function tourfic_car_autocomplete(inp, arr) {
             /*the autocomplete function takes two arguments,
             the text field element and an array of possible autocompleted values:*/
@@ -997,6 +1096,7 @@
             /*execute a function when someone writes in the text field:*/
             inp.addEventListener("keyup", function (e) {
                 var a, b, i, val = this.value;
+                inp.closest('input').nextElementSibling.value = '';
                 /*close any already open lists of autocompleted values*/
                 closeAllLists();
                 currentFocus = -1;
@@ -1040,7 +1140,7 @@
                     b = document.createElement("DIV");
                     /*make the matching letters bold:*/
 
-                    b.innerHTML += tf_params.no_found;
+                    b.innerHTML += tourficParams.no_found;
                     /*insert a input field that will hold the current array item's value:*/
                     b.innerHTML += "<input type='hidden' value=''>";
                     /*execute a function when someone clicks on the item value (DIV element):*/
@@ -1119,14 +1219,22 @@
 
         // Car location autocomplete
         var car_pickup_input = document.getElementById("tf_pickup_location");
-        var car_locations = tf_params.car_locations;
+        var car_locations = tourficParams.car_locations;
         if (car_pickup_input) {
             tourfic_car_autocomplete(car_pickup_input, car_locations);
+            $(car_pickup_input).on('input', function () {
+                this.nextElementSibling.value = getCarLocationSlug(this.value);
+                clearCarLocationError($(this));
+            });
         }
 
         var car_dropoff_input = document.getElementById("tf_dropoff_location");
         if (car_dropoff_input) {
             tourfic_car_autocomplete(car_dropoff_input, car_locations);
+            $(car_dropoff_input).on('input', function () {
+                this.nextElementSibling.value = getCarLocationSlug(this.value);
+                clearCarLocationError($(this));
+            });
         }
         
         $(".tf-booking-popup-header .tf-close-popup").on("click", function (e) {
@@ -1160,15 +1268,19 @@
 
             if( !pickup || !dropoff || !pickup_date || !dropoff_date || !pickup_time || !dropoff_time ){
                 $('.error-notice').show();
-                $('.error-notice').text(tf_params.fields_required_msg);
+                $('.error-notice').text(tourficParams.fields_required_msg);
+                return;
+            }
+
+            if( !validateCarBookingLocations() ){
                 return;
             }
 
             setCarPartialPayment($this);
 
             var data = {
-                action: 'tf_car_booking_pupup',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking_pupup',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup_date: pickup_date,
                 pickup_time: pickup_time,
@@ -1177,7 +1289,7 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -1212,8 +1324,8 @@
             let dropoff_time = $this.closest('.tf-booking-btn').find('#dropoff_time').val();
 
             var data = {
-                action: 'tf_car_booking_pupup',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking_pupup',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup_date: pickup_date,
                 pickup_time: pickup_time,
@@ -1222,7 +1334,7 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -1274,7 +1386,7 @@
                         if ($(this).val() == "") {
                             hasErrors.push(true);
                             const errorContainer = $(this).siblings('.error-text');
-                            errorContainer.text(tf_params.field_required);
+                            errorContainer.text(tourficParams.field_required);
                             if (errorContainer.text() !== '') {
                                 errorContainer.addClass('error-visible');
                             } else {
@@ -1291,7 +1403,7 @@
                         if (!isChecked) {
                             hasErrors.push(true);
                             const errorContainer = $(this).parent().siblings('.error-text');
-                            errorContainer.text(tf_params.field_required);
+                            errorContainer.text(tourficParams.field_required);
                             if (errorContainer.text() !== '') {
                                 errorContainer.addClass('error-visible');
                             } else {
@@ -1331,9 +1443,9 @@
 
             if( response.includes(true) ){
                 if( attrCount > 1 ){
-                    notyf.error(tf_params.fields_required_msg);
+                    notyf.error(tourficParams.fields_required_msg);
                 } else {
-                    notyf.error(tf_params.field_required);
+                    notyf.error(tourficParams.field_required);
                 }
                 return true;
             }
@@ -1397,7 +1509,11 @@
 
                 if( !pickup || !dropoff || !pickup_date || !dropoff_date || !pickup_time || !dropoff_time ){
                     $('.error-notice').show();
-                    $('.error-notice').text(tf_params.fields_required_msg);
+                    $('.error-notice').text(tourficParams.fields_required_msg);
+                    return;
+                }
+
+                if( !validateCarBookingLocations() ){
                     return;
                 }
             }
@@ -1431,11 +1547,13 @@
             let partial_payment = getCarPartialPayment($this);
 
             var data = {
-                action: 'tf_car_booking',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup: pickup,
                 dropoff: dropoff,
+                pickup_slug: $('#tf_pickup_location_id').val(),
+                dropoff_slug: $('#tf_dropoff_location_id').val(),
                 pickup_date: pickup_date,
                 dropoff_date: dropoff_date,
                 pickup_time: pickup_time,
@@ -1448,7 +1566,15 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                error: function (xhr) {
+                    $this.removeClass('tf-btn-loading');
+                    if (typeof $this.unblock === 'function') { $this.unblock(); }
+                    const errors = xhr.responseJSON && xhr.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) {
+                        notyf.error(message);
+                    });
+                },
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -1539,16 +1665,16 @@
             let form = $(this),
                 submitBtn = form.find('button[type="submit"]'),
                 formData = new FormData(form[0]);
-            formData.append('action', 'tf_car_search');
-            formData.append('_nonce', tf_params.nonce);
+            formData.append('action', 'tourfic_car_search');
+            formData.append('_nonce', tourficParams.nonce);
 
             if (formData.get('from') == null || formData.get('to') == null) {
-                formData.append('from', tf_params.tf_car_min_price);
-                formData.append('to', tf_params.tf_car_max_price);
+                formData.append('from', tourficParams.tf_car_min_price);
+                formData.append('to', tourficParams.tf_car_max_price);
             }
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: formData,
                 contentType: false,
@@ -1582,6 +1708,14 @@
 
             var pickup = $('#tf_pickup_location').val();
             let dropoff = $('#tf_dropoff_location').val();
+
+            if( !validateCarBookingLocations() ){
+                return;
+            }
+
+            pickup = $('#tf_pickup_location').val();
+            dropoff = $('#tf_dropoff_location').val();
+
             let pickup_date = $this.closest('.tf-booking-btn').find('#pickup_date').val();
             let dropoff_date = $this.closest('.tf-booking-btn').find('#dropoff_date').val();
             let pickup_time = $this.closest('.tf-booking-btn').find('#pickup_time').val();
@@ -1589,11 +1723,13 @@
             let post_id = $this.closest('.tf-booking-btn').find('#post_id').val();
 
             var data = {
-                action: 'tf_car_booking',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup: pickup,
                 dropoff: dropoff,
+                pickup_slug: $('#tf_pickup_location_id').val(),
+                dropoff_slug: $('#tf_dropoff_location_id').val(),
                 pickup_date: pickup_date,
                 dropoff_date: dropoff_date,
                 pickup_time: pickup_time,
@@ -1601,7 +1737,15 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                error: function (xhr) {
+                    $this.removeClass('tf-btn-loading');
+                    if (typeof $this.unblock === 'function') { $this.unblock(); }
+                    const errors = xhr.responseJSON && xhr.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) {
+                        notyf.error(message);
+                    });
+                },
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -1673,6 +1817,14 @@
     
             var pickup = $('#tf_pickup_location').val();
             let dropoff = $('#tf_dropoff_location').val();
+
+            if( !validateCarBookingLocations() ){
+                return;
+            }
+
+            pickup = $('#tf_pickup_location').val();
+            dropoff = $('#tf_dropoff_location').val();
+
             let partial_payment = getCarPartialPayment($this);
             let pickup_date = $this.closest('.tf-booking-btn').find('#pickup_date').val();
             let dropoff_date = $this.closest('.tf-booking-btn').find('#dropoff_date').val();
@@ -1693,11 +1845,13 @@
             }
 
             var data = {
-                action: 'tf_car_booking',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup: pickup,
                 dropoff: dropoff,
+                pickup_slug: $('#tf_pickup_location_id').val(),
+                dropoff_slug: $('#tf_dropoff_location_id').val(),
                 pickup_date: pickup_date,
                 dropoff_date: dropoff_date,
                 pickup_time: pickup_time,
@@ -1708,7 +1862,15 @@
             };
             
             $.ajax({
-                url: tf_params.ajax_url,
+                error: function (xhr) {
+                    $this.removeClass('tf-btn-loading');
+                    if (typeof $this.unblock === 'function') { $this.unblock(); }
+                    const errors = xhr.responseJSON && xhr.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) {
+                        notyf.error(message);
+                    });
+                },
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -1796,8 +1958,8 @@
                 return;
             }
             var data = {
-                action: 'tf_car_price_calculation',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_price_calculation',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup_date: pickup_date,
                 dropoff_date: dropoff_date,
@@ -1808,7 +1970,7 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -1983,11 +2145,11 @@
         })
 
         function tfFormatCarProtectionPrice(amount) {
-            const decimals = parseInt(tf_params.wc_price_num_decimals, 10) || 0;
-            const decimalSeparator = typeof tf_params.wc_price_decimal_sep === 'string' ? tf_params.wc_price_decimal_sep : '.';
-            const thousandSeparator = typeof tf_params.wc_price_thousand_sep === 'string' ? tf_params.wc_price_thousand_sep : ',';
-            const currencySymbol = typeof tf_params.wc_currency_symbol === 'string' ? tf_params.wc_currency_symbol : '';
-            const currencyPosition = typeof tf_params.wc_currency_pos === 'string' ? tf_params.wc_currency_pos : 'left';
+            const decimals = parseInt(tourficParams.wc_price_num_decimals, 10) || 0;
+            const decimalSeparator = typeof tourficParams.wc_price_decimal_sep === 'string' ? tourficParams.wc_price_decimal_sep : '.';
+            const thousandSeparator = typeof tourficParams.wc_price_thousand_sep === 'string' ? tourficParams.wc_price_thousand_sep : ',';
+            const currencySymbol = typeof tourficParams.wc_currency_symbol === 'string' ? tourficParams.wc_currency_symbol : '';
+            const currencyPosition = typeof tourficParams.wc_currency_pos === 'string' ? tourficParams.wc_currency_pos : 'left';
             const absoluteAmount = Math.abs(Number(amount) || 0);
             const fixedAmount = absoluteAmount.toFixed(decimals);
             const amountParts = fixedAmount.split('.');
@@ -2038,23 +2200,23 @@
             $('.tf-date-select-box').slideToggle( function () {
                 // Check visibility after the toggle animation completes
                 if ($(this).is(':visible')) {
-                    $button.text(tf_params.car_mobile_button_hide);
+                    $button.text(tourficParams.car_mobile_button_hide);
                 } else {
-                    $button.text(tf_params.car_mobile_button_book_now);
+                    $button.text(tourficParams.car_mobile_button_book_now);
                 }
             });
         });
 
         if ($('#car-location').length) {
-            const map = L.map('car-location').setView([tf_params.single_car_data.address_latitude, tf_params.single_car_data.address_longitude], tf_params.single_car_data.address_zoom);
+            const map = L.map('car-location').setView([tourficParams.single_car_data.address_latitude, tourficParams.single_car_data.address_longitude], tourficParams.single_car_data.address_zoom);
 
             const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">' + tf_params.open_street_map_text + '</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + tourficParams.open_street_map_text + '</a>'
             }).addTo(map);
 
-            const marker = L.marker([tf_params.single_car_data.address_latitude, tf_params.single_car_data.address_longitude], {alt: tf_params.single_car_data.address}).addTo(map)
-                .bindPopup(tf_params.single_car_data.address);
+            const marker = L.marker([tourficParams.single_car_data.address_latitude, tourficParams.single_car_data.address_longitude], {alt: tourficParams.single_car_data.address}).addTo(map)
+                .bindPopup(tourficParams.single_car_data.address);
         }
     });
 
@@ -2115,6 +2277,32 @@ function convertTo24HourFormat(timeStr) {
             return [normalizedValue, singleDateAsRange ? normalizedValue : ''];
         }
 
+        function tfGetHotelSelectedExtras($container) {
+            let selectedExtras = [];
+            let selectedExtraQuantities = [];
+
+            $container.find('.tf-single-hotel-service').each(function () {
+                let $extra = $(this);
+                let $checkbox = $extra.find('input[name="extra_service"]');
+
+                if ($checkbox.is(':checked')) {
+                    let quantity = parseInt($extra.find('input[name="extra-quantity"]').val(), 10);
+
+                    selectedExtras.push($checkbox.val());
+                    selectedExtraQuantities.push(quantity > 0 ? quantity : 1);
+                }
+            });
+
+            return {
+                extras: selectedExtras,
+                quantities: selectedExtraQuantities
+            };
+        }
+
+        function tfIsHotelExtraQuantityControl($element) {
+            return $element.closest('.tf-single-hotel-service').closest('.tf-hotel-withoutpayment-booking, .tf-room-booking-popup').length > 0;
+        }
+
         /**
          * Hotel room availability ajax filter
          * @author Fida
@@ -2126,21 +2314,21 @@ function convertTo24HourFormat(timeStr) {
             if ($.trim($('input[name=check-in-out-date]').val()) == '') {
 
                 if ($('#tf-required').length === 0) {
-                    if($('.tf_booking-dates .tf_label-row').length === 1){
-                        if(tf_params.hotel_single_template == 'design-3'){
+                    if ($('.tf_booking-dates .tf_label-row').length === 1) {
+                        if (tourficParams.hotel_single_template == 'design-3') {
                             $('.tf_booking-dates .tf_label-row').addClass('tf-date-required');
                             $('.tf-hotel-error-msg').show();
                         } else {
-                            $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required"><b>' + tf_params.field_required + '</b></span>');
+                            $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required"><b>' + tourficParams.field_required + '</b></span>');
                         }
-                    }else{
+                    } else {
                         $(".tf-check-in-out-date").trigger("click");
                     }
                 }
                 return;
             } else {
                 if ($('#tf-required').length === 1) {
-                    if(tf_params.hotel_single_template == 'design-3'){
+                    if (tourficParams.hotel_single_template == 'design-3') {
                         $('.tf_booking-dates .tf_label-row').removeClass('tf-date-required');
                         $('.tf-hotel-error-msg').hide();
                     } else {
@@ -2171,7 +2359,7 @@ function convertTo24HourFormat(timeStr) {
             var room = $('#tf-single-hotel-avail').find('[name=room]').val() || 1;
 
             var data = {
-                action: 'tf_room_availability',
+                action: 'tourfic_room_availability',
                 tf_room_avail_nonce: tf_room_avail_nonce,
                 post_id: post_id,
                 adult: adult,
@@ -2184,25 +2372,25 @@ function convertTo24HourFormat(timeStr) {
             };
 
             jQuery.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'post',
                 data: data,
                 beforeSend: function () {
                     $("#tf-single-hotel-avail .tf-submit").addClass('tf-btn-loading');
                 },
                 success: function (data) {
-                    if( $("#rooms").length > 0){
+                    if ($("#rooms").length > 0) {
                         $('html, body').animate({
                             scrollTop: $("#rooms").offset().top
                         }, 500);
                         $("#rooms").html(data);
                         $('.tf-room-filter').addClass('tf-filter-show');
                         $("#tf-single-hotel-avail .tf-submit").removeClass('tf-btn-loading');
-                     } else {
-                         notyf.error(tf_params.no_room_found);
-                         $("#tf-single-hotel-avail .tf-submit").removeClass('tf-btn-loading');
-                     }
-                 },
+                    } else {
+                        notyf.error(tourficParams.no_room_found);
+                        $("#tf-single-hotel-avail .tf-submit").removeClass('tf-btn-loading');
+                    }
+                },
                 error: function (data) {
                     console.log(data);
                 }
@@ -2210,8 +2398,8 @@ function convertTo24HourFormat(timeStr) {
         }
 
         $(document).on('change', 'input[name=check-in-out-date]', function () {
-            if(tf_params.hotel_single_template == 'design-3'){
-                if($.trim($('input[name=check-in-out-date]').val()) !== '') {
+            if (tourficParams.hotel_single_template == 'design-3') {
+                if ($.trim($('input[name=check-in-out-date]').val()) !== '') {
                     $('.tf_booking-dates .tf_label-row').removeClass('tf-date-required');
                     $('.tf-hotel-error-msg').hide();
                 } else {
@@ -2287,24 +2475,29 @@ function convertTo24HourFormat(timeStr) {
             var $this = $(this);
 
             var tf_room_booking_nonce = $("input[name=tf_room_booking_nonce]").val();
-            var post_id = $('input[name=post_id]').val();
-            var unique_id = $this.closest('.tf-room').find('input[name=unique_id]').val();
-            var room_id = $this.closest('.tf-room').find('input[name=room_id]').val();
-            var option_id = $this.closest('.tf-room').find('[name=option_id]').val();
-            var single_room = $this.closest('.tf-room').find('[name=single_room]').val();
+            var $roomForm = $this.closest('.tf-room');
+            var post_id = $roomForm.find('input[name=post_id]').val() || $('input[name=post_id]').val();
+            var unique_id = $roomForm.find('input[name=unique_id]').val();
+            var room_id = $roomForm.find('input[name=room_id]').val();
+            var option_id = $roomForm.find('[name=option_id]').val();
+            var single_room = $roomForm.find('[name=single_room]').val();
 
             var location = $('input[name=place]').val();
             // var adult = $('input[name=adult]').val();
             // var child = $('input[name=child]').val();
             var children_ages = $('input[name=children_ages]').val();
-            if(single_room == 1){
-                var check_in_out_date = $(this).closest('.tf-booking-form').find('input[name=check-in-out-date]').val();
-                var [check_in_date, check_out_date] = tfSplitDateRange(check_in_out_date);
-                var adult = $(this).closest('.tf-booking-form').find('input[name=adult]').val();
-                var child = $(this).closest('.tf-booking-form').find('input[name=childrens]').val();
-                var room = $(this).closest('.tf-booking-form').find('[name=room]').val();
-                var deposit = $(this).closest('.tf-room').find('input[name=make_deposit]').is(':checked');
-                
+            if (single_room == 1) {
+                var check_in_date = $roomForm.find('input[name=check_in_date]').val();
+                var check_out_date = $roomForm.find('input[name=check_out_date]').val();
+                if (!check_in_date || !check_out_date) {
+                    var check_in_out_date = $('#tf-single-hotel-avail').find('input[name=check-in-out-date]').val();
+                    [check_in_date, check_out_date] = tfSplitDateRange(check_in_out_date);
+                }
+                var adult = $roomForm.find('input[name=adult]').val() || $('#tf-single-hotel-avail').find('[name=adults]').val();
+                var child = $roomForm.find('input[name=child]').val() || $('#tf-single-hotel-avail').find('[name=children]').val() || 0;
+                var room = $roomForm.find('select[name=hotel_room_selected]').val() || $roomForm.find('[name=room]').val() || $('#tf-single-hotel-avail').find('[name=room]').val() || 1;
+                var deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
+
             } else {
                 var adult = $('input[name=adult]').val();
                 var child = $('input[name=child]').val();
@@ -2312,21 +2505,18 @@ function convertTo24HourFormat(timeStr) {
                 var check_out_date = $('input[name=check_out_date]').val();
                 if ($(this).closest('.reserve').find('select[name=hotel_room_selected] option').filter(':selected').val()) {
                     var room = $(this).closest('.reserve').find('select[name=hotel_room_selected] option').filter(':selected').val();
-                    var deposit = $(this).closest('.tf-room').find('input[name=make_deposit]').is(':checked');
+                    var deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
                 } else {
                     var room = $("#hotel_room_number").val();
-                    var deposit = $this.closest('.tf-room').find('input[name=make_deposit]').is(':checked');
+                    var deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
                 }
             }
-            
+
             var airport_service = $this.closest('.tf-withoutpayment-popup').find('[name="airport_service"]').val();
 
-            let selectedExtras = [];
-            $($this.closest('.tf-withoutpayment-popup').find('input[name="extra_service"]:checked')).each(function() {
-                selectedExtras.push($(this).val());
-            });
+            let selectedExtraData = tfGetHotelSelectedExtras($this.closest('.tf-withoutpayment-popup'));
             var data = {
-                action: 'tf_hotel_booking',
+                action: 'tourfic_hotel_booking',
                 tf_room_booking_nonce: tf_room_booking_nonce,
                 post_id: post_id,
                 room_id: room_id,
@@ -2341,19 +2531,20 @@ function convertTo24HourFormat(timeStr) {
                 room: room,
                 deposit: deposit,
                 airport_service: airport_service,
-                extra_service: selectedExtras
+                extra_service: selectedExtraData.extras,
+                hotel_extra_quantity: selectedExtraData.quantities
             };
-            $this.closest(".tf-booking-pagination").siblings(".tf-booking-content-summery").find( '.traveller-single-info input' ).each(function (index, element) {
+            $this.closest(".tf-booking-pagination").siblings(".tf-booking-content-summery").find('.traveller-single-info input').each(function (index, element) {
                 var element_name = $(element).attr("name");
-                data[ element_name ] = $(element).val();
-           })
+                data[element_name] = $(element).val();
+            })
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 beforeSend: function (data) {
-                    if(single_room == 1){
+                    if (single_room == 1) {
                         $('#tour_room_details_loader').show();
                     } else {
                         $this.block({
@@ -2398,7 +2589,8 @@ function convertTo24HourFormat(timeStr) {
                 },
                 error: function (data) {
                     $('#tour_room_details_loader').hide();
-                    console.log(data);
+                    const errors = data.responseJSON && data.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) { notyf.error(message); });
                 },
 
             });
@@ -2411,7 +2603,7 @@ function convertTo24HourFormat(timeStr) {
          * Fancybox
          */
 
-   
+
         $('[data-fancybox="hotel-vide"]').fancybox({
             loop: true,
             buttons: [
@@ -2447,8 +2639,8 @@ function convertTo24HourFormat(timeStr) {
         $('[data-fancybox="hotel-gallery"]').fancybox({
             loop: true,
             touch: false
-        }); 
-  
+        });
+
 
         /**
          * Hotel slider
@@ -2507,28 +2699,28 @@ function convertTo24HourFormat(timeStr) {
             let form = $(this),
                 submitBtn = form.find('button[type="submit"]'),
                 formData = new FormData(form[0]);
-            
-            formData.append('action', 'tf_hotel_search');
-            formData.append('_nonce', tf_params.nonce);
+
+            formData.append('action', 'tourfic_hotel_search');
+            formData.append('_nonce', tourficParams.nonce);
 
             if (formData.get('from') == null || formData.get('to') == null) {
-                formData.append('from', tf_params.tf_hotel_min_price);
-                formData.append('to', tf_params.tf_hotel_max_price);
+                formData.append('from', tourficParams.tf_hotel_min_price);
+                formData.append('to', tourficParams.tf_hotel_max_price);
             }
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: formData,
                 contentType: false,
                 processData: false,
                 beforeSend: function () {
-                    form.css({'pointer-events': 'none'});
+                    form.css({ 'pointer-events': 'none' });
                     submitBtn.addClass('tf-btn-loading');
                 },
                 success: function (response) {
                     let obj = JSON.parse(response);
-                    form.css({'pointer-events': 'all'});
+                    form.css({ 'pointer-events': 'all' });
                     submitBtn.removeClass('tf-btn-loading');
                     if (obj.status === 'error') {
                         notyf.error(obj.message);
@@ -2564,7 +2756,7 @@ function convertTo24HourFormat(timeStr) {
                         inp.closest('input').nextElementSibling.value = source.dataset.slug;
                         setTimeout(() => {
                             closeAllLists();
-                        },100);
+                        }, 100);
                     });
                     a.appendChild(b);
                 }
@@ -2617,7 +2809,7 @@ function convertTo24HourFormat(timeStr) {
                     b = document.createElement("DIV");
                     /*make the matching letters bold:*/
 
-                    b.innerHTML += tf_params.no_found;
+                    b.innerHTML += tourficParams.no_found;
                     /*insert a input field that will hold the current array item's value:*/
                     b.innerHTML += "<input type='hidden' value=''>";
                     /*execute a function when someone clicks on the item value (DIV element):*/
@@ -2705,29 +2897,29 @@ function convertTo24HourFormat(timeStr) {
         $('#tf-destination-adv').on("click", function (e) {
             $(".tf-hotel-locations").addClass('tf-locations-show');
         });
-    
+
         $('#tf-destination-adv').on("keyup", function (e) {
             var location = $(this).val();
             $("#tf-place-destination").val(location);
         });
-    
+
         $('#tf-location').on("keyup", function (e) {
             var tf_location = $(this).val();
             $("#tf-search-hotel").val(tf_location);
         });
 
-    
+
         $('#ui-id-1').on("click", "li", function (e) {
-    
+
             var dest_name = $(this).attr("data-name");
             var dest_slug = $(this).attr("data-slug");
-    
+
             $(".tf-preview-destination").val(dest_name);
             $("#tf-place-destination").val(dest_slug);
-    
+
             setTimeout(function () {
                 $(".tf-hotel-locations").removeClass('tf-locations-show');
-            }, 100); 
+            }, 100);
         });
         $('body').on('click', function (event) {
             if (!$(event.target).closest("#tf-destination-adv, #ui-id-1").length) {
@@ -2737,7 +2929,7 @@ function convertTo24HourFormat(timeStr) {
 
         // Hotel location autocomplete
         var hotel_location_input = document.getElementById("tf-location");
-        var hotel_locations = tf_params.locations;
+        var hotel_locations = tourficParams.locations;
         if (hotel_location_input) {
             tourfic_autocomplete(hotel_location_input, hotel_locations);
         }
@@ -2749,21 +2941,26 @@ function convertTo24HourFormat(timeStr) {
         */
         const hotelPopupBooking = ($this) => {
 
-            var single_room = $this.closest('.tf-room').find('[name=single_room]').val();
+            var $roomForm = $this.closest('.tf-room');
+            var single_room = $roomForm.find('[name=single_room]').val();
             var tf_room_booking_nonce = $("input[name=tf_room_booking_nonce]").val();
-            var post_id = $('input[name=post_id]').val();
-            if(single_room == 1){
-                var check_in_out_date = $this.closest('.tf-booking-form').find('input[name=check-in-out-date]').val();
-                var [check_in_date, check_out_date] = tfSplitDateRange(check_in_out_date);
-                var adult = $this.closest('.tf-booking-form').find('input[name=adult]').val();
-                var child = $this.closest('.tf-booking-form').find('input[name=childrens]').val();
-                var room = $this.closest('.tf-booking-form').find('[name=room]').val();
-                var deposit = $this.closest('.tf-room').find('input[name=make_deposit]').is(':checked');
-                
+            var post_id = $roomForm.find('input[name=post_id]').val() || $('input[name=post_id]').val();
+            if (single_room == 1) {
+                var check_in_date = $roomForm.find('input[name=check_in_date]').val();
+                var check_out_date = $roomForm.find('input[name=check_out_date]').val();
+                if (!check_in_date || !check_out_date) {
+                    var check_in_out_date = $('#tf-single-hotel-avail').find('input[name=check-in-out-date]').val();
+                    [check_in_date, check_out_date] = tfSplitDateRange(check_in_out_date);
+                }
+                var adult = $roomForm.find('input[name=adult]').val() || $('#tf-single-hotel-avail').find('[name=adults]').val();
+                var child = $roomForm.find('input[name=child]').val() || $('#tf-single-hotel-avail').find('[name=children]').val() || 0;
+                var room = $roomForm.find('select[name=hotel_room_selected]').val() || $roomForm.find('[name=room]').val() || $('#tf-single-hotel-avail').find('[name=room]').val() || 1;
+                var deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
+
             } else {
                 var roomnumber = $this.closest('.reserve').find('select[name=hotel_room_selected]').val();
                 if (roomnumber == 0) {
-                    $this.closest('.tf-room').find('.roomselectissue').html('<span style="color:red">' + tf_pro_params.select_room + '</span>');
+                    $this.closest('.tf-room').find('.roomselectissue').html('<span style="color:red">' + tourficParams.select_room + '</span>');
                 } else {
                     $this.closest('.tf-room').find('.roomselectissue').html('');
                     $("#hotel_room_number").val(roomnumber);
@@ -2784,21 +2981,18 @@ function convertTo24HourFormat(timeStr) {
                     var deposit = $this.closest('.tf-room').find("input[name=hotel_room_depo]").val();
                 }
             }
-            
-            var room_id = $this.closest('.tf-room').find('input[name=room_id]').val();
-            var unique_id = $this.closest('.tf-room').find('input[name=unique_id]').val();
-            var option_id = $this.closest('.tf-room').find('[name=option_id]').val();
-            var hotel_deposit = $this.closest('.tf-room').find('input[name=make_deposit]').is(':checked');
+
+            var room_id = $roomForm.find('input[name=room_id]').val();
+            var unique_id = $roomForm.find('input[name=unique_id]').val();
+            var option_id = $roomForm.find('[name=option_id]').val();
+            var hotel_deposit = $roomForm.find('input[name=make_deposit]').is(':checked');
             var location = $('input[name=place]').val();
             var children_ages = $('input[name=children_ages]').val();
-            var airport_service = $this.closest('.tf-room').find('[name="airport_service"]').val();
+            var airport_service = $roomForm.find('[name="airport_service"]').val();
 
-            let selectedExtras = [];
-            $($this.closest('.tf-room').find('input[name="extra_service"]:checked')).each(function() {
-                selectedExtras.push($(this).val());
-            });
+            let selectedExtraData = tfGetHotelSelectedExtras($roomForm);
             var data = {
-                action: 'tf_hotel_booking_popup',
+                action: 'tourfic_hotel_booking_popup',
                 tf_room_booking_nonce: tf_room_booking_nonce,
                 post_id: post_id,
                 room_id: room_id,
@@ -2813,18 +3007,19 @@ function convertTo24HourFormat(timeStr) {
                 room: room,
                 deposit: deposit,
                 airport_service: airport_service,
-                extras: selectedExtras
+                extras: selectedExtraData.extras,
+                hotel_extra_quantity: selectedExtraData.quantities
             };
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 beforeSend: function (data) {
                     $('#tour_room_details_loader').show();
                 },
                 complete: function (data) {
-                    if (single_room == 1){
+                    if (single_room == 1) {
                         $this.closest("form.tf-room").find(".tf-withoutpayment-booking").find('.tf-hotel-booking-content').show()
                     } else {
                         $this.closest(".room-submit-wrap").siblings(".tf-withoutpayment-booking").find('.tf-hotel-booking-content').show()
@@ -2861,17 +3056,17 @@ function convertTo24HourFormat(timeStr) {
                         if ($('.tf-booking-traveller-info').length > 0) {
                             $('.tf-booking-traveller-info').html(response.hotel_booking_summery);
                         }
-                        if( ! $this.closest('form.tf-room').find('.tf-withoutpayment-booking').hasClass('show') ){
+                        if (!$this.closest('form.tf-room').find('.tf-withoutpayment-booking').hasClass('show')) {
                             $this.closest('form.tf-room').find('.tf-withoutpayment-booking').addClass('show');
                         }
-                        if (single_room == 1){
+                        if (single_room == 1) {
                             $this.closest("form.tf-room").find(".tf-withoutpayment-booking").find('.tf-control-pagination:first-child').show()
                         } else {
                             $this.closest(".room-submit-wrap").siblings(".tf-withoutpayment-booking").find('.tf-control-pagination:first-child').show()
                         }
                     }
 
-                    $('.tf-date-picker').each(function() {
+                    $('.tf-date-picker').each(function () {
                         let format = $(this).data('format') || "Y/m/d";
                         flatpickr(this, {
                             dateFormat: format
@@ -2905,20 +3100,33 @@ function convertTo24HourFormat(timeStr) {
             // }
             var deposit = $this.find("input[name=hotel_room_depo]").val();
             var airport_service = $this.find('[name="airport_service"]').val();
-            let selectedExtras = [];
-            $($this.find('input[name="extra_service"]:checked')).each(function() {
-                selectedExtras.push($(this).val());
-            });
-            formData.append('action', 'tf_hotel_booking');
-            formData.append('_ajax_nonce', tf_params.nonce);
+            let selectedExtraData = tfGetHotelSelectedExtras($this);
+            formData.append('action', 'tourfic_hotel_booking');
+            formData.append('_ajax_nonce', tourficParams.nonce);
             formData.append('deposit', deposit);
             formData.append('airport_service', airport_service);
-            formData.append('extras', selectedExtras);
+            formData.append('extras', selectedExtraData.extras);
+            formData.append('hotel_extra_quantity', selectedExtraData.quantities);
 
 
             $.ajax({
+                success: function (data) {
+                    let response;
+                    try { response = typeof data === 'string' ? JSON.parse(data) : data; } catch (error) { response = null; }
+                    if (!response || response.status === 'error') {
+                        const errors = response && response.errors;
+                        (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) { notyf.error(message); });
+                        return;
+                    }
+                    if (response.without_payment === 'true') {
+                        $('.tf-withoutpayment-booking').removeClass('show');
+                        $this.find('.tf-withoutpayment-booking-confirm').addClass('show');
+                    } else if (response.redirect_to) {
+                        window.location.replace(response.redirect_to);
+                    }
+                },
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -2934,13 +3142,13 @@ function convertTo24HourFormat(timeStr) {
                     $('.tf-notice-wrapper').html("").hide();
                 },
                 error: function (data) {
-                    console.log(data);
+                    $('#tour_room_details_loader').hide();
+                    const errors = data.responseJSON && data.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) { notyf.error(message); });
                 },
                 complete: function (data) {
-                    $this.unblock()
+                    $this.unblock();
                     $('#tour_room_details_loader').hide();
-                    $('.tf-withoutpayment-booking').removeClass('show');
-                    $this.find('.tf-withoutpayment-booking-confirm').addClass('show');
                 },
             })
         });
@@ -2952,15 +3160,58 @@ function convertTo24HourFormat(timeStr) {
 
             $('input[name=option_id').val(room_option_id);
 
-            if(window.innerWidth <= 768){
+            if (window.innerWidth <= 768) {
                 $('.tf-room-booking-form.tf-room .tf-hotel-booking-popup-btn').trigger('click');
             } else {
                 $('.tf-room-booking-form.tf-room .tf-hotel-booking-popup-btn').trigger('click');
             }
         });
 
-        $(document).on("change", "[name='airport_service'], [name='extra_service']", function (e) {
+        $(document).on("change", "input[name='extra_service']", function (e) {
+            var $extra = $(this).closest('.tf-single-hotel-service');
+
+            if ($(this).is(':checked')) {
+                $extra.find(".tf_quantity-acrselection").addClass('quantity-active');
+            } else {
+                $extra.find(".tf_quantity-acrselection").removeClass('quantity-active');
+            }
+        });
+
+        $(document).on("click", ".tf-single-hotel-service .quanity-acr-inc, .tf-single-hotel-service .quanity-acr-dec", function (e) {
+            if (!tfIsHotelExtraQuantityControl($(this))) {
+                return;
+            }
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            var $input = $(this).parent().find('input');
+            var min = $input.attr('min') ? parseInt($input.attr('min'), 10) : 1;
+            var max = $input.attr('max') ? parseInt($input.attr('max'), 10) : 999;
+            var step = $input.attr('step') ? parseInt($input.attr('step'), 10) : 1;
+            var value = parseInt($input.val(), 10);
+
+            if (!value) {
+                value = min;
+            }
+
+            if ($(this).hasClass('quanity-acr-inc') && value < max) {
+                value += step;
+            }
+
+            if ($(this).hasClass('quanity-acr-dec') && value > min) {
+                value -= step;
+            }
+
+            $input.val(value).change().blur();
+        });
+
+        $(document).on("change", "[name='airport_service'], [name='extra_service'], input[name='extra-quantity']", function (e) {
             var $this = $(this);
+
+            if ($this.is("input[name='extra-quantity']") && !tfIsHotelExtraQuantityControl($this)) {
+                return;
+            }
 
             hotelPopupBooking($this);
         });
@@ -2981,27 +3232,27 @@ function convertTo24HourFormat(timeStr) {
         });
 
         if ($('#hotel-location').length) {
-            const map = L.map('hotel-location').setView([tf_params.single_hotel_data.address_latitude, tf_params.single_hotel_data.address_longitude], tf_params.single_hotel_data.address_zoom);
+            const map = L.map('hotel-location').setView([tourficParams.single_hotel_data.address_latitude, tourficParams.single_hotel_data.address_longitude], tourficParams.single_hotel_data.address_zoom);
 
             const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">' + tf_params.open_street_map_text + '</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + tourficParams.open_street_map_text + '</a>'
             }).addTo(map);
 
-            const marker = L.marker([tf_params.single_hotel_data.address_latitude, tf_params.single_hotel_data.address_longitude], {alt: tf_params.single_hotel_data.address}).addTo(map)
-                .bindPopup(tf_params.single_hotel_data.address);
+            const marker = L.marker([tourficParams.single_hotel_data.address_latitude, tourficParams.single_hotel_data.address_longitude], { alt: tourficParams.single_hotel_data.address }).addTo(map)
+                .bindPopup(tourficParams.single_hotel_data.address);
         }
 
         if ($('#mobile-hotel-location').length) {
-            const mapMobile = L.map('mobile-hotel-location').setView([tf_params.single_hotel_data.address_latitude, tf_params.single_hotel_data.address_longitude], tf_params.single_hotel_data.address_zoom);
+            const mapMobile = L.map('mobile-hotel-location').setView([tourficParams.single_hotel_data.address_latitude, tourficParams.single_hotel_data.address_longitude], tourficParams.single_hotel_data.address_zoom);
 
             const tilesMobile = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">' + tf_params.open_street_map_text + '</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + tourficParams.open_street_map_text + '</a>'
             }).addTo(mapMobile);
 
-            const markerMobile = L.marker([tf_params.single_hotel_data.address_latitude, tf_params.single_hotel_data.address_longitude], {alt: tf_params.single_hotel_data.address}).addTo(map)
-                .bindPopup(tf_params.single_hotel_data.address);
+            const markerMobile = L.marker([tourficParams.single_hotel_data.address_latitude, tourficParams.single_hotel_data.address_longitude], { alt: tourficParams.single_hotel_data.address }).addTo(map)
+                .bindPopup(tourficParams.single_hotel_data.address);
         }
     });
 
@@ -3036,16 +3287,16 @@ function convertTo24HourFormat(timeStr) {
                 submitBtn = form.find('button[type="submit"]'),
                 formData = new FormData(form[0]);
             
-            formData.append('action', 'tf_room_search');
-            formData.append('_nonce', tf_params.nonce);
+            formData.append('action', 'tourfic_room_search');
+            formData.append('_nonce', tourficParams.nonce);
 
             if (formData.get('from') == null || formData.get('to') == null) {
-                formData.append('from', tf_params.tf_hotel_min_price);
-                formData.append('to', tf_params.tf_hotel_max_price);
+                formData.append('from', tourficParams.tf_hotel_min_price);
+                formData.append('to', tourficParams.tf_hotel_max_price);
             }
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: formData,
                 contentType: false,
@@ -3080,11 +3331,11 @@ function convertTo24HourFormat(timeStr) {
 
 
         function tf_flatpickr_locale() {
-            let locale = tf_params.tour_form_data.flatpickr_locale;
-            let allowed_locales = ['ar', 'bn_BD', 'de_DE', 'es_ES', 'fr_FR', 'hi_IN', 'it_IT', 'nl_NL', 'ru_RU', 'zh_CN' ];
+            let locale = tourficParams.tour_form_data.flatpickr_locale;
+            let allowed_locales = ['ar', 'bn_BD', 'de_DE', 'es_ES', 'fr_FR', 'hi_IN', 'it_IT', 'nl_NL', 'ru_RU', 'zh_CN'];
 
-            if( jQuery.inArray(locale, allowed_locales) !== -1 ) {
-                
+            if (jQuery.inArray(locale, allowed_locales) !== -1) {
+
                 switch (locale) {
                     case "bn_BD":
                         locale = 'bn';
@@ -3123,7 +3374,7 @@ function convertTo24HourFormat(timeStr) {
 
         // let locale_zone = tf_flatpickr_locale();
 
-        window.flatpickr.l10ns[tf_flatpickr_locale()].firstDayOfWeek = tf_params.tour_form_data.first_day_of_week;
+        window.flatpickr.l10ns[tf_flatpickr_locale()].firstDayOfWeek = tourficParams.tour_form_data.first_day_of_week;
         window.flatpickr.l10ns[tf_flatpickr_locale()].rangeSeparator = ' - ';
 
         function tfSplitDateRange(value, singleDateAsRange = true) {
@@ -3159,6 +3410,30 @@ function convertTo24HourFormat(timeStr) {
             },
         });
 
+        function tfShowTourBookingErrors(errors) {
+            const bookingErrors = Array.isArray(errors) && errors.length ? errors : [tourficParams.something_went_wrong || 'Something went wrong. Please try again.'];
+
+            bookingErrors.forEach(function (text) {
+                notyf.error(text);
+            });
+        }
+
+        function tfParseTourBookingResponse(data) {
+            if (typeof data === 'object' && data !== null) {
+                return data;
+            }
+
+            try {
+                return JSON.parse(data);
+            } catch (error) {
+                return {
+                    status: 'error',
+                    without_payment: 'false',
+                    errors: [tourficParams.something_went_wrong || 'Something went wrong. Please try again.']
+                };
+            }
+        }
+
         /**
          * Ajax tour booking
          *
@@ -3175,20 +3450,24 @@ function convertTo24HourFormat(timeStr) {
             }
 
             var formData = new FormData(this);
-            formData.append('action', 'tf_tours_booking');
-            formData.append('_ajax_nonce', tf_params.nonce);
+            formData.append('action', 'tourfic_tours_booking');
+            formData.append('_ajax_nonce', tourficParams.nonce);
 
 
             // Tour Extra
             var tour_extra_total = [];
             var tour_extra_quantity = [];
 
-            /*
-            jQuery('.tour-extra-single input:checkbox:checked').each(function () {
-                tour_extra_total.push(jQuery(this).val());
+            $this.find('.tour-extra-single').each(function (e) {
+                let $extra = jQuery(this);
 
-                    if ($this.find('.tf_quantity-acrselection').hasClass('quantity-active')) {
-                        let qty = $this.find('input[name="extra-quantity"]').val();
+                if ($extra.find('input[name="tf-tour-extra"]').is(':checked')) {
+
+                    let tour_extras = $extra.find('input[name="tf-tour-extra"]').val();
+                    tour_extra_total.push(tour_extras);
+
+                    if ($extra.find('.tf_quantity-acrselection').hasClass('quantity-active')) {
+                        let qty = $extra.find('input[name="extra-quantity"]').val();
 
                         tour_extra_quantity.push(qty)
                     } else {
@@ -3196,39 +3475,19 @@ function convertTo24HourFormat(timeStr) {
                     }
                 }
             });
-            */
-
-            jQuery('.tour-extra-single').each(function(e) {
-                let $this = jQuery(this);
-
-                if($this.find('input[name="tf-tour-extra"]').is(':checked')){
-
-                   let tour_extras = $this.find('input[name="tf-tour-extra"]').val();
-                   tour_extra_total.push(tour_extras);
-
-                   if($this.find('.tf_quantity-acrselection').hasClass('quantity-active')){
-                       let qty = $this.find('input[name="extra-quantity"]').val();
-
-                       tour_extra_quantity.push(qty)
-                   }else{
-                    tour_extra_quantity.push(1)
-                   }
-               }
-           });
 
             formData.append('tour_extra', tour_extra_total);
             formData.append('tour_extra_quantity', tour_extra_quantity);
 
-            var selectedPackage = $('.tf-booking-content-package input[name="tf_package"]:checked').val();
+            var $selectedPackage = $this.find('.tf-booking-content-package input[name="tf_package"]:checked').first();
+            var selectedPackage = $selectedPackage.val();
             if (selectedPackage !== undefined) {
                 formData.append('selectedPackage', selectedPackage);
-                var $selectedDiv = $('#package-' + selectedPackage).closest('.tf-single-package');
-                var check_in_time = $selectedDiv.find('select[name=package_start_time] option').filter(':selected').val();
-                formData.append('check-in-time', check_in_time);
             }
+            $this.trigger('tourfic:tour-booking:form-data', [formData, $selectedPackage]);
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -3249,17 +3508,13 @@ function convertTo24HourFormat(timeStr) {
                 success: function (data) {
                     $this.unblock();
 
-                    var response = JSON.parse(data);
+                    var response = tfParseTourBookingResponse(data);
 
                     if (response.without_payment == 'false') {
                         if (response.status == 'error') {
                             $.fancybox.close();
                             $('#tour_room_details_loader').hide();
-                            if (response.errors) {
-                                response.errors.forEach(function (text) {
-                                    notyf.error(text);
-                                });
-                            }
+                            tfShowTourBookingErrors(response.errors);
 
                             return false;
                         } else {
@@ -3280,7 +3535,9 @@ function convertTo24HourFormat(timeStr) {
                     }
                 },
                 error: function (data) {
-                    console.log(data);
+                    $('#tour_room_details_loader').hide();
+                    const response = data && data.responseJSON ? data.responseJSON : tfParseTourBookingResponse(data && data.responseText ? data.responseText : '');
+                    tfShowTourBookingErrors(response.errors);
                 },
 
             });
@@ -3306,7 +3563,7 @@ function convertTo24HourFormat(timeStr) {
             e.stopPropagation();
             var id = $(this).attr("id");
             $(".tour-itinerary-sleep").each(function () {
-                var elementId = $(this).attr("id"); 
+                var elementId = $(this).attr("id");
                 if (id === elementId) {
                     $(this).fadeIn();
                 } else {
@@ -3314,8 +3571,8 @@ function convertTo24HourFormat(timeStr) {
                 }
             });
         });
-        
-    
+
+
         // Hide when clicking outside
         $(document).on("click", function (e) {
             if (!$(e.target).closest(".tour-itinerary-sleep, .ininerary-other-info li .fa-info-circle, .tf-itinerary-single-meta li .fa-info-circle").length) {
@@ -3408,27 +3665,27 @@ function convertTo24HourFormat(timeStr) {
                 submitBtn = form.find('button[type="submit"]'),
                 formData = new FormData(form[0]);
 
-            formData.append('action', 'tf_tour_search');
-            formData.append('_nonce', tf_params.nonce);
+            formData.append('action', 'tourfic_tour_search');
+            formData.append('_nonce', tourficParams.nonce);
 
             if (formData.get('from') == null || formData.get('to') == null) {
-                formData.append('from', tf_params.tf_tour_min_price);
-                formData.append('to', tf_params.tf_tour_max_price);
+                formData.append('from', tourficParams.tf_tour_min_price);
+                formData.append('to', tourficParams.tf_tour_max_price);
             }
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: formData,
                 contentType: false,
                 processData: false,
                 beforeSend: function () {
-                    form.css({'pointer-events': 'none'});
+                    form.css({ 'pointer-events': 'none' });
                     submitBtn.addClass('tf-btn-loading');
                 },
                 success: function (response) {
                     let obj = JSON.parse(response);
-                    form.css({'pointer-events': 'all'});
+                    form.css({ 'pointer-events': 'all' });
                     submitBtn.removeClass('tf-btn-loading');
                     if (obj.status === 'error') {
                         notyf.error(obj.message);
@@ -3450,25 +3707,25 @@ function convertTo24HourFormat(timeStr) {
             // Executes when some one click in the search form location
             inp.addEventListener("focus", function () {
                 // if (this.value == '' || !this.value) {
-                    closeAllLists();
-                    let a = document.createElement("DIV");
-                    a.setAttribute("id", this.id + "autocomplete-list");
-                    a.classList.add("autocomplete-items")
-                    this.parentNode.appendChild(a);
-                    for (const [key, value] of Object.entries(arr)) {
-                        let b = document.createElement("DIV");
-                        b.innerHTML = value;
-                        b.innerHTML += `<input type='hidden' value="${value}" data-slug='${key}'>`;
-                        b.addEventListener("click", function (e) {
-                            let source = this.getElementsByTagName("input")[0];
-                            inp.value = source.value;
-                            inp.closest('input').nextElementSibling.value = source.dataset.slug;
-                            setTimeout(() => {
-                                closeAllLists();
-                            },100);
-                        });
-                        a.appendChild(b);
-                    }
+                closeAllLists();
+                let a = document.createElement("DIV");
+                a.setAttribute("id", this.id + "autocomplete-list");
+                a.classList.add("autocomplete-items")
+                this.parentNode.appendChild(a);
+                for (const [key, value] of Object.entries(arr)) {
+                    let b = document.createElement("DIV");
+                    b.innerHTML = value;
+                    b.innerHTML += `<input type='hidden' value="${value}" data-slug='${key}'>`;
+                    b.addEventListener("click", function (e) {
+                        let source = this.getElementsByTagName("input")[0];
+                        inp.value = source.value;
+                        inp.closest('input').nextElementSibling.value = source.dataset.slug;
+                        setTimeout(() => {
+                            closeAllLists();
+                        }, 100);
+                    });
+                    a.appendChild(b);
+                }
                 // }
             })
 
@@ -3519,7 +3776,7 @@ function convertTo24HourFormat(timeStr) {
                     b = document.createElement("DIV");
                     /*make the matching letters bold:*/
 
-                    b.innerHTML += tf_params.no_found;
+                    b.innerHTML += tourficParams.no_found;
                     /*insert a input field that will hold the current array item's value:*/
                     b.innerHTML += "<input type='hidden' value=''>";
                     /*execute a function when someone clicks on the item value (DIV element):*/
@@ -3588,8 +3845,8 @@ function convertTo24HourFormat(timeStr) {
                 }
             }
 
-             // Close when clicking outside
-             $('body').on('click', function (event) {
+            // Close when clicking outside
+            $('body').on('click', function (event) {
                 if (!$(event.target).closest("#tf-destination").length) {
                     $("#tf-destinationautocomplete-list").hide();
                 }
@@ -3602,50 +3859,50 @@ function convertTo24HourFormat(timeStr) {
             var date = $(this).val();
             let post_id = $('input[name="post_id"]').val();
 
-            if( !date ){
+            if (!date) {
                 return;
             }
             var data = {
-                action: 'tf_tour_price_calculation',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_tour_price_calculation',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 date: date,
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
-                    if($('.tf-tour-booking-box')){
+                    if ($('.tf-tour-booking-box')) {
                         $('.tf-tour-booking-box').addClass('tf-box-loading');
                     }
-                    if($('.tf-search-date-wrapper')){
+                    if ($('.tf-search-date-wrapper')) {
                         $('.tf-search-date-wrapper').addClass('tf-box-loading');
                     }
                 },
                 success: function (response) {
-                    if(response){
-                        if(response.data.min_price){
+                    if (response) {
+                        if (response.data.min_price) {
                             $('.tf-tour-booking-box .tf-booking-price p').html(response.data.min_price);
                         }
-                        if($('.acr-adult-price') && response.data.adult){
+                        if ($('.acr-adult-price') && response.data.adult) {
                             $('.acr-adult-price').html(response.data.adult);
                         }
-                        if($('.acr-child-price') && response.data.child){
+                        if ($('.acr-child-price') && response.data.child) {
                             $('.acr-child-price').html(response.data.child);
                         }
-                        if($('.acr-infant-price') && response.data.infant){
+                        if ($('.acr-infant-price') && response.data.infant) {
                             $('.acr-infant-price').html(response.data.infant);
                         }
-                        if($('.tf-tour-booking-box')){
+                        if ($('.tf-tour-booking-box')) {
                             $('.tf-tour-booking-box').removeClass('tf-box-loading');
                         }
-                        if($('.tf-search-date-wrapper')){
+                        if ($('.tf-search-date-wrapper')) {
                             $('.tf-search-date-wrapper').removeClass('tf-box-loading');
                         }
-                        if($('.tf-max-capacity-count')){
-                            $('.tf-max-capacity-count').html(response.data.max_capacity); 
+                        if ($('.tf-max-capacity-count')) {
+                            $('.tf-max-capacity-count').html(response.data.max_capacity);
                         }
                     }
                 }
@@ -3733,7 +3990,7 @@ function convertTo24HourFormat(timeStr) {
             var tf_location = $(this).val();
             $("#tf-search-tour").val(tf_location);
         });
-    
+
         $('#ui-id-2 li').on("click", function (e) {
             var dest_name = $(this).attr("data-name");
             var dest_slug = $(this).attr("data-slug");
@@ -3752,7 +4009,7 @@ function convertTo24HourFormat(timeStr) {
 
         // Tour destination autocomplete
         var tour_destination_input = document.getElementById("tf-destination");
-        var tour_destinations = tf_params.tour_destinations;
+        var tour_destinations = tourficParams.tour_destinations;
         if (tour_destination_input) {
             tourfic_autocomplete(tour_destination_input, tour_destinations);
         }
@@ -3762,24 +4019,33 @@ function convertTo24HourFormat(timeStr) {
          */
         $(window).on("scroll", function () {
             var sticky = $('.tf-tour-booking-wrap'),
-                scroll = $(window).scrollTop(),
-                footer = $('footer');
-        
-            if (footer.length === 0) {
-                return; 
+                scroll = $(window).scrollTop();
+
+            if (sticky.length === 0) {
+                return;
             }
-        
-            var footerOffset = footer.offset().top,
-                windowHeight = $(window).height();
-        
-            if (scroll >= 800) {
-                if (scroll + windowHeight >= footerOffset) {
-                    sticky.removeClass('tf-tours-fixed'); 
+
+            let windowHeight = $(window).height();
+            let footer = $('footer');
+            let isBlockTheme = $('body').hasClass('wp-is-block-theme') || $('.wp-site-blocks').length > 0;
+
+            if (!isBlockTheme && footer.length > 0) {
+                let footerOffset = footer.offset().top;
+                if (scroll >= 800) {
+                    if (scroll + windowHeight >= footerOffset) {
+                        sticky.removeClass('tf-tours-fixed');
+                    } else {
+                        sticky.addClass('tf-tours-fixed');
+                    }
                 } else {
-                    sticky.addClass('tf-tours-fixed');
+                    sticky.removeClass('tf-tours-fixed');
                 }
             } else {
-                sticky.removeClass('tf-tours-fixed');
+                if (scroll >= 800) {
+                    sticky.addClass('tf-tours-fixed');
+                } else {
+                    sticky.removeClass('tf-tours-fixed');
+                }
             }
         });
 
@@ -3791,24 +4057,33 @@ function convertTo24HourFormat(timeStr) {
             $(window).on("scroll", function () {
                 let bookingBox = $('.tf-single-template__one .tf_tours_main_booking');
                 var sticky = $('.tf-single-template__one .tf_tours_bottom_booking .tf-bottom-booking-bar'),
-                    scroll = $(window).scrollTop(),
-                    footer = $('footer');
-            
-                if (footer.length === 0 || bookingBox.length === 0 || sticky.length === 0) {
-                    return; 
+                    scroll = $(window).scrollTop();
+
+                if (bookingBox.length === 0 || sticky.length === 0) {
+                    return;
                 }
                 let boxOffset = bookingBox.offset().top + bookingBox.outerHeight();
-                var footerOffset = footer.offset().top,
-                    windowHeight = $(window).height();
-            
-                if (scroll >= boxOffset) {
-                    if (scroll + windowHeight >= footerOffset) {
-                        sticky.removeClass('active'); 
+                let windowHeight = $(window).height();
+                let footer = $('footer');
+                let isBlockTheme = $('body').hasClass('wp-is-block-theme') || $('.wp-site-blocks').length > 0;
+
+                if (!isBlockTheme && footer.length > 0) {
+                    let footerOffset = footer.offset().top;
+                    if (scroll >= boxOffset) {
+                        if (scroll + windowHeight >= footerOffset) {
+                            sticky.removeClass('active');
+                        } else {
+                            sticky.addClass('active');
+                        }
                     } else {
-                        sticky.addClass('active');
+                        sticky.removeClass('active');
                     }
                 } else {
-                    sticky.removeClass('active');
+                    if (scroll >= boxOffset) {
+                        sticky.addClass('active');
+                    } else {
+                        sticky.removeClass('active');
+                    }
                 }
             });
         }
@@ -3820,24 +4095,33 @@ function convertTo24HourFormat(timeStr) {
             $(window).on("scroll", function () {
                 let bookingBox = $('.tf-single-template__two .tf_tours_main_booking');
                 var sticky = $('.tf-single-template__two .tf_tours_bottom_booking .tf-bottom-booking-bar'),
-                    scroll = $(window).scrollTop(),
-                    footer = $('footer');
-            
-                if (footer.length === 0) {
-                    return; 
+                    scroll = $(window).scrollTop();
+
+                if (bookingBox.length === 0) {
+                    return;
                 }
                 let boxOffset = bookingBox.offset().top + bookingBox.outerHeight();
-                var footerOffset = footer.offset().top,
-                    windowHeight = $(window).height();
-            
-                if (scroll >= boxOffset) {
-                    if (scroll + windowHeight >= footerOffset) {
-                        sticky.removeClass('active'); 
+                let windowHeight = $(window).height();
+                let footer = $('footer');
+                let isBlockTheme = $('body').hasClass('wp-is-block-theme') || $('.wp-site-blocks').length > 0;
+
+                if (!isBlockTheme && footer.length > 0) {
+                    let footerOffset = footer.offset().top;
+                    if (scroll >= boxOffset) {
+                        if (scroll + windowHeight >= footerOffset) {
+                            sticky.removeClass('active');
+                        } else {
+                            sticky.addClass('active');
+                        }
                     } else {
-                        sticky.addClass('active');
+                        sticky.removeClass('active');
                     }
                 } else {
-                    sticky.removeClass('active');
+                    if (scroll >= boxOffset) {
+                        sticky.addClass('active');
+                    } else {
+                        sticky.removeClass('active');
+                    }
                 }
             });
         }
@@ -3850,22 +4134,22 @@ function convertTo24HourFormat(timeStr) {
         });
 
         function applyResponsiveClass() {
-            if($('.tf-single-template__legacy .tf-tour-booking-wrap').length > 0){
+            if ($('.tf-single-template__legacy .tf-tour-booking-wrap').length > 0) {
                 if ($(window).width() <= 768) {
-                $('.tf-single-template__legacy .tf-tour-booking-wrap').addClass('tf-tours-fixed-default');
+                    $('.tf-single-template__legacy .tf-tour-booking-wrap').addClass('tf-tours-fixed-default');
                 } else {
-                $('.tf-single-template__legacy .tf-tour-booking-wrap').removeClass('tf-tours-fixed-default');
+                    $('.tf-single-template__legacy .tf-tour-booking-wrap').removeClass('tf-tours-fixed-default');
                 }
             }
-          }
-        
-          // Run on page load
-          applyResponsiveClass();
-        
-          // Run on window resize
-          $(window).resize(function () {
+        }
+
+        // Run on page load
+        applyResponsiveClass();
+
+        // Run on window resize
+        $(window).resize(function () {
             applyResponsiveClass();
-          });
+        });
 
         //Template 2 Mobile Booking Btn
         $('.tf-single-template__one .tf-booking-mobile-btn').on('click', function (e) {
@@ -3890,30 +4174,15 @@ function convertTo24HourFormat(timeStr) {
         });
 
         // First Day of Week
-        //const first_day_of_week = tf_params.tour_form_data.flatpickr_locale;
-
-        function populateTimeSelect(times) {
-            let timeSelect = $('select[name="check-in-time"]');
-            let timeSelectDiv = $(".check-in-time-div");
-            timeSelect.empty();
-
-            if (Object.keys(times).length > 0) {
-                timeSelect.append(`<option value="" selected hidden>${tf_params.tour_form_data.select_time_text}</option>`);
-                // Use the keys and values from the object to populate the options
-                $.each(times, function (key, value) {
-                    timeSelect.append(`<option value="${key}">${value}</option>`);
-                });
-                timeSelectDiv.css('display', 'flex');
-            } else timeSelectDiv.hide();
-        }
+        //const first_day_of_week = tourficParams.tour_form_data.flatpickr_locale;
 
         var tour_date_options = {
             enableTime: false,
             dateFormat: "Y/m/d",
             altInput: true,
-            altFormat: tf_params.tour_form_data.date_format,
+            altFormat: tourficParams.tour_form_data.date_format,
             locale: tf_flatpickr_locale(),
-            
+
             onReady: function (selectedDates, dateStr, instance) {
                 instance.element.value = tfNormalizeDateRange(dateStr);
                 instance.altInput.value = tfNormalizeDateRange(instance.altInput.value);
@@ -3924,104 +4193,64 @@ function convertTo24HourFormat(timeStr) {
                 instance.altInput.value = tfNormalizeDateRange(instance.altInput.value);
                 $(".tours-check-in-out").val(instance.altInput.value);
                 $('.tours-check-in-out[type="hidden"]').val(tfNormalizeDateRange(dateStr));
-                
-                // Initialize empty object for times
-                let times = {};
-                const selectedDate = selectedDates[0];
-                const timestamp = selectedDate.getTime();
 
-                const tourAvailability = tf_params.tour_form_data.tour_availability;
+                $(document).trigger('tourfic:tour-booking:date-change', [selectedDates, tourficParams.tour_form_data]);
 
-                for (const key in tourAvailability) {
-                    const availability = tourAvailability[key];
 
-                    if (availability.status !== 'available') continue;
-
-                    const from = new Date(availability.check_in.trim()).getTime();
-                    const to   = new Date(availability.check_out.trim()).getTime();
-
-                    if (timestamp >= from && timestamp <= to) {
-                        const allowedTime = availability.allowed_time?.time || [];
-                        if (Array.isArray(allowedTime)) {
-                            allowedTime.forEach((t) => {
-                                if (t && t.trim() !== '') {
-                                    times[t] = t;
-                                }
-                            });
-                        } else if (typeof allowedTime === 'object' && allowedTime !== null) {
-                            Object.values(allowedTime).forEach((t) => {
-                                if (t && t.trim() !== '') {
-                                    times[t] = t;
-                                }
-                            });
-                        }
-
-                        break; // stop after first match
-                    }
-                }
-
-                populateTimeSelect(times);
-
-                
-                if(tf_params.tour_form_data.tf_tour_selected_template === 'design-2') {
+                if (tourficParams.tour_form_data.tf_tour_selected_template === 'design-2') {
                     dateSetToFields(selectedDates, instance);
                 }
             },
 
         };
-        
-        
-        if (!tf_params.tour_form_data.is_all_unavailable && typeof tf_params.tour_form_data.tour_availability === 'object' && tf_params.tour_form_data.tour_availability && Object.keys(tf_params.tour_form_data.tour_availability).length > 0) {
+
+
+        if (!tourficParams.tour_form_data.is_all_unavailable && typeof tourficParams.tour_form_data.tour_availability === 'object' && tourficParams.tour_form_data.tour_availability && Object.keys(tourficParams.tour_form_data.tour_availability).length > 0) {
             tour_date_options.minDate = "today";
             tour_date_options.disableMobile = "true";
-            tour_date_options.enable = Object.entries(tf_params.tour_form_data.tour_availability)
-            .filter(([dateRange, data]) => data.status === "available")
-            .map(([dateRange, data]) => {
-                const [fromRaw, toRaw] = tfSplitDateRange(dateRange);
+            tour_date_options.enable = Object.entries(tourficParams.tour_form_data.tour_availability)
+                .filter(([dateRange, data]) => data.status === "available")
+                .map(([dateRange, data]) => {
+                    const [fromRaw, toRaw] = tfSplitDateRange(dateRange);
 
-                const today = new Date();
-                const formattedToday = today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate();
-                let fromDate = fromRaw;
+                    const today = new Date();
+                    const formattedToday = today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate();
+                    let fromDate = fromRaw;
 
-                return {
-                    from: fromDate,
-                    to: toRaw
-                };
-            });
-        }else{
+                    return {
+                        from: fromDate,
+                        to: toRaw
+                    };
+                });
+        } else {
             tour_date_options.minDate = "today";
         }
 
         tour_date_options.disable = [];
-        if (tf_params.tour_form_data.is_all_unavailable && typeof tf_params.tour_form_data.tour_availability === 'object' && tf_params.tour_form_data.tour_availability && Object.keys(tf_params.tour_form_data.tour_availability).length > 0) {
-            tour_date_options.disable = Object.entries(tf_params.tour_form_data.tour_availability)
-            .filter(([dateRange, data]) => data.status === "unavailable")
-            .map(([dateRange, data]) => {
-                const [fromRaw, toRaw] = tfSplitDateRange(dateRange);
+        if (tourficParams.tour_form_data.is_all_unavailable && typeof tourficParams.tour_form_data.tour_availability === 'object' && tourficParams.tour_form_data.tour_availability && Object.keys(tourficParams.tour_form_data.tour_availability).length > 0) {
+            tour_date_options.disable = Object.entries(tourficParams.tour_form_data.tour_availability)
+                .filter(([dateRange, data]) => data.status === "unavailable")
+                .map(([dateRange, data]) => {
+                    const [fromRaw, toRaw] = tfSplitDateRange(dateRange);
 
-                const today = new Date();
-                const formattedToday = today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate();
-                let fromDate = fromRaw;
+                    const today = new Date();
+                    const formattedToday = today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate();
+                    let fromDate = fromRaw;
 
-                return {
-                    from: fromDate,
-                    to: toRaw
-                };
-            });
+                    return {
+                        from: fromDate,
+                        to: toRaw
+                    };
+                });
         }
 
-        if (tf_params.tour_form_data.disable_same_day) {
+        if (tourficParams.tour_form_data.disable_same_day) {
             tour_date_options.disable.push("today");
         }
 
-        if(tf_params.tour_form_data.tf_tour_selected_template === 'design-1') {
+        if (tourficParams.tour_form_data.tf_tour_selected_template === 'design-1') {
             tour_date_options.disableMobile = "true";
             $(".tours-check-in-out").flatpickr(tour_date_options);
-
-            $("select[name='check-in-time']").on("change", function () {
-                var selectedTime = $(this).val();
-                $("select[name='check-in-time']").not(this).val(selectedTime);
-            });
 
             $(".acr-select input[type='number']").on("change", function () {
                 var inputName = $(this).attr("name");
@@ -4032,10 +4261,10 @@ function convertTo24HourFormat(timeStr) {
             });
         }
 
-        if(tf_params.tour_form_data.tf_tour_selected_template === 'design-2') {
+        if (tourficParams.tour_form_data.tf_tour_selected_template === 'design-2') {
             tour_date_options.disableMobile = "true";
             $(".tours-check-in-out").flatpickr(tour_date_options);
-            if(tour_date_options.defaultDate){
+            if (tour_date_options.defaultDate) {
                 const monthNames = [
                     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
@@ -4051,17 +4280,12 @@ function convertTo24HourFormat(timeStr) {
                         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
                     ];
                     const endDate = selectedDates.length === 2 ? selectedDates[1] : selectedDates[0];
-                    if(endDate){
+                    if (endDate) {
                         $(".tf-single-template__two .tf-bottom-booking-bar .tf-booking-form-checkinout span.tf-booking-date").html(endDate.getDate());
                         $(".tf-single-template__two .tf-bottom-booking-bar .tf-booking-form-checkinout span.tf-booking-month span").html(monthNames[endDate.getMonth()]);
                     }
                 }
             }
-
-            $("select[name='check-in-time']").on("change", function () {
-                var selectedTime = $(this).val();
-                $("select[name='check-in-time']").not(this).val(selectedTime);
-            });
 
             $(".acr-select input[type='tel']").on("change", function () {
                 var inputName = $(this).attr("name");
@@ -4072,7 +4296,7 @@ function convertTo24HourFormat(timeStr) {
             });
         }
 
-        if(tf_params.tour_form_data.tf_tour_selected_template === 'default') {
+        if (tourficParams.tour_form_data.tf_tour_selected_template === 'default') {
             tour_date_options.disableMobile = "true";
             $("#check-in-out-date").flatpickr(tour_date_options);
         }
@@ -4090,15 +4314,15 @@ function convertTo24HourFormat(timeStr) {
         });
 
         if ($('#tour-location').length) {
-            const map = L.map('tour-location').setView([tf_params.tour_form_data.location_latitude, tf_params.tour_form_data.location_longitude], tf_params.tour_form_data.location_zoom);
-            
+            const map = L.map('tour-location').setView([tourficParams.tour_form_data.location_latitude, tourficParams.tour_form_data.location_longitude], tourficParams.tour_form_data.location_zoom);
+
             const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">' + tf_params.open_street_map_text + '</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + tourficParams.open_street_map_text + '</a>'
             }).addTo(map);
 
-            const marker = L.marker([tf_params.tour_form_data.location_latitude, tf_params.tour_form_data.location_longitude], {alt: tf_params.tour_form_data.location}).addTo(map)
-                .bindPopup(tf_params.tour_form_data.location);
+            const marker = L.marker([tourficParams.tour_form_data.location_latitude, tourficParams.tour_form_data.location_longitude], { alt: tourficParams.tour_form_data.location }).addTo(map)
+                .bindPopup(tourficParams.tour_form_data.location);
         }
 
     });
@@ -4112,10 +4336,39 @@ function convertTo24HourFormat(timeStr) {
 (function ($, win) {
     $(document).ready(function () {
 
+        const publicSearchFormSelector =
+            'form.tf_booking-widget-design-2, ' +
+            'form.tf-archive-search-box-wrapper, ' +
+            'form.tf_booking-widget, ' +
+            'form.tf_archive_search_result, ' +
+            'form.tf-archive-ordering, ' +
+            'form.tf-booking-form, ' +
+            'form.tf-apartment-side-booking';
+        const $publicSearchForms = $(publicSearchFormSelector);
+
+        const addPublicSearchNonce = function (form) {
+            const $form = $(form);
+            if (!$form.find('input[name="tourfic_search_nonce"]').length) {
+                $('<input>', {
+                    type: 'hidden',
+                    name: 'tourfic_search_nonce',
+                    value: tourficParams.search_nonce
+                }).appendTo($form);
+            }
+        };
+
+        $publicSearchForms.each(function () {
+            addPublicSearchNonce(this);
+        });
+
+        $(document).on('submit', publicSearchFormSelector, function () {
+            addPublicSearchNonce(this);
+        });
+
         // override the default required message
         if ($.validator && $.validator.messages) {
             $.extend($.validator.messages, {
-                required: tf_params.required
+                required: tourficParams.required
             });
         }
 
@@ -4148,8 +4401,8 @@ function convertTo24HourFormat(timeStr) {
         }
         
         // Add the classes to the body element
-        if (tf_params.body_classes && tf_params.body_classes.length > 0) {
-            $.each(tf_params.body_classes, function(index, className) {
+        if (tourficParams.body_classes && tourficParams.body_classes.length > 0) {
+            $.each(tourficParams.body_classes, function(index, className) {
                 $('body').addClass(className);
             });
         }
@@ -4173,10 +4426,10 @@ function convertTo24HourFormat(timeStr) {
             // if( post_type == 'tf_hotel' || post_type == 'tf_tours' || post_type == 'tf_apartment' || post_type == 'tf_carrental' || post_type == 'tf_room' ){
                 $.ajax({
                     type: 'POST',
-                    url: tf_params.ajax_url,
+                    url: tourficParams.ajax_url,
                     data: {
-                        action: 'tf_get_min_max_price',
-                        _nonce: tf_params.nonce,
+                        action: 'tourfic_get_min_max_price',
+                        _nonce: tourficParams.nonce,
                         post_type: post_type
                     },
                     success: function (response) {
@@ -4231,7 +4484,7 @@ function convertTo24HourFormat(timeStr) {
                                 }
 
                                 // Store in global variable or object
-                                window.tf_price_ranges = {
+                                window.tourficPriceRanges = {
                                     min: parseInt(response.data?.tf_tours?.min),
                                     max: parseInt(response.data?.tf_tours?.max)
                                 };
@@ -4286,7 +4539,7 @@ function convertTo24HourFormat(timeStr) {
                                 }
 
                                 // Store in global variable or object
-                                window.tf_price_ranges = {
+                                window.tourficPriceRanges = {
                                     min: parseInt(response.data?.tf_hotel?.min),
                                     max: parseInt(response.data?.tf_hotel?.max)
                                 };
@@ -4335,7 +4588,7 @@ function convertTo24HourFormat(timeStr) {
                                 }
 
                                 // Store in global variable or object
-                                window.tf_price_ranges = {
+                                window.tourficPriceRanges = {
                                     min: parseInt(response.data?.tf_apartment?.min),
                                     max: parseInt(response.data?.tf_apartment?.max)
                                 };
@@ -4366,7 +4619,7 @@ function convertTo24HourFormat(timeStr) {
                                 }
 
                                 // Store in global variable or object
-                                window.tf_price_ranges = {
+                                window.tourficPriceRanges = {
                                     min: parseInt(response.data?.tf_carrental?.min),
                                     max: parseInt(response.data?.tf_carrental?.max)
                                 };
@@ -4394,8 +4647,8 @@ function convertTo24HourFormat(timeStr) {
                                 if ( parseInt( response.data?.tf_carrental?.min_seat ) != 0 && parseInt( response.data?.tf_carrental?.max_seat ) != 0) {
                                     $('.tf-car-result-seat-range').alRangeSlider(tf_car_search_seat_range);
                                 }
-                                window.tf_price_ranges = {
-                                    ...window.tf_price_ranges,
+                                window.tourficPriceRanges = {
+                                    ...window.tourficPriceRanges,
                                     min_seat: parseInt(response.data?.tf_carrental?.min_seat),
                                     max_seat: parseInt(response.data?.tf_carrental?.max_seat)
                                 }
@@ -4451,7 +4704,7 @@ function convertTo24HourFormat(timeStr) {
                                 }
 
                                 // Store in global variable or object
-                                window.tf_price_ranges = {
+                                window.tourficPriceRanges = {
                                     min: parseInt(response.data?.tf_room?.min),
                                     max: parseInt(response.data?.tf_room?.max)
                                 };
@@ -4538,8 +4791,8 @@ function convertTo24HourFormat(timeStr) {
             let builderSettings = $('#tf-builder-settings').text();
             
             var formData = new FormData();
-            formData.append('action', 'tf_trigger_filter');
-            formData.append('_nonce', tf_params.nonce);
+            formData.append('action', 'tourfic_trigger_filter');
+            formData.append('_nonce', tourficParams.nonce);
             formData.append('type', posttype);
             formData.append('page', page);
             formData.append('dest', dest);
@@ -4608,7 +4861,7 @@ function convertTo24HourFormat(timeStr) {
             //formData.append('pagination_url', pagination_url);
             filter_xhr = $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -4666,7 +4919,7 @@ function convertTo24HourFormat(timeStr) {
 
                     // @KK show notice in every success request
                     if(!mapCoordinates.length) {
-                        notyf.success(tf_params.ajax_result_success);
+                        notyf.success(tourficParams.ajax_result_success);
                     }
                 },
                 error: function (data) {
@@ -4720,11 +4973,11 @@ function convertTo24HourFormat(timeStr) {
             var posttype = $('.tf-post-type').val();
 
 
-            if ($.trim(checkin) === '' && tf_params.date_hotel_search && posttype === 'tf_hotel') {
+            if ($.trim(checkin) === '' && tourficParams.date_hotel_search && posttype === 'tf_hotel') {
 
                 if ($('#tf-required').length === 0) {
                     if($('.tf_booking-dates .tf_label-row').length === 1){
-                        $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required" style="color:white;"><b>' + tf_params.field_required + '</b></span>');
+                        $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required" style="color:white;"><b>' + tourficParams.field_required + '</b></span>');
                     }else{
                         $("#check-in-out-date").trigger("click");
                     }
@@ -4732,11 +4985,11 @@ function convertTo24HourFormat(timeStr) {
                 return;
             }
 
-            if ($.trim(checkin) === '' && tf_params.date_tour_search && posttype === 'tf_tours') {
+            if ($.trim(checkin) === '' && tourficParams.date_tour_search && posttype === 'tf_tours') {
 
                 if ($('#tf-required').length === 0) {
                     if($('.tf_booking-dates .tf_label-row').length === 1){
-                        $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required" style="color:white;"><b>' + tf_params.field_required + '</b></span>');
+                        $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required" style="color:white;"><b>' + tourficParams.field_required + '</b></span>');
                     }else{
                         $("#check-in-out-date").trigger("click");
                     }
@@ -4744,11 +4997,11 @@ function convertTo24HourFormat(timeStr) {
                 return;
             }
 
-            if ($.trim(checkin) === '' && tf_params.date_apartment_search && posttype === 'tf_apartment') {
+            if ($.trim(checkin) === '' && tourficParams.date_apartment_search && posttype === 'tf_apartment') {
 
                 if ($('#tf-required').length === 0) {
                     if($('.tf_booking-dates .tf_label-row').length === 1){
-                        $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required" style="color:white;"><b>' + tf_params.field_required + '</b></span>');
+                        $('.tf_booking-dates .tf_label-row').append('<span id="tf-required" class="required" style="color:white;"><b>' + tourficParams.field_required + '</b></span>');
                     }else{
                         $("#check-in-out-date").trigger("click");
                     }
@@ -4770,36 +5023,36 @@ function convertTo24HourFormat(timeStr) {
             // Reset price sliders
             if ($('.tf-hotel-filter-range').length > 0) {
                 $('.tf-hotel-filter-range').alRangeSlider('update', {
-                    values: { from: window.tf_price_ranges.min, to: window.tf_price_ranges.max },
+                    values: { from: window.tourficPriceRanges.min, to: window.tourficPriceRanges.max },
                 });
             }
             if ($('.tf-hotel-result-price-range').length > 0) {
                 $('.tf-hotel-result-price-range').alRangeSlider('update', {
-                    values: { from: window.tf_price_ranges.min, to: window.tf_price_ranges.max },
+                    values: { from: window.tourficPriceRanges.min, to: window.tourficPriceRanges.max },
                 });
             }
 
             if ($('.tf-tour-filter-range').length > 0) {
                 $('.tf-tour-filter-range').alRangeSlider('update', {
-                    values: { from: window.tf_price_ranges.min, to: window.tf_price_ranges.max },
+                    values: { from: window.tourficPriceRanges.min, to: window.tourficPriceRanges.max },
                 });
             }
 
             if ($('.tf-apartment-filter-range').length > 0) {
                 $('.tf-apartment-filter-range').alRangeSlider('update', {
-                    values: { from: window.tf_price_ranges.min, to: window.tf_price_ranges.max },
+                    values: { from: window.tourficPriceRanges.min, to: window.tourficPriceRanges.max },
                 });
             }
 
             if ($('.tf-car-result-price-range').length > 0) {
                 $('.tf-car-result-price-range').alRangeSlider('update', {
-                    values: { from: window.tf_price_ranges.min, to: window.tf_price_ranges.max },
+                    values: { from: window.tourficPriceRanges.min, to: window.tourficPriceRanges.max },
                 });
             }
 
             if ($('.tf-car-result-seat-range').length > 0) {
                 $('.tf-car-result-seat-range').alRangeSlider('update', {
-                    values: { from: window.tf_price_ranges.min_seat, to: window.tf_price_ranges.max_seat },
+                    values: { from: window.tourficPriceRanges.min_seat, to: window.tourficPriceRanges.max_seat },
                 });
             }
             
@@ -4830,14 +5083,14 @@ function convertTo24HourFormat(timeStr) {
             let $this = $(this);
             $this.addClass('tf-btn-loading');
 
-            if(tf_params.location_car_search){
+            if(tourficParams.location_car_search){
                 let same_location = $('input[name="same_location"]:checked').val();
                 if('on'==same_location){
                     if ($.trim($('#tf_pickup_location').val()) == '') {
                         if ($('#tf-required').length === 0) {
                             if($('.tf-driver-location').length === 1){
                                 $('.tf-driver-location').append(
-                                    '<span id="tf-required" class="required"><b>' + tf_params.car_location_required_msg + '</b></span>'
+                                    '<span id="tf-required" class="required"><b>' + tourficParams.car_location_required_msg + '</b></span>'
                                 );
                             }else{
                                 $("#tf_pickup_location").trigger("click");
@@ -4854,7 +5107,7 @@ function convertTo24HourFormat(timeStr) {
                     if ($.trim($('#tf_pickup_location').val()) == '' || $.trim($('#tf_dropoff_location').val()) == '') {
                         if ($('#tf-required').length === 0) {
                             if($('.tf-driver-location').length === 1){
-                                $('.tf-driver-location').append('<span id="tf-required" class="required"><b>' + tf_params.car_location_required_msg + '</b></span>');
+                                $('.tf-driver-location').append('<span id="tf-required" class="required"><b>' + tourficParams.car_location_required_msg + '</b></span>');
                             }else{
                                 $("#tf_pickup_location").trigger("click");
                             }
@@ -4871,11 +5124,11 @@ function convertTo24HourFormat(timeStr) {
 
             }
 
-            if(tf_params.date_car_search){
+            if(tourficParams.date_car_search){
                 if ($.trim($('.tf_pickup_date').val()) == '' || $.trim($('.tf_dropoff_date').val()) == '') {
                     if ($('#tf-required').length === 0) {
                         if($('.tf-driver-location').length === 1){
-                            $('.tf-driver-location').append('<span id="tf-required" class="required"><b>' + tf_params.car_date_required_msg + '</b></span>');
+                            $('.tf-driver-location').append('<span id="tf-required" class="required"><b>' + tourficParams.car_date_required_msg + '</b></span>');
                         }else{
                             $(".tf_pickup_date").trigger("click");
                         }
@@ -5163,10 +5416,10 @@ function convertTo24HourFormat(timeStr) {
                 let ids = userLists.map(e => e.post);
                 let data = {
                     nonce: $(element).data('nonce'),
-                    action: 'tf_generate_table',
+                    action: 'tourfic_generate_table',
                     ids
                 }
-                $.post(tf_params.ajax_url, data,
+                $.post(tourficParams.ajax_url, data,
                     function (data) {
                         if (data.success) {
                             $(element).html(data.data);
@@ -5185,7 +5438,7 @@ function convertTo24HourFormat(timeStr) {
             if (index >= 0) {
                 userLists.splice(index, 1)
                 localStorage.setItem(wishKey, JSON.stringify(userLists));
-                if (tf_params.single != '1') getAllWish()
+                if (tourficParams.single != '1') getAllWish()
                 return true;
             } else return false;
 
@@ -5258,15 +5511,15 @@ function convertTo24HourFormat(timeStr) {
 
             /* For logged in user */
             if ($('body').hasClass('logged-in')) {
-                data.action = 'tf_add_to_wishlists';
+                data.action = 'tourfic_add_to_wishlists';
                 data.nonce = targetNode.data('nonce');
                 $.ajax({
                     type: "post",
-                    url: tf_params.ajax_url,
+                    url: tourficParams.ajax_url,
                     data: data,
                     beforeSend: function (data) {
                         window.wishlistNotification = notyf.success({
-                            message: tf_params.wishlist_add
+                            message: tourficParams.wishlist_add
                         });
                     },
                     success: function (response) {
@@ -5288,7 +5541,7 @@ function convertTo24HourFormat(timeStr) {
                 /* For guest */
                 if (addWish(data) === true) {
                     window.wishlistNotification = notyf.success({
-                        message: tf_params.wishlist_add
+                        message: tourficParams.wishlist_add
                     });
                     wishIconFill(targetNode);
                     
@@ -5297,10 +5550,10 @@ function convertTo24HourFormat(timeStr) {
                             notyf.dismiss(window.wishlistNotification);
                         }
                         notyf.success({
-                            message: tf_params.wishlist_add_success || 'Added to wishlist successfully'
+                            message: tourficParams.wishlist_add_success || 'Added to wishlist successfully'
                         });
                     }, 1000);
-                } else notyf.error(tf_params.wishlist_add_error);
+                } else notyf.error(tourficParams.wishlist_add_error);
 
             }
 
@@ -5319,15 +5572,15 @@ function convertTo24HourFormat(timeStr) {
             if ($('body').hasClass('logged-in')) {
                 let tableNode = targetNode.closest('table');
                 let type = tableNode.data('type');
-                let data = {id, action: 'tf_remove_wishlist', type, nonce: targetNode.data('nonce')}
-                $.get(tf_params.ajax_url, data,
+                let data = {id, action: 'tourfic_remove_wishlist', type, nonce: targetNode.data('nonce')}
+                $.get(tourficParams.ajax_url, data,
                     function (data) {
                         if (data.success) {
-                            if (tf_params.single != '1') {
+                            if (tourficParams.single != '1') {
                                 tableNode.closest('.tf-wishlists').html(data.data);
                             }
                             wishIcon(targetNode);
-                            notyf.success(tf_params.wishlist_removed);
+                            notyf.success(tourficParams.wishlist_removed);
                         }
                     }
                 );
@@ -5336,9 +5589,9 @@ function convertTo24HourFormat(timeStr) {
                 /* For guest */
                 if (removeWish(id) == true) {
                     wishIcon(targetNode);
-                    notyf.success(tf_params.wishlist_removed);
+                    notyf.success(tourficParams.wishlist_removed);
                 } else {
-                    notyf.error(tf_params.wishlist_remove_error);
+                    notyf.error(tourficParams.wishlist_remove_error);
                 }
             }
 
@@ -5423,7 +5676,7 @@ function convertTo24HourFormat(timeStr) {
                     b = document.createElement("DIV");
                     /*make the matching letters bold:*/
 
-                    b.innerHTML += tf_params.no_found;
+                    b.innerHTML += tourficParams.no_found;
                     /*insert a input field that will hold the current array item's value:*/
                     b.innerHTML += "<input type='hidden' value=''>";
                     /*execute a function when someone clicks on the item value (DIV element):*/
@@ -5518,9 +5771,160 @@ function convertTo24HourFormat(timeStr) {
         /**
          * Number/text change horizontal search form
          */
+        function tfIsHotelExtraQuantityControl($element) {
+            return $element.closest('.tf-single-hotel-service').closest('.tf-hotel-withoutpayment-booking, .tf-room-booking-popup').length > 0;
+        }
+
+        function tfGetTourPackageMaxPeople($package) {
+            const maxPeople = parseInt($package.attr('data-package-max-person') || '0', 10);
+            return Number.isNaN(maxPeople) ? 0 : maxPeople;
+        }
+
+        function tfGetTourPackageRemainingCapacity($package) {
+            if ($package.attr('data-package-capacity-limited') !== '1') {
+                return null;
+            }
+
+            const remainingCapacity = parseInt($package.attr('data-package-remaining-capacity') || '0', 10);
+            return Number.isNaN(remainingCapacity) ? 0 : Math.max(0, remainingCapacity);
+        }
+
+        function tfGetTourPackagePeopleTotal($package) {
+            let totalPeople = 0;
+            $package.find('input[name="adults"], input[name="childrens"], input[name="infants"]').each(function () {
+                const count = parseInt($(this).val() || '0', 10);
+                totalPeople += Number.isNaN(count) ? 0 : count;
+            });
+
+            return totalPeople;
+        }
+
+        function tfGetTourPackageAdultChildTotal($package) {
+            let totalPeople = 0;
+            $package.find('input[name="adults"], input[name="childrens"]').each(function () {
+                const count = parseInt($(this).val() || '0', 10);
+                totalPeople += Number.isNaN(count) ? 0 : count;
+            });
+
+            return totalPeople;
+        }
+
+        function tfTourPackageInputUsesCapacity($input) {
+            return $input.is('input[name="adults"], input[name="childrens"]');
+        }
+
+        function tfGetTourPackageLimitReason($package, $input) {
+            const maxPeople = tfGetTourPackageMaxPeople($package);
+            if (maxPeople && tfGetTourPackagePeopleTotal($package) >= maxPeople) {
+                return 'package';
+            }
+
+            const remainingCapacity = tfGetTourPackageRemainingCapacity($package);
+            if (
+                remainingCapacity !== null &&
+                tfTourPackageInputUsesCapacity($input) &&
+                tfGetTourPackageAdultChildTotal($package) >= remainingCapacity
+            ) {
+                return 'capacity';
+            }
+
+            return '';
+        }
+
+        function tfRefreshTourPackageLimitControls($package) {
+            if (!$package.length) {
+                return;
+            }
+
+            const maxPeople = tfGetTourPackageMaxPeople($package);
+            const totalPeople = tfGetTourPackagePeopleTotal($package);
+            const remainingCapacity = tfGetTourPackageRemainingCapacity($package);
+            const adultChildTotal = tfGetTourPackageAdultChildTotal($package);
+
+            $package.find('.tf-single-person input[type="number"]').each(function () {
+                const $input = $(this);
+                const currentValue = parseInt($input.val() || '0', 10);
+                const individualMax = parseInt($input.attr('data-max') || $input.attr('max') || '0', 10);
+                const packageReached = maxPeople > 0 && totalPeople >= maxPeople;
+                const capacityReached = remainingCapacity !== null && tfTourPackageInputUsesCapacity($input) && adultChildTotal >= remainingCapacity;
+                const individualReached = individualMax > 0 && !Number.isNaN(currentValue) && currentValue >= individualMax;
+
+                $input.siblings('.acr-inc').toggleClass('disable', packageReached || capacityReached || individualReached);
+            });
+        }
+
+        function tfReduceTourPackageValues($inputs, $preferredInput, overflow) {
+            const orderedInputs = [];
+            if ($preferredInput && $preferredInput.length && $inputs.is($preferredInput)) {
+                orderedInputs.push($preferredInput.get(0));
+            }
+            $inputs.each(function () {
+                if (!orderedInputs.includes(this)) {
+                    orderedInputs.push(this);
+                }
+            });
+
+            orderedInputs.some(function (input) {
+                if (overflow <= 0) {
+                    return true;
+                }
+
+                const $input = $(input);
+                const currentValue = Math.max(0, parseInt($input.val() || '0', 10) || 0);
+                const reduction = Math.min(currentValue, overflow);
+                $input.val(currentValue - reduction);
+                overflow -= reduction;
+
+                return overflow <= 0;
+            });
+        }
+
+        function tfClampTourPackagePeople($input) {
+            const $package = $input.closest('.tf-single-package');
+            const maxPeople = tfGetTourPackageMaxPeople($package);
+            if (!$package.length) {
+                return;
+            }
+
+            const totalPeople = tfGetTourPackagePeopleTotal($package);
+            if (maxPeople && totalPeople > maxPeople) {
+                tfReduceTourPackageValues(
+                    $package.find('input[name="adults"], input[name="childrens"], input[name="infants"]'),
+                    $input,
+                    totalPeople - maxPeople
+                );
+            }
+
+            const remainingCapacity = tfGetTourPackageRemainingCapacity($package);
+            const adultChildTotal = tfGetTourPackageAdultChildTotal($package);
+            if (remainingCapacity !== null && adultChildTotal > remainingCapacity) {
+                const $capacityInputs = $package.find('input[name="adults"], input[name="childrens"]');
+                const $preferredCapacityInput = tfTourPackageInputUsesCapacity($input) ? $input : $capacityInputs.last();
+                tfReduceTourPackageValues($capacityInputs, $preferredCapacityInput, adultChildTotal - remainingCapacity);
+            }
+
+            tfRefreshTourPackageLimitControls($package);
+        }
+
         // Number Increment
         $('.acr-inc, .quanity-acr-inc').on('click', function (e) {
+            if (tfIsHotelExtraQuantityControl($(this))) {
+                return;
+            }
+
             var input = $(this).parent().find('input');
+            var $package = input.closest('.tf-single-package');
+            var packageLimitReason = tfGetTourPackageLimitReason($package, input);
+            if (
+                $(this).hasClass('acr-inc') &&
+                $package.length &&
+                packageLimitReason
+            ) {
+                $(this).addClass('disable');
+                input.blur();
+                return;
+            }
+
             var max = input.attr('max') ? input.attr('max') : 999;
             if(input.attr('data-max')){
                 max = input.attr('data-max');
@@ -5539,12 +5943,16 @@ function convertTo24HourFormat(timeStr) {
             }else{
                 $(this).parent().find('.acr-dec').removeClass('disable');
             }
+            tfClampTourPackagePeople(input);
             // input focus disable
             input.blur();
         });
 
         // Number Decrement
         $('.acr-dec, .quanity-acr-dec').on('click', function (e) {
+            if (tfIsHotelExtraQuantityControl($(this))) {
+                return;
+            }
 
             var input = $(this).parent().find('input');
             var min = input.attr('min') ? input.attr('min') : 0;
@@ -5564,6 +5972,11 @@ function convertTo24HourFormat(timeStr) {
             }else{
                 $(this).parent().find('.acr-inc').removeClass('disable');
             }
+            tfRefreshTourPackageLimitControls(input.closest('.tf-single-package'));
+        });
+
+        $(document).on('change', '.tf-single-package input[type="number"]', function () {
+            tfClampTourPackagePeople($(this));
         });
 
         // Adults change trigger
@@ -5572,9 +5985,9 @@ function convertTo24HourFormat(timeStr) {
             let thisVal = thisEml.val();
 
             if (thisVal > 1) {
-                $('.tf_selectperson-wrap').find('.adults-text').text(thisVal + " " + tf_params.adult + 's');
+                $('.tf_selectperson-wrap').find('.adults-text').text(thisVal + " " + tourficParams.adult + 's');
             } else {
-                $('.tf_selectperson-wrap').find('.adults-text').text(thisVal + " " + tf_params.adult);
+                $('.tf_selectperson-wrap').find('.adults-text').text(thisVal + " " + tourficParams.adult);
             }
 
         });
@@ -5585,9 +5998,9 @@ function convertTo24HourFormat(timeStr) {
             let thisVal = thisEml.val();
 
             if (thisVal > 1) {
-                $('.tf_selectperson-wrap').find('.child-text').text(thisVal + " " + tf_params.children);
+                $('.tf_selectperson-wrap').find('.child-text').text(thisVal + " " + tourficParams.children);
             } else {
-                $('.tf_selectperson-wrap').find('.child-text').text(thisVal + " " + tf_params.children);
+                $('.tf_selectperson-wrap').find('.child-text').text(thisVal + " " + tourficParams.children);
             }
 
         });
@@ -5598,9 +6011,9 @@ function convertTo24HourFormat(timeStr) {
             let thisVal = thisEml.val();
 
             if (thisVal > 1) {
-                $('.tf_selectperson-wrap').find('.infant-text').text(thisVal + " " + tf_params.infant);
+                $('.tf_selectperson-wrap').find('.infant-text').text(thisVal + " " + tourficParams.infant);
             } else {
-                $('.tf_selectperson-wrap').find('.infant-text').text(thisVal + " " + tf_params.infant);
+                $('.tf_selectperson-wrap').find('.infant-text').text(thisVal + " " + tourficParams.infant);
             }
 
         });
@@ -5695,9 +6108,9 @@ function convertTo24HourFormat(timeStr) {
             let thisVal = thisEml.val();
 
             if (thisVal > 1) {
-                thisEml.closest('.tf_selectperson-wrap').find('.room-text').text(thisVal + " " + tf_params.room);
+                thisEml.closest('.tf_selectperson-wrap').find('.room-text').text(thisVal + " " + tourficParams.room);
             } else {
-                thisEml.closest('.tf_selectperson-wrap').find('.room-text').text(thisVal + " " + tf_params.room);
+                thisEml.closest('.tf_selectperson-wrap').find('.room-text').text(thisVal + " " + tourficParams.room);
             }
         });
 
@@ -5728,11 +6141,11 @@ function convertTo24HourFormat(timeStr) {
             var $this = $(this);
 
             var formData = new FormData(this);
-            formData.append('action', 'tf_ask_question');
+            formData.append('action', 'tourfic_ask_question');
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -5745,7 +6158,7 @@ function convertTo24HourFormat(timeStr) {
                         }
                     });
 
-                    $this.find('.response').html(tf_params.sending_ques);
+                    $this.find('.response').html(tourficParams.sending_ques);
                 },
                 complete: function (data) {
                     $this.unblock();
@@ -6082,10 +6495,10 @@ function convertTo24HourFormat(timeStr) {
 
             $.ajax({
                 type: 'POST',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: {
-                    action: 'tf_checkout_cart_item_remove',
-                    _nonce: tf_params.nonce,
+                    action: 'tourfic_checkout_cart_item_remove',
+                    _nonce: tourficParams.nonce,
                     cart_item_key: cart_item_key,
                 },
                 beforeSend: function () {
@@ -6107,7 +6520,7 @@ function convertTo24HourFormat(timeStr) {
         */
         let tf_hasErrorsFlag = false;
         let tf_firstErrorElement = null; // track the first error field
-        const tfTravelerCompliance = tf_params.traveler_compliance || {};
+        const tfTravelerCompliance = tourficParams.traveler_compliance || {};
         const tfTourDateFieldSelector = 'input[name="check-in-out-date"], #check-in-out-date, input.tours-check-in-out';
         const tfResolveTourBookingForm = ($context = null) => {
             const $source = $context && $context.length ? $context : $();
@@ -6145,10 +6558,16 @@ function convertTo24HourFormat(timeStr) {
 
         const tfResolveTourPopup = ($context = null) => {
             const $form = tfResolveTourBookingForm($context);
-            let $popup = $form.find('.tf-withoutpayment-booking').first();
+            let $popup = $context && $context.length ? $context.closest('.tf-withoutpayment-booking').first() : $();
 
-            if (!$popup.length && $context && $context.length) {
-                $popup = $context.closest('.tf-withoutpayment-booking').first();
+            if (!$popup.length) {
+                $popup = $form.find('.tf-withoutpayment-booking.show').first();
+            }
+            if (!$popup.length) {
+                $popup = $form.find('.tf-withoutpayment-booking').first();
+            }
+            if (!$popup.length) {
+                $popup = $('.tf-withoutpayment-booking.show').first();
             }
             if (!$popup.length) {
                 $popup = $('.tf-withoutpayment-booking').first();
@@ -6158,17 +6577,33 @@ function convertTo24HourFormat(timeStr) {
         };
 
         const tfResolveTourPackageList = ($context = null) => {
+            const $popup = tfResolveTourPopup($context);
+            if ($popup.length) {
+                const $packages = $popup.find('.tf-booking-content-package .tf-single-package');
+                if ($packages.length) {
+                    return $packages;
+                }
+            }
+
             const $form = tfResolveTourBookingForm($context);
 
             return $form.find('.tf-booking-content-package .tf-single-package');
         };
 
         const tfResolveSelectedTourPackage = ($context = null) => {
-            const $form = tfResolveTourBookingForm($context);
-            const $selectedPackage = $form.find('.tf-booking-content-package input[name="tf_package"]:checked').first();
+            const $source = $context && $context.length ? $context : $();
+            let $selectedPackage = $source.closest('.tf-single-package');
+
+            if ($selectedPackage.length && $selectedPackage.find('input[name="tf_package"]:checked').length) {
+                return $selectedPackage;
+            }
+
+            const $packages = tfResolveTourPackageList($context);
+            $selectedPackage = $packages.find('input[name="tf_package"]:checked').first().closest('.tf-single-package');
 
             return $selectedPackage.length ? $selectedPackage.closest('.tf-single-package') : $();
         };
+
 
         const tfGetTourBookingState = ($context = null) => {
             const $form = tfResolveTourBookingForm($context);
@@ -6176,8 +6611,7 @@ function convertTo24HourFormat(timeStr) {
             let adults = parseInt($form.find('input[name="adults"], #adults').first().val() || '0', 10);
             let children = parseInt($form.find('input[name="childrens"], [name="children"], #children, #childs').first().val() || '0', 10);
             let infant = parseInt($form.find('input[name="infants"], [name="infant"], #infant').first().val() || '0', 10);
-            let checkInTime = $form.find('select[name="check-in-time"]').first().val() || '';
-            const checkInDate = (tfResolveTourDateField($form).val() || '').toString().trim();
+			const checkInDate = (tfResolveTourDateField($form).val() || '').toString().trim();
             const postId = $form.find('input[name="post_id"]').first().val() || '';
             const deposit = $form.find('input[name="deposit"]').is(':checked');
             let selectedPackage = '';
@@ -6187,21 +6621,22 @@ function convertTo24HourFormat(timeStr) {
                 adults = parseInt($selectedPackage.find('input[name="adults"]').first().val() || '0', 10);
                 children = parseInt($selectedPackage.find('input[name="childrens"], [name="children"]').first().val() || '0', 10);
                 infant = parseInt($selectedPackage.find('input[name="infants"], [name="infant"]').first().val() || '0', 10);
-                checkInTime = $selectedPackage.find('select[name="package_start_time"]').first().val() || '';
-            }
+			}
 
-            return {
-                $form,
+			const bookingState = {
+				$form,
                 $selectedPackage,
                 adults,
                 children,
                 infant,
                 checkInDate,
-                checkInTime,
                 postId,
                 deposit,
                 selectedPackage
-            };
+			};
+			$(document).trigger('tourfic:tour-booking:state', [bookingState]);
+
+			return bookingState;
         };
 
         function tfGetTravelerCount($context, selectors) {
@@ -6372,7 +6807,7 @@ function convertTo24HourFormat(timeStr) {
             const adultMinAge = parseInt(tfTravelerCompliance.adult_min_age || '12', 10);
             const childMinAge = parseInt(tfTravelerCompliance.child_min_age || '2', 10);
             const infantMaxAge = parseInt(tfTravelerCompliance.infant_max_age || '2', 10);
-            const fallbackMessage = tf_params.traveler_age_mismatch || 'The entered date of birth does not match the selected passenger type.';
+            const fallbackMessage = tourficParams.traveler_age_mismatch || 'The entered date of birth does not match the selected passenger type.';
 
             if (!travelerTitle) {
                 return fallbackMessage;
@@ -6454,7 +6889,7 @@ function convertTo24HourFormat(timeStr) {
                         if ($(this).val() == "") {
                             hasErrors.push(true);
                             const errorContainer = $(this).siblings('.error-text');
-                            errorContainer.text(tf_params.field_required);
+                            errorContainer.text(tourficParams.field_required);
                             if (errorContainer.text() !== '') {
                                 errorContainer.addClass('error-visible');
                             } else {
@@ -6476,7 +6911,7 @@ function convertTo24HourFormat(timeStr) {
                         if (!isChecked) {
                             hasErrors.push(true);
                             const errorContainer = $(this).parent().siblings('.error-text');
-                            errorContainer.text(tf_params.field_required);
+                            errorContainer.text(tourficParams.field_required);
                             if (errorContainer.text() !== '') {
                                 errorContainer.addClass('error-visible');
                             } else {
@@ -6532,7 +6967,7 @@ function convertTo24HourFormat(timeStr) {
                         if ($(this).val() == "") {
                             hasErrors.push(true);
                             const errorContainer = $(this).siblings('.error-text');
-                            errorContainer.text(tf_params.field_required);
+                            errorContainer.text(tourficParams.field_required);
                             if (errorContainer.text() !== '') {
                                 errorContainer.addClass('error-visible');
                             } else {
@@ -6550,7 +6985,7 @@ function convertTo24HourFormat(timeStr) {
                         if (!isChecked) {
                             hasErrors.push(true);
                             const errorContainer = $(this).parent().siblings('.error-text');
-                            errorContainer.text(tf_params.field_required);
+                            errorContainer.text(tourficParams.field_required);
                             if (errorContainer.text() !== '') {
                                 errorContainer.addClass('error-visible');
                             } else {
@@ -6667,7 +7102,7 @@ function convertTo24HourFormat(timeStr) {
             if (showMessage) {
                 let hasInlineHint = false;
                 if ($dateWrapper.length && $dateWrapper.find('#tf-required').length === 0) {
-                    $dateWrapper.append('<span id="tf-required" class="required"><b>' + tf_params.field_required + '</b></span>');
+                    $dateWrapper.append('<span id="tf-required" class="required"><b>' + tourficParams.field_required + '</b></span>');
                     $dateWrapper.addClass('tf-date-required');
                     hasInlineHint = true;
                 } else if ($dateWrapper.length) {
@@ -6682,14 +7117,14 @@ function convertTo24HourFormat(timeStr) {
                 }
 
                 if (!hasInlineHint) {
-                    notyf.error(tf_params.tf_tour_date_required_msg || tf_params.field_required || 'Please select a date');
+                    notyf.error(tourficParams.tf_tour_date_required_msg || tourficParams.field_required || 'Please select a date');
                 }
             }
 
             return false;
         };
         const showUnavailablePackageMessage = () => {
-            const message = tf_params.package_unavailable_msg || 'Selected package is unavailable for this date.';
+            const message = tourficParams.package_unavailable_msg || 'Selected package is unavailable for this date.';
             notyf.error(message);
         };
 
@@ -6715,13 +7150,13 @@ function convertTo24HourFormat(timeStr) {
                 $radio.prop('disabled', false);
                 $radio.attr('aria-disabled', isUnavailable ? 'true' : 'false');
 
-                if (isUnavailable) {
-                    $package.find('input[type="number"], select[name="package_start_time"]').prop('disabled', true);
-                    $package.find('.tf-pacakge-times').hide();
-                }
+				if (isUnavailable) {
+					$package.find('input[type="number"]').prop('disabled', true);
+				}
+				$(document).trigger('tourfic:tour-package:availability', [$package, isUnavailable]);
             });
 
-            const $currentSelection = tfResolveTourBookingForm($context).find('.tf-booking-content-package input[name="tf_package"]:checked').first();
+            const $currentSelection = tfResolveTourPackageList($context).find('input[name="tf_package"]:checked').first();
             if ($currentSelection.length && $currentSelection.closest('.tf-single-package').hasClass('tf-package-unavailable')) {
                 const $firstAvailable = getFirstAvailablePackageRadio($context);
                 if ($firstAvailable.length) {
@@ -6756,6 +7191,65 @@ function convertTo24HourFormat(timeStr) {
             });
         };
 
+        const applyTourPackageLimit = (packageLimit = null, $context = null) => {
+            if (!packageLimit || typeof packageLimit !== 'object') {
+                return;
+            }
+
+            const packageKey = String(packageLimit.package_key === undefined ? '' : packageLimit.package_key);
+            const $package = tfResolveTourPackageList($context).filter(function () {
+                return String($(this).find('input[name="tf_package"]').first().val() || '') === packageKey;
+            }).first();
+            if (!$package.length) {
+                return;
+            }
+
+            const packageMax = Math.max(0, parseInt(packageLimit.package_max || '0', 10) || 0);
+            const capacityLimited = packageLimit.capacity_limited === true || packageLimit.capacity_limited === 1;
+            const remainingCapacity = Math.max(0, parseInt(packageLimit.remaining_adult_child_capacity || '0', 10) || 0);
+            const isGroupPackage = packageLimit.is_group === true || packageLimit.is_group === 1;
+
+            if (isGroupPackage && packageMax > 0) {
+                $package.attr('data-package-max-person', String(packageMax));
+            } else {
+                $package.removeAttr('data-package-max-person');
+            }
+
+            if (capacityLimited) {
+                $package.attr('data-package-capacity-limited', '1');
+                $package.attr('data-package-remaining-capacity', String(remainingCapacity));
+            } else {
+                $package.removeAttr('data-package-capacity-limited data-package-remaining-capacity');
+            }
+
+            $package.find('.tf-single-person input[type="number"]').each(function () {
+                const $input = $(this);
+                if ($input.attr('data-package-original-max') === undefined) {
+                    $input.attr('data-package-original-max', $input.attr('data-max') || $input.attr('max') || '');
+                }
+
+                const originalMax = Math.max(0, parseInt($input.attr('data-package-original-max') || '0', 10) || 0);
+                let controlMax = isGroupPackage ? packageMax : originalMax;
+                if (capacityLimited && tfTourPackageInputUsesCapacity($input)) {
+                    controlMax = controlMax > 0 ? Math.min(controlMax, remainingCapacity) : remainingCapacity;
+                }
+
+                if (controlMax > 0 || (capacityLimited && tfTourPackageInputUsesCapacity($input))) {
+                    $input.attr('max', String(controlMax));
+                    $input.attr('data-max', String(controlMax));
+                } else {
+                    $input.removeAttr('max data-max');
+                }
+            });
+
+            const limitMessage = packageLimit.message || '';
+            $package.find('.tf-package-limit-message').text(limitMessage).prop('hidden', !limitMessage);
+            const $preferredInput = $package.find('input[name="childrens"]').first().length
+                ? $package.find('input[name="childrens"]').first()
+                : $package.find('input[type="number"]').first();
+            tfClampTourPackagePeople($preferredInput);
+        };
+
         $('body').on('click', '.tf-withoutpayment-booking .tf-pagination-content-1 .tf_btn.disabled', function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -6776,7 +7270,6 @@ function convertTo24HourFormat(timeStr) {
             let infant = bookingState.infant;
             let check_in_date = bookingState.checkInDate;
             let post_id = bookingState.postId;
-            let check_in_time = bookingState.checkInTime;
             let deposit = bookingState.deposit;
             let selectedPackage = bookingState.selectedPackage;
             var extras = [];
@@ -6786,7 +7279,7 @@ function convertTo24HourFormat(timeStr) {
                 return false;
             }
 
-            if (bookingState.$selectedPackage.length) {
+			if (bookingState.$selectedPackage.length) {
                 tfResolveTourPackageList($form).each(function () {
                     var $package = $(this);
                     var currentKey = $package.find('input[name="tf_package"]').val();
@@ -6816,23 +7309,23 @@ function convertTo24HourFormat(timeStr) {
             var extras = extras.join();
             var quantities = quantity.join();
             var data = {
-                action: 'tf_tour_booking_popup',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_tour_booking_popup',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 adults: adults,
                 children: children,
                 infant: infant,
                 check_in_date: check_in_date,
-                check_in_time: check_in_time,
                 tour_extra: extras,
                 tour_extra_quantity: quantities,
                 deposit: deposit,
                 selectedPackage: selectedPackage
             };
+			$(document).trigger('tourfic:tour-booking:request-data', [data, bookingState]);
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 beforeSend: function (data) {
                     $('#tour_room_details_loader').show();
@@ -6845,6 +7338,7 @@ function convertTo24HourFormat(timeStr) {
                     $trigger.unblock();
 
                     var response = JSON.parse(data);
+                    applyTourPackageLimit(response.package_limit || null, $form);
                     const packageStatuses = response.package_statuses || {};
                     const hasPackageStatuses = Object.keys(packageStatuses).length > 0;
                     const hasPackageUI = $form.find('.tf-booking-content-package .tf-single-package').length > 0;
@@ -6866,7 +7360,7 @@ function convertTo24HourFormat(timeStr) {
                     } else {
                         let $travelerInfoBox = $form.find('.tf-traveller-info-box');
                         let $travelerSummary = $form.find('.tf-booking-traveller-info');
-                        let $packageContent = $form.find('.tf-booking-content-package');
+                        let $packageContent = $popup.length ? $popup.find('.tf-booking-content-package') : $();
 
                         if ($popup.length) {
                             if (!$travelerInfoBox.length) {
@@ -6875,9 +7369,9 @@ function convertTo24HourFormat(timeStr) {
                             if (!$travelerSummary.length) {
                                 $travelerSummary = $popup.find('.tf-booking-traveller-info');
                             }
-                            if (!$packageContent.length) {
-                                $packageContent = $popup.find('.tf-booking-content-package');
-                            }
+                        }
+                        if (!$packageContent.length) {
+                            $packageContent = $form.find('.tf-booking-content-package');
                         }
 
                         if ($travelerInfoBox.length > 0) {
@@ -6886,26 +7380,7 @@ function convertTo24HourFormat(timeStr) {
                         if ($travelerSummary.length > 0) {
                             $travelerSummary.html(response.traveller_summery);
                         }
-                        if ($packageContent.length) {
-                            $packageContent.find('.tf-pacakge-times').hide();
-                            $packageContent.find('select[name="package_start_time"]').each(function () {
-                                $(this).empty();
-                            });
-                        }
-
-                        if (response.pacakge_times && typeof response.pacakge_times === 'object') {
-                            Object.entries(response.pacakge_times).forEach(([key, times]) => {
-                                const wrapper = $form.find(`.tf-package-times-${key}`);
-                                wrapper.css('display', 'flex');
-                                const select = wrapper.find('select[name="package_start_time"]');
-                                if (select.length) {
-                                    select.append(`<option value="" disabled selected>Time</option>`);
-                                    times.forEach((time) => {
-                                        select.append(`<option value="${time}">${time}</option>`);
-                                    });
-                                }
-                            });
-                        }
+						$(document).trigger('tourfic:tour-popup:response', [response, $packageContent, $form]);
 
                         $popup.addClass('show');
                     }
@@ -6962,11 +7437,15 @@ function convertTo24HourFormat(timeStr) {
         });
 
         $(document).on('change', '[name*=tf-tour-extra], input[name="extra-quantity"]', function () {
+            if (tfIsHotelExtraQuantityControl($(this))) {
+                return;
+            }
+
             tourPopupBooking({
                 trigger: $(this)
             });
         });
-        $(document).on('change', '[name=deposit]', function () {
+		$(document).on('change', '[name=deposit]', function () {
             tourPopupBooking({
                 trigger: $(this)
             });
@@ -7023,19 +7502,22 @@ function convertTo24HourFormat(timeStr) {
 
             var selectedKey = $selectedRadio.val();
             lastAvailablePackage = String(selectedKey);
-            $packageList.each(function () {
-                var $package = $(this);
-                if ($package.hasClass('tf-package-unavailable')) {
-                    $package.find('input[type="number"], select[name="package_start_time"]').prop('disabled', true);
-                    return;
-                }
+			$packageList.each(function () {
+				var $package = $(this);
+				if ($package.hasClass('tf-package-unavailable')) {
+					$package.find('input[type="number"]').prop('disabled', true);
+					$(document).trigger('tourfic:tour-package:selection', [$package, false, true]);
+					return;
+				}
 
-                if ($package.find('input[name="tf_package"]').val() !== selectedKey) {
-                    $package.find('input[type="number"]').prop('disabled', true);
-                } else {
-                    $package.find('input[type="number"]').prop('disabled', false);
-                }
-            });
+				const isSelected = $package.find('input[name="tf_package"]').val() === selectedKey;
+				if (!isSelected) {
+					$package.find('input[type="number"]').prop('disabled', true);
+				} else {
+					$package.find('input[type="number"]').prop('disabled', false);
+				}
+				$(document).trigger('tourfic:tour-package:selection', [$package, isSelected, false]);
+			});
             tourPopupBooking({
                 trigger: $selectedRadio
             });
@@ -7095,15 +7577,15 @@ function convertTo24HourFormat(timeStr) {
             var post_id = $(this).attr("data-hotel");
             var uniqid_id = $(this).attr("data-uniqid");
             var data = {
-                action: 'tf_tour_details_qv',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_tour_details_qv',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 uniqid_id: uniqid_id
             };
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 success: function (response) {
                     $("#tour_room_details_qv").html(response);
@@ -7129,8 +7611,8 @@ function convertTo24HourFormat(timeStr) {
             var design = $('input[name=design]').val();
             var uniqid_id = $(this).attr("data-uniqid");
             var data = {
-                action: 'tf_tour_details_qv',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_tour_details_qv',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 design: design,
                 uniqid_id: uniqid_id
@@ -7138,7 +7620,7 @@ function convertTo24HourFormat(timeStr) {
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 success: function (response) {
                     $(".tf-room-popup").html(response);
@@ -7399,15 +7881,15 @@ function convertTo24HourFormat(timeStr) {
             var post_type = $(this).attr("data-type");
 
             var data = {
-                action: 'tf_archive_gallery_popup_qv',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_archive_gallery_popup_qv',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 post_type: post_type
             };
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 success: function (response) {
                     $(".tf-popup-body").html(response);
@@ -7542,15 +8024,15 @@ function convertTo24HourFormat(timeStr) {
             var post_id = $(this).attr("data-hotel");
             var uniqid_id = $(this).attr("data-uniqid");
             var data = {
-                action: 'tf_tour_details_qv',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_tour_details_qv',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 uniqid_id: uniqid_id
             };
 
             $.ajax({
                 type: 'post',
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 data: data,
                 success: function (response) {
                     $(".tf-room-modal .tf-modal-body").html(response);
@@ -7651,7 +8133,7 @@ function convertTo24HourFormat(timeStr) {
                     map: hotelMap,
                     icon: {
                         url: document.getElementById('map-marker').dataset.marker,
-                        scaledSize: new google.maps.Size(tf_params.map_marker_width, tf_params.map_marker_height),
+                        scaledSize: new google.maps.Size(tourficParams.map_marker_width, tourficParams.map_marker_height),
                     },
                     labelContent: '<div class="tf_price_inner" data-post-id="' + location['id'] + '">' + window.atob(location['price']) + '</div>',
                     labelAnchor: new google.maps.Point(0, 0),
@@ -7997,6 +8479,7 @@ jQuery(".acr-dec").on("click", function() {
     let inputField = jQuery(".tf-search__form__field__input");
     inputField.trigger("input");
 });
+
 })();
 
 /******/ })()

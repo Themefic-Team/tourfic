@@ -22,17 +22,17 @@
             e.preventDefault();
             var $this = $(this);
             var data = {
-                action: 'tf_delete_old_review_fields',
+                action: 'tourfic_delete_old_review_fields',
                 deleteAll: $(this).data('delete-all'),
-                _ajax_nonce: tf_admin_params.tf_nonce
+                _ajax_nonce: tourficAdminParams.tf_nonce
             };
 
             $.ajax({
                 type: 'post',
-                url: tf_admin_params.ajax_url,
+                url: tourficAdminParams.ajax_url,
                 data: data,
                 beforeSend: function (data) {
-                    notyf.success(tf_admin_params.deleting_old_review_fields);
+                    notyf.success(tourficAdminParams.deleting_old_review_fields);
                 },
                 success: function (data) {
                     notyf.success(data.data);
@@ -57,10 +57,10 @@
             var post_id = $("#post_ID").val();
             var meta_field = $this.closest('.tf-repeater-content-wrap').find('.tf-order_id input').attr('name');
             var data = {
-                action: 'tf_remove_room_order_ids',
+                action: 'tourfic_remove_room_order_ids',
                 meta_field: meta_field,
                 post_id: post_id,
-                _ajax_nonce: tf_admin_params.tf_nonce
+                _ajax_nonce: tourficAdminParams.tf_nonce
             };
 
             $.ajax({
@@ -68,7 +68,7 @@
                 url: ajaxurl,
                 data: data,
                 beforeSend: function (data) {
-                    notyf.success(tf_admin_params.deleting_room_order_ids);
+                    notyf.success(tourficAdminParams.deleting_room_order_ids);
                 },
                 success: function (response) {
                     notyf.success(response.data.message);
@@ -90,7 +90,7 @@
             if ($('input[name="tf_tours_opt[location][address]"]').val().length === 0) {
                 e.preventDefault;
                 e.stopImmediatePropagation();
-                notyf.error(tf_admin_params.tour_location_required);
+                notyf.error(tourficAdminParams.tour_location_required);
                 return false;
             }
         });
@@ -104,7 +104,7 @@
             if ($('input[name="tf_hotels_opt[map][address]"]').val().length === 0) {
                 e.preventDefault;
                 e.stopImmediatePropagation();
-                notyf.error(tf_admin_params.hotel_location_required);
+                notyf.error(tourficAdminParams.hotel_location_required);
                 return false;
             }
         });
@@ -118,7 +118,7 @@
             if ($('[name="tf_apartment_opt[map][address]"]').val().length === 0) {
                 e.preventDefault;
                 e.stopImmediatePropagation();
-                notyf.error(tf_admin_params.apartment_location_required);
+                notyf.error(tourficAdminParams.apartment_location_required);
                 return false;
             }
         });
@@ -134,44 +134,27 @@
             var current = $(this);
             var plugin_slug = current.attr("data-plugin-slug");
 
-            current.addClass('updating-message').text(tf_admin_params.installing);
+            current.addClass('updating-message').text(tourficAdminParams.installing);
 
             var data = {
-                action: 'tf_ajax_install_plugin',
-                _ajax_nonce: tf_admin_params.tf_nonce,
+                action: 'tourfic_ajax_install_plugin',
+                _ajax_nonce: tourficAdminParams.tf_nonce,
                 slug: plugin_slug,
             };
 
-            jQuery.post(tf_admin_params.ajax_url, data, function (response) {
+            jQuery.post(tourficAdminParams.ajax_url, data, function (response) {
                 current.removeClass('updating-message');
-                current.addClass('updated-message').text(tf_admin_params.installed);
+                current.addClass('updated-message').text(tourficAdminParams.installed);
                 current.attr("href", response.data.activateUrl);
             })
                 .fail(function () {
-                    current.removeClass('updating-message').text(tf_admin_params.install_failed);
+                    current.removeClass('updating-message').text(tourficAdminParams.install_failed);
                 })
                 .always(function () {
-                    current.removeClass('install-now updated-message').addClass('activate-now button-primary').text(tf_admin_params.activating);
+                    current.removeClass('install-now updated-message').addClass('activate-now button-primary').text(tourficAdminParams.activating);
                     current.unbind(e);
                     current[0].trigger("click");
                 });
-        });
-
-        /**
-         * Pro Feature button link
-         */
-        $(document).on('click', '.tf-pro', function (e) {
-            e.preventDefault();
-            window.open('https://tourfic.com/');
-        });
-
-        $(window).on('load', function () {
-            $('.tf-field-disable').find('input, select, textarea, button, div, span').attr('disabled', 'disabled');
-        });
-
-        $(document).on('click', '.tf-field-pro', function (e) {
-            e.preventDefault();
-            window.open('https://tourfic.com/');
         });
 
         /**
@@ -194,117 +177,7 @@
         $('.tf-go-docs').parent().attr('target', '_blank');
 
         //pricing link open in new tab
-        $('#toplevel_page_tf_settings a[href*="tourfic.com/pricing"]').attr('target', '_blank');
-
-        /*
-        * Author @Jahid
-        * Tour Booking Status
-        */
-
-        $('.tf-ticket-status').on("click", function () {
-            if ($(this).is(':checked')) {
-                var order_unique_id = $(this).val();
-                $("#tf-booking-status-loader").addClass('show');
-                jQuery.ajax({
-                    type: 'post',
-                    url: tf_admin_params.ajax_url,
-                    data: {
-                        action: 'tf_ticket_status_change',
-                        _ajax_nonce: tf_admin_params.tf_nonce,
-                        status: "check in",
-                        order_unique_id: order_unique_id,
-                    },
-                    success: function (data) {
-                        $("#tf-booking-status-loader").removeClass('show');
-                    }
-                });
-            } else {
-                var order_unique_id = $(this).val();
-                $("#tf-booking-status-loader").addClass('show');
-                jQuery.ajax({
-                    type: 'post',
-                    url: tf_admin_params.ajax_url,
-                    data: {
-                        action: 'tf_ticket_status_change',
-                        _ajax_nonce: tf_admin_params.tf_nonce,
-                        status: "",
-                        order_unique_id: order_unique_id,
-                    },
-                    success: function (data) {
-                        $("#tf-booking-status-loader").removeClass('show');
-                    }
-                });
-            }
-        });
-
-        /*
-        * active tourfic affiliate plugin
-        */
-        $(document).on('click', '.tf-affiliate-active', function(e) {
-            e.preventDefault();
-
-            var btn = $(this);
-
-            $.ajax({
-                type: 'post',
-                url: tf_admin_params.ajax_url,
-                data: {
-                    action: 'tf_affiliate_active',
-                    nonce: tf_admin_params.tf_nonce,
-                },
-                beforeSend: function (data) {
-                    btn.addClass('tf-btn-loading').css({'pointer-events': 'none'});
-                },
-                success: function (data) {
-                    let response = JSON.parse(data);
-                    if( response.status === 'success' ) {
-                        notyf.success(response.message);
-
-                        setTimeout(function() {
-                            location.reload();
-                        }, 500);
-                    }
-                    btn.removeClass('tf-btn-loading').css({'pointer-events': 'auto'});
-                },
-                error: function (data) {
-                    btn.removeClass('tf-btn-loading').css({'pointer-events': 'auto'});
-                },
-                complete: function (data) {
-                    btn.removeClass('tf-btn-loading').css({'pointer-events': 'auto'});
-                }
-            })
-        });
-
-        /*
-        * install tourfic affiliate plugin
-        */
-        $(document).on('click', '.tf-affiliate-install', function(e) {
-            e.preventDefault();
-
-            var btn = $(this);
-
-            $.ajax({
-                type: 'post',
-                url: tf_admin_params.ajax_url,
-                data: {
-                    action: 'tf_affiliate_install',
-                    nonce: tf_admin_params.tf_nonce,
-                },
-                beforeSend: function (data) {
-                    btn.addClass('tf-btn-loading').css({'pointer-events': 'none'});
-                },
-                success: function (data) {
-                    let response = JSON.parse(data);
-                    if( response.status === 'success' ) {
-                        location.reload();
-                    }
-                    btn.removeClass('tf-btn-loading').css({'pointer-events': 'auto'});
-                },
-                error: function (data) {
-                    btn.removeClass('tf-btn-loading').css({'pointer-events': 'auto'});
-                }
-            })
-        });
+        $('#toplevel_page_tourfic_settings a[href*="tourfic.com/pricing"]').attr('target', '_blank');
 
         /*
         * Author @Jahid
@@ -314,25 +187,32 @@
         $('.tf-post-data-duplicate').on('click', function(e) {
             e.preventDefault();
             var postID = $(this).data('postid');
-            var postType = $(this).data('posttype');
             var nonce = $(this).data('nonce');
             $('#wpcontent').append('<div class="tf-duplicator-loader"></div>');
             // AJAX request to duplicate post
             $.ajax({
                 type: 'POST',
-                url: tf_admin_params.ajax_url,
+                url: tourficAdminParams.ajax_url,
                 data: {
-                    action: 'tf_duplicate_post_data',
+                    action: 'tourfic_duplicate_post_data',
                     postID: postID,
-                    postType: postType,
                     security: nonce
                 },
                 success: function(response) {
-                    window.location.reload();
+                    if (response.success) {
+                        window.location.reload();
+                        return;
+                    }
+
+                    $('.tf-duplicator-loader').remove();
+                    notyf.error(response.data && response.data.message ? response.data.message : 'Unable to duplicate this post.');
                 },
-                error: function(errorThrown) {
-                    // Handle errors (if any)
-                    console.error('Error duplicating post:', errorThrown);
+                error: function(xhr) {
+                    $('.tf-duplicator-loader').remove();
+                    var message = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message
+                        ? xhr.responseJSON.data.message
+                        : 'Unable to duplicate this post.';
+                    notyf.error(message);
                 }
             });
         });

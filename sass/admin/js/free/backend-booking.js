@@ -95,10 +95,10 @@
             if (from.length > 0 && to.length > 0) {
                 jQuery.ajax({
                     type: 'post',
-                    url: tf_admin_params.ajax_url,
+                    url: tourficAdminParams.ajax_url,
                     data: {
-                        action: 'tf_check_available_hotel',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_check_available_hotel',
+                        _nonce: tourficAdminParams.tf_nonce,
                         from: from,
                         to: to,
                     },
@@ -111,7 +111,7 @@
                         } else {
                             var select2 = $('[name="tf_available_hotels"]');
                             select2.empty();
-                            select2.append('<option value="">' + tf_admin_params.select_hotel + '</option>');
+                            select2.append('<option value="">' + tourficAdminParams.select_hotel + '</option>');
                             $.each(response.data.hotels, function (key, value) {
                                 select2.append('<option value="' + key + '">' + value + '</option>');
                             });
@@ -146,10 +146,10 @@
             if (hotel_id.length > 0) {
                 jQuery.ajax({
                     type: 'post',
-                    url: tf_admin_params.ajax_url,
+                    url: tourficAdminParams.ajax_url,
                     data: {
-                        action: 'tf_check_available_room',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_check_available_room',
+                        _nonce: tourficAdminParams.tf_nonce,
                         hotel_id: hotel_id,
                         from: from,
                         to: to,
@@ -166,7 +166,7 @@
 
                             select2.removeAttr('disabled');
                             select2.empty();
-                            select2.append('<option value="">' + tf_admin_params.select_room + '</option>');
+                            select2.append('<option value="">' + tourficAdminParams.select_room + '</option>');
                             $.each(response.data.rooms, function (key, value) {
                                 select2.append('<option value="' + key + '">' + value + '</option>');
                             });
@@ -208,10 +208,10 @@
             if (room_id.length > 0) {
                 jQuery.ajax({
                     type: 'post',
-                    url: tf_admin_params.ajax_url,
+                    url: tourficAdminParams.ajax_url,
                     data: {
-                        action: 'tf_update_room_fields',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_update_room_fields',
+                        _nonce: tourficAdminParams.tf_nonce,
                         hotel_id: hotel_id,
                         room_id: room_id,
                         from: from,
@@ -264,13 +264,13 @@
             let btn = $(this);
             let form = btn.closest('form.tf-backend-hotel-booking');
             let formData = new FormData(form[0]);
-            formData.append('action', 'tf_backend_hotel_booking');
+            formData.append('action', 'tourfic_backend_hotel_booking');
             let requiredFields = [
                 'tf_hotel_booked_by', 'tf_customer_first_name', 'tf_customer_email', 'tf_customer_phone', 'tf_customer_country', 'tf_customer_address', 'tf_customer_city', 'tf_customer_state', 'tf_customer_zip', 'tf_hotel_date[from]', 'tf_hotel_date[to]', 'tf_available_hotels', 'tf_available_rooms', 'tf_hotel_rooms_number', 'tf_hotel_adults_number', 'tf_hotel_children_number'];
 
             $.ajax({
                 type: 'post',
-                url: tf_admin_params.ajax_url,
+                url: tourficAdminParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -278,7 +278,7 @@
                     btn.addClass('tf-btn-loading');
                 },
                 success: function (response) {
-                    const obj = JSON.parse(response);
+							const obj = typeof response === 'string' ? JSON.parse(response) : response;
                     if (!obj.success) {
                         if (obj.message) {
                             alert_popup.error(obj.message);
@@ -351,10 +351,10 @@
             if (tourId) {
                 jQuery.ajax({
                     type: 'post',
-                    url: tf_admin_params.ajax_url,
+                    url: tourficAdminParams.ajax_url,
                     data: {
-                        action: 'tf_tour_date_time_update',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_tour_date_time_update',
+                        _nonce: tourficAdminParams.tf_nonce,
                         tour_id: tourId,
                     },
                     beforeSend: function () {
@@ -362,7 +362,7 @@
                     },
                     success: function (response) {
                         if(response){
-                            const obj = JSON.parse(response);
+                            const obj = typeof response === 'string' ? JSON.parse(response) : response;
 
                             let flatpickerObj = {
                                 enableTime: false,
@@ -392,46 +392,9 @@
                                 populatePackageSelect(obj.tour_packages_array);
                             }
 
-                            flatpickerObj.onChange = function (selectedDates, dateStr, instance) {
-                                // Initialize empty object for times
-                                let times = {};
-                                const selectedDate = selectedDates[0];
-                                const timestamp = selectedDate.getTime();
-
-                                const tourAvailability = obj.tour_availability;
-
-                                for (const key in tourAvailability) {
-                                    const availability = tourAvailability[key];
-
-                                    if (availability.status !== 'available') continue;
-
-                                    const from = new Date(availability.check_in.trim()).getTime();
-                                    const to   = new Date(availability.check_out.trim()).getTime();
-
-                                    if (timestamp >= from && timestamp <= to) {
-                                        const allowedTime = availability.allowed_time?.time || [];
-
-                                        if (Array.isArray(allowedTime)) {
-                                            allowedTime.forEach((t) => {
-                                                if (t && t.trim() !== '') {
-                                                    times[t] = t;
-                                                }
-                                            });
-                                        } else if (typeof allowedTime === 'object' && allowedTime !== null) {
-                                            Object.values(allowedTime).forEach((t) => {
-                                                if (t && t.trim() !== '') {
-                                                    times[t] = t;
-                                                }
-                                            });
-                                        }
-
-                                        break; // stop after first match
-                                    }
-                                }
-
-                                populateTimeSelect(times);
-                                
-                                instance.element.value = tfNormalizeDateRange(dateStr);
+							flatpickerObj.onChange = function (selectedDates, dateStr, instance) {
+								$(document).trigger('tourfic:backend-tour-date-change', [obj, selectedDates, dateStr]);
+								instance.element.value = tfNormalizeDateRange(dateStr);
                             }
 
                             $("[name='tf_tour_date']").flatpickr(flatpickerObj);
@@ -477,22 +440,6 @@
 
         }
 
-        function populateTimeSelect(times) {
-            let timeSelect = $('[name="tf_tour_time"]');
-            timeSelect.empty();
-
-            if (Object.keys(times).length > 0) {
-                // Use the keys and values from the object to populate the options
-                $.each(times, function (key, value) {
-                    timeSelect.append(`<option value="${key}">${value}</option>`);
-                });
-            } else {
-                timeSelect.append(`<option value="" selected>No Time Available</option>`);
-                timeSelect.attr('disabled', 'disabled');
-            }
-
-        }
-
         /*
         * Backend Tour Booking
         * Author @Foysal
@@ -503,12 +450,12 @@
             let btn = $(this);
             let form = btn.closest('form.tf-backend-tour-booking');
             let formData = new FormData(form[0]);
-            formData.append('action', 'tf_backend_tour_booking');
+            formData.append('action', 'tourfic_backend_tour_booking');
             let requiredFields = ['tf_tours_booked_by', 'tf_customer_first_name', 'tf_customer_email', 'tf_customer_phone', 'tf_customer_country', 'tf_customer_address', 'tf_customer_city', 'tf_customer_state', 'tf_customer_zip', 'tf_tour_date', 'tf_available_tours', 'tf_tour_adults_number', 'tf_tour_children_number'];
 
             $.ajax({
                 type: 'post',
-                url: tf_admin_params.ajax_url,
+                url: tourficAdminParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,
@@ -578,10 +525,10 @@
             if (fromValue.length > 0 && toValue.length > 0) {
                 jQuery.ajax({
                     type: 'post',
-                    url: tf_admin_params.ajax_url,
+                    url: tourficAdminParams.ajax_url,
                     data: {
-                        action: 'tf_check_available_apartment',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_check_available_apartment',
+                        _nonce: tourficAdminParams.tf_nonce,
                         from: fromValue,
                         to: toValue,
                         apartment_id: apartment_id
@@ -628,10 +575,10 @@
             if (apartment_id.length > 0) {
                 jQuery.ajax({
                     type: 'post',
-                    url: tf_admin_params.ajax_url,
+                    url: tourficAdminParams.ajax_url,
                     data: {
-                        action: 'tf_check_apartment_aditional_fees',
-                        _nonce: tf_admin_params.tf_nonce,
+                        action: 'tourfic_check_apartment_aditional_fees',
+                        _nonce: tourficAdminParams.tf_nonce,
                         apartment_id: apartment_id,
                         from: from,
                         to: to,
@@ -682,7 +629,7 @@
             let btn = $(this);
             let form = btn.closest('form.tf-backend-apartment-booking');
             let formData = new FormData(form[0]);
-            formData.append('action', 'tf_backend_apartment_booking');
+            formData.append('action', 'tourfic_backend_apartment_booking');
             let requiredFields = [
                 'tf_apartment_booked_by',
                 'tf_customer_first_name',
@@ -703,7 +650,7 @@
 
             $.ajax({
                 type: 'post',
-                url: tf_admin_params.ajax_url,
+                url: tourficAdminParams.ajax_url,
                 data: formData,
                 processData: false,
                 contentType: false,

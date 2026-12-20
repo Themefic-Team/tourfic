@@ -8,18 +8,20 @@ class TF_API_Documentation {
 	use TF_API_Documentation_Examples;
 
 	public function __construct() {
-		add_action( 'admin_menu', array( $this, 'register_menu' ), 220 );
+		add_action( 'admin_menu', array( $this, 'register_menu' ), 80 );
 	}
 
 	public function register_menu() {
+		$position = is_plugin_active( 'travelfic-toolkit/travelfic-toolkit.php' ) ? 4 : 3;
+
 		add_submenu_page(
-			'tf_settings',
+			'tourfic_settings',
 			esc_html__( 'API Documentation', 'tourfic' ),
 			esc_html__( 'API Documentation', 'tourfic' ),
 			'manage_options',
-			'tf_api_docs',
+			'tourfic_api_docs',
 			array( $this, 'render_page' ),
-			function_exists( 'is_tf_pro' ) && is_tf_pro() ? 6 : 5
+			$position
 		);
 	}
 
@@ -74,11 +76,7 @@ class TF_API_Documentation {
 				<div class="tf-api-endpoints">
 				<?php foreach ( $endpoints as $endpoint ) : ?>
 					<?php $full_url = rest_url( 'tf/v1' ) . $endpoint['url']; ?>
-					<?php $show_pro_badge = !function_exists( 'is_tf_pro' ) && 'GET' !== strtoupper( $endpoint['method'] ); ?>
 					<div class="tf-api-endpoint-card">
-						<?php if ( $show_pro_badge ) : ?>
-							<span class="tf-api-pro-badge"><?php esc_html_e( 'PRO', 'tourfic' ); ?></span>
-						<?php endif; ?>
 						<div class="tf-api-endpoint-header">
 							<span class="tf-api-method tf-api-method-<?php echo esc_attr( strtolower( $endpoint['method'] ) ); ?>">
 								<?php echo esc_html( $endpoint['method'] ); ?>
@@ -140,7 +138,6 @@ class TF_API_Documentation {
 	}
 
 	private function render_api_key_manager() {
-		$is_write_allowed = function_exists( 'is_tf_pro' ) && is_tf_pro();
 		?>
 		<div class="tf-api-section tf-api-key-manager">
 			<h2><?php esc_html_e( 'API Key Management', 'tourfic' ); ?></h2>
@@ -159,12 +156,9 @@ class TF_API_Documentation {
 									<td>
 										<label><input type="checkbox" name="permissions[]" value="read" checked> <?php esc_html_e( 'Read', 'tourfic' ); ?></label><br>
 										<label>
-											<input type="checkbox" name="permissions[]" value="write" <?php checked( $is_write_allowed ); ?> <?php disabled( ! $is_write_allowed ); ?>>
+											<input type="checkbox" name="permissions[]" value="write">
 											<?php esc_html_e( 'Write', 'tourfic' ); ?>
 										</label>
-										<?php if ( ! $is_write_allowed ) : ?>
-											<p class="description"><?php esc_html_e( 'Write permission is available in Tourfic PRO only.', 'tourfic' ); ?></p>
-										<?php endif; ?>
 									</td>
 								</tr>
 							</tbody>
@@ -188,7 +182,10 @@ class TF_API_Documentation {
 			array(
 				'method'      => 'GET',
 				'url'         => '/tf-settings',
-				'description' => __( 'Retrieve the full Tourfic plugin settings. These settings are global and shared across all users; the response is not user-specific.', 'tourfic' ),
+				'description' => __(
+					'Retrieve the full Tourfic plugin settings. Access is restricted to authorized Tourfic management users.',
+					'tourfic'
+				),
 				'parameters'  => array(),
 				'example_request'  => 'GET /wp-json/tf/v1/tf-settings' . "\n" . 'X-API-Key: your-api-key',
 				'example_response' => $this->get_general_settings_example_response(),
@@ -196,7 +193,7 @@ class TF_API_Documentation {
 			array(
 				'method'      => 'POST',
 				'url'         => '/tf-settings',
-				'description' => __( 'Update Tourfic plugin settings. Merges the supplied key-value pairs into the existing settings. Requires administrator or tf_manager role. Available in Tourfic PRO.', 'tourfic' ),
+				'description' => __( 'Update Tourfic plugin settings. Merges the supplied key-value pairs into the existing settings. Requires administrator or tf_manager role.', 'tourfic' ),
 				'parameters'  => array(
 					array(
 						'name'        => '(any setting key)',
@@ -234,7 +231,10 @@ class TF_API_Documentation {
 						'name'        => 'user',
 						'type'        => 'integer',
 						'required'    => false,
-						'description' => __( 'User ID to scope results (admins/managers can view all).', 'tourfic' ),
+						'description' => __(
+							'User ID to scope results. Only authorized callers may target another user\'s hotel inventory.',
+							'tourfic'
+						),
 					),
 				),
 				'example_request'  => 'GET /wp-json/tf/v1/hotels?page=1&per_page=10&user=1\nX-API-Key: your-api-key',
@@ -746,7 +746,6 @@ class TF_API_Documentation {
 					array( 'name' => 'min_person', 'type' => 'integer', 'required' => false, 'description' => __( 'Minimum person count.', 'tourfic' ) ),
 					array( 'name' => 'max_person', 'type' => 'integer', 'required' => false, 'description' => __( 'Maximum person count.', 'tourfic' ) ),
 					array( 'name' => 'max_capacity', 'type' => 'integer', 'required' => false, 'description' => __( 'Maximum capacity.', 'tourfic' ) ),
-					array( 'name' => 'allowed_time', 'type' => 'array', 'required' => false, 'description' => __( 'Allowed tour time slots.', 'tourfic' ) ),
 					array( 'name' => 'tf_tour_repeat_month', 'type' => 'array', 'required' => false, 'description' => __( 'Months for bulk edit.', 'tourfic' ) ),
 					array( 'name' => 'tf_tour_repeat_year', 'type' => 'array', 'required' => false, 'description' => __( 'Years for bulk edit.', 'tourfic' ) ),
 					array( 'name' => 'tf_tour_repeat_week', 'type' => 'array', 'required' => false, 'description' => __( 'Weekday selections for bulk edit.', 'tourfic' ) ),
@@ -943,6 +942,8 @@ class TF_API_Documentation {
 
 	private function get_taxonomy_endpoints() {
 		$supported_taxonomies = 'hotel_location, hotel_feature, hotel_type, tour_destination, tour_attraction, tour_activities, tour_features, tour_type, apartment_location, apartment_feature, apartment_type, carrental_location, carrental_brand, carrental_fuel_type, carrental_category, carrental_engine_year';
+		/* translators: %s: Comma-separated list of supported taxonomy route names. */
+		$supported_taxonomies_description = sprintf( __( 'Taxonomy route segment. Supported: %s.', 'tourfic' ), $supported_taxonomies );
 
 		return array(
 			array(
@@ -950,7 +951,7 @@ class TF_API_Documentation {
 				'url'         => '/{taxonomy}',
 				'description' => __( 'Create a new term for a supported taxonomy.', 'tourfic' ),
 				'parameters'  => array(
-					array( 'name' => 'taxonomy', 'type' => 'string', 'required' => true, 'description' => sprintf( __( 'Taxonomy route segment. Supported: %s.', 'tourfic' ), $supported_taxonomies ) ),
+					array( 'name' => 'taxonomy', 'type' => 'string', 'required' => true, 'description' => $supported_taxonomies_description ),
 					array( 'name' => 'name', 'type' => 'string', 'required' => true, 'description' => __( 'Term name.', 'tourfic' ) ),
 					array( 'name' => 'slug', 'type' => 'string', 'required' => false, 'description' => __( 'Term slug.', 'tourfic' ) ),
 					array( 'name' => 'description', 'type' => 'string', 'required' => false, 'description' => __( 'Term description.', 'tourfic' ) ),
@@ -965,7 +966,7 @@ class TF_API_Documentation {
 				'url'         => '/{taxonomy}/{id}',
 				'description' => __( 'Update an existing taxonomy term.', 'tourfic' ),
 				'parameters'  => array(
-					array( 'name' => 'taxonomy', 'type' => 'string', 'required' => true, 'description' => sprintf( __( 'Taxonomy route segment. Supported: %s.', 'tourfic' ), $supported_taxonomies ) ),
+					array( 'name' => 'taxonomy', 'type' => 'string', 'required' => true, 'description' => $supported_taxonomies_description ),
 					array( 'name' => 'id', 'type' => 'integer', 'required' => true, 'description' => __( 'Term ID (path parameter).', 'tourfic' ) ),
 					array( 'name' => 'name', 'type' => 'string', 'required' => false, 'description' => __( 'Updated term name.', 'tourfic' ) ),
 					array( 'name' => 'slug', 'type' => 'string', 'required' => false, 'description' => __( 'Updated term slug.', 'tourfic' ) ),
@@ -981,7 +982,7 @@ class TF_API_Documentation {
 				'url'         => '/{taxonomy}/{id}',
 				'description' => __( 'Delete a taxonomy term. Admins can delete any term; vendors can delete only terms created by themselves.', 'tourfic' ),
 				'parameters'  => array(
-					array( 'name' => 'taxonomy', 'type' => 'string', 'required' => true, 'description' => sprintf( __( 'Taxonomy route segment. Supported: %s.', 'tourfic' ), $supported_taxonomies ) ),
+					array( 'name' => 'taxonomy', 'type' => 'string', 'required' => true, 'description' => $supported_taxonomies_description ),
 					array( 'name' => 'id', 'type' => 'integer', 'required' => true, 'description' => __( 'Term ID (path parameter).', 'tourfic' ) ),
 				),
 				'example_request'  => 'DELETE /wp-json/tf/v1/hotel_location/55\nX-API-Key: your-api-key',
@@ -995,12 +996,12 @@ class TF_API_Documentation {
 			array(
 				'method'      => 'GET',
 				'url'         => '/orders',
-				'description' => __( 'Get booking orders list with optional filtering and calendar event data.', 'tourfic' ),
+				'description' => __( 'Get booking orders and calendar events within the authenticated user\'s service permissions and record ownership scope.', 'tourfic' ),
 				'parameters'  => array(
-					array( 'name' => 'user_id', 'type' => 'integer', 'required' => false, 'description' => __( 'Target user ID. Defaults to current user.', 'tourfic' ) ),
+					array( 'name' => 'user_id', 'type' => 'integer', 'required' => false, 'description' => __( 'Legacy positive decimal hint; ignored for identity and authorization. Conflicting parameter sources are rejected.', 'tourfic' ) ),
 					array( 'name' => 'checkinout', 'type' => 'string', 'required' => false, 'description' => __( 'Check-in status filter (in, out, not).', 'tourfic' ) ),
-					array( 'name' => 'post_type', 'type' => 'string', 'required' => false, 'description' => __( 'Booking type filter (tf_hotel, tf_tours, tf_apartment, tf_carrental).', 'tourfic' ) ),
-					array( 'name' => 'post_id', 'type' => 'integer', 'required' => false, 'description' => __( 'Filter bookings for a specific post ID.', 'tourfic' ) ),
+					array( 'name' => 'post_type', 'type' => 'string', 'required' => true, 'description' => __( 'Booking type filter (hotel, tour, apartment, car). CPT aliases are also accepted: tf_hotel, tf_tours, tf_apartment, tf_carrental.', 'tourfic' ) ),
+					array( 'name' => 'post_id', 'type' => 'integer', 'required' => false, 'description' => __( 'Filter bookings by a positive decimal post ID. Signs, fractions and overflow are rejected.', 'tourfic' ) ),
 					array( 'name' => 'order_status', 'type' => 'string', 'required' => false, 'description' => __( 'Order status filter.', 'tourfic' ) ),
 				),
 				'example_request'  => 'GET /wp-json/tf/v1/orders?post_type=tf_hotel&order_status=completed\nX-API-Key: your-api-key',
@@ -1046,12 +1047,12 @@ class TF_API_Documentation {
 			array(
 				'method'      => 'GET',
 				'url'         => '/enquiries',
-				'description' => __( 'Get enquiry list by user role context with optional filters.', 'tourfic' ),
+				'description' => __( 'Get enquiries within the authenticated user\'s service permissions and record ownership scope.', 'tourfic' ),
 				'parameters'  => array(
-					array( 'name' => 'user_id', 'type' => 'integer', 'required' => false, 'description' => __( 'Target user ID. Defaults to current user.', 'tourfic' ) ),
-					array( 'name' => 'post_type', 'type' => 'string', 'required' => true, 'description' => __( 'Post type for enquiries (tf_hotel, tf_tours, tf_apartment, tf_carrental).', 'tourfic' ) ),
-					array( 'name' => 'post_id', 'type' => 'integer', 'required' => false, 'description' => __( 'Filter by specific post ID.', 'tourfic' ) ),
-					array( 'name' => 'filters', 'type' => 'string', 'required' => false, 'description' => __( 'Status filter (for example: replied, responded, not-replied, not-responded).', 'tourfic' ) ),
+					array( 'name' => 'user_id', 'type' => 'integer', 'required' => false, 'description' => __( 'Legacy positive decimal hint; ignored for identity and authorization. Conflicting parameter sources are rejected.', 'tourfic' ) ),
+					array( 'name' => 'post_type', 'type' => 'string', 'required' => true, 'description' => __( 'Post type for enquiries (tf_hotel, tf_tours, tf_apartment).', 'tourfic' ) ),
+					array( 'name' => 'post_id', 'type' => 'integer', 'required' => false, 'description' => __( 'Filter by a positive decimal post ID. Signs, fractions and overflow are rejected.', 'tourfic' ) ),
+					array( 'name' => 'filters', 'type' => 'string', 'required' => false, 'description' => __( 'Exact status filter: read, unread, replied, responded, not-replied or not-responded.', 'tourfic' ) ),
 				),
 				'example_request'  => 'GET /wp-json/tf/v1/enquiries?post_type=tf_hotel&filters=not-replied\nX-API-Key: your-api-key',
 				'example_response' => '[\n    {\n        "id": 1,\n        "post_id": 321,\n        "post_title": "Hotel Sunrise"\n    }\n]',

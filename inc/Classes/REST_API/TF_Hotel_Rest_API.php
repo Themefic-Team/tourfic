@@ -5,8 +5,8 @@ defined( 'ABSPATH' ) || exit;
 use \Tourfic\Classes\Helper;
 use Tourfic\Classes\Room\Room;
 
-if ( ! class_exists( 'TF_Hotel_Rest_API' ) ) {
-	class TF_Hotel_Rest_API extends TF_Rest_API {
+if ( ! class_exists( 'Tourfic_Hotel_Rest_API' ) ) {
+	class Tourfic_Hotel_Rest_API extends Tourfic_Rest_API {
 
 		/*
 		 * instance
@@ -31,15 +31,22 @@ if ( ! class_exists( 'TF_Hotel_Rest_API' ) ) {
 		 * @author Foysal
 		 */
 		public function tf_get_hotels( $request ) {
+			$permission = $this->tf_hotel_permission_callback( $request );
+			if ( is_wp_error( $permission ) ) {
+				return $permission;
+			}
+
 			$per_page = $request->get_param( 'per_page' ) ? $request->get_param( 'per_page' ) : 10;
 			$page     = $request->get_param( 'page' ) ? $request->get_param( 'page' ) : 1;
-			$author   = $request->get_param( 'user' ) ? $request->get_param( 'user' ) : get_current_user_id();
+			$author   = current_user_can( 'edit_others_tf_hotels' )
+				? absint( $request->get_param( 'user' ) )
+				: get_current_user_id();
 
 			$query_hotels = new WP_Query( array(
 				'post_type'      => 'tf_hotel',
 				'posts_per_page' => $per_page,
 				'post_status'    => array( 'publish', 'pending', 'draft' ),
-				'author'         => $this->user_has_role( $author, 'administrator' ) || $this->user_has_role( $author, 'tf_manager' ) ? '' : $author,
+				'author'         => $author,
 				'paged'          => $page,
 			) );
 			$hotels       = array();
@@ -80,6 +87,16 @@ if ( ! class_exists( 'TF_Hotel_Rest_API' ) ) {
 			);
 
 			return $hotels;
+		}
+
+		/**
+		 * Check whether the current user can read the hotel management collection.
+		 *
+		 * @param WP_REST_Request $request REST request.
+		 * @return true|WP_Error
+		 */
+		public function tf_hotel_permission_callback( WP_REST_Request $request ) {
+			return $this->tf_management_permission_callback( $request, 'edit_tf_hotels', 'edit_others_tf_hotels', 'tf_hotel' );
 		}
 
 		/*
@@ -151,7 +168,7 @@ if ( ! class_exists( 'TF_Hotel_Rest_API' ) ) {
 			if ( ! empty( $rooms ) ):
 				foreach ( $rooms as $_room ) {
 					$room       = get_post_meta( $_room->ID, 'tf_room_opt', true );
-					$pricing_by = ! empty( $room['pricing-by'] ) ? $room['pricing-by'] : 1;
+					$pricing_by = apply_filters( 'tourfic_room_pricing_mode', 1, $room );
 					if ( $pricing_by == 1 ) {
 						$price        = ! empty( $room['price'] ) ? $room['price'] : '';
 						$room_price[] = $price;
@@ -176,15 +193,14 @@ if ( ! class_exists( 'TF_Hotel_Rest_API' ) ) {
 				$room_meta       = get_post_meta( $id, 'tf_room_opt', true );
 				$room_avail_data = isset( $room_meta['avail_date'] ) && ! empty( $room_meta['avail_date'] ) ? json_decode( $room_meta['avail_date'], true ) : [];
 			} else {
-				$room_avail_data = get_option( 'tf_hotel_avail_date' );
-				delete_option( 'tf_hotel_avail_date' );
+				$room_avail_data = array();
 			}
 
 			if ( ! empty( $room_avail_data ) && is_array( $room_avail_data ) ) {
 				$room_avail_data = array_values( $room_avail_data );
 				$room_avail_data = array_map( function ( $item ) {
 					$item['editable'] = false;
-					$item['start']    = date( 'Y-m-d', strtotime( $item['check_in'] ) );
+					$item['start']    = gmdate( 'Y-m-d', strtotime( $item['check_in'] ) );
 					if ( $item['price_by'] == '1' ) {
 						$item['title'] = __( 'Price: ', 'tourfic' ) . wc_price( $item['price'] );
 					} elseif ( $item['price_by'] == '2' ) {
@@ -221,4 +237,4 @@ if ( ! class_exists( 'TF_Hotel_Rest_API' ) ) {
 	}
 }
 
-TF_Hotel_Rest_API::get_instance();
+Tourfic_Hotel_Rest_API::get_instance();

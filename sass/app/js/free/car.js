@@ -70,6 +70,86 @@
         
         // Car Location Autocomplete
 
+        function getCarLocationSlug(locationName) {
+            var locations = tourficParams.car_locations || {};
+            var normalizedLocation = $.trim(locationName || '');
+
+            for (const [key, value] of Object.entries(locations)) {
+                if ($.trim(value) === normalizedLocation) {
+                    return key;
+                }
+            }
+
+            return '';
+        }
+
+        function setCarLocationError($input, message) {
+            let $field = $input.closest('.info-select, .tf_form-inner, .tf-search__form__field');
+
+            if (!$field.length) {
+                $field = $input.parent();
+            }
+
+            $field.find('.tf-car-location-error').remove();
+            $('<span class="tf-car-location-error error-text error-visible"></span>').text(message).appendTo($field);
+        }
+
+        function closeCarLocationSuggestions() {
+            $('#tf_pickup_location-autocomplete-list, #tf_dropoff_location-autocomplete-list').remove();
+            $('#tf_pickup_locationautocomplete-list, #tf_dropoff_locationautocomplete-list').remove();
+        }
+
+        function clearCarLocationError($input) {
+            let $field = $input.closest('.info-select, .tf_form-inner, .tf-search__form__field');
+
+            if (!$field.length) {
+                $field = $input.parent();
+            }
+
+            $field.find('.tf-car-location-error').remove();
+        }
+
+        function validateCarLocationField(selector, message) {
+            let $input = $(selector);
+
+            if (!$input.length) {
+                return true;
+            }
+
+            let locationName = $.trim($input.val());
+            let locationSlug = getCarLocationSlug(locationName);
+
+            if (!locationName || !locationSlug) {
+                setCarLocationError($input, message);
+                return false;
+            }
+
+            $input.val(locationName);
+            $input.next('input[type="hidden"]').val(locationSlug);
+            clearCarLocationError($input);
+
+            return true;
+        }
+
+        function validateCarBookingLocations() {
+            closeCarLocationSuggestions();
+
+            let validPickup = validateCarLocationField(
+                '#tf_pickup_location',
+                tourficParams.car_pickup_location_invalid_msg
+            );
+            let validDropoff = validateCarLocationField(
+                '#tf_dropoff_location',
+                tourficParams.car_dropoff_location_invalid_msg
+            );
+
+            if (!validPickup || !validDropoff) {
+                return false;
+            }
+
+            return true;
+        }
+
         function tourfic_car_autocomplete(inp, arr) {
             /*the autocomplete function takes two arguments,
             the text field element and an array of possible autocompleted values:*/
@@ -102,6 +182,7 @@
             /*execute a function when someone writes in the text field:*/
             inp.addEventListener("keyup", function (e) {
                 var a, b, i, val = this.value;
+                inp.closest('input').nextElementSibling.value = '';
                 /*close any already open lists of autocompleted values*/
                 closeAllLists();
                 currentFocus = -1;
@@ -145,7 +226,7 @@
                     b = document.createElement("DIV");
                     /*make the matching letters bold:*/
 
-                    b.innerHTML += tf_params.no_found;
+                    b.innerHTML += tourficParams.no_found;
                     /*insert a input field that will hold the current array item's value:*/
                     b.innerHTML += "<input type='hidden' value=''>";
                     /*execute a function when someone clicks on the item value (DIV element):*/
@@ -224,14 +305,22 @@
 
         // Car location autocomplete
         var car_pickup_input = document.getElementById("tf_pickup_location");
-        var car_locations = tf_params.car_locations;
+        var car_locations = tourficParams.car_locations;
         if (car_pickup_input) {
             tourfic_car_autocomplete(car_pickup_input, car_locations);
+            $(car_pickup_input).on('input', function () {
+                this.nextElementSibling.value = getCarLocationSlug(this.value);
+                clearCarLocationError($(this));
+            });
         }
 
         var car_dropoff_input = document.getElementById("tf_dropoff_location");
         if (car_dropoff_input) {
             tourfic_car_autocomplete(car_dropoff_input, car_locations);
+            $(car_dropoff_input).on('input', function () {
+                this.nextElementSibling.value = getCarLocationSlug(this.value);
+                clearCarLocationError($(this));
+            });
         }
         
         $(".tf-booking-popup-header .tf-close-popup").on("click", function (e) {
@@ -265,15 +354,19 @@
 
             if( !pickup || !dropoff || !pickup_date || !dropoff_date || !pickup_time || !dropoff_time ){
                 $('.error-notice').show();
-                $('.error-notice').text(tf_params.fields_required_msg);
+                $('.error-notice').text(tourficParams.fields_required_msg);
+                return;
+            }
+
+            if( !validateCarBookingLocations() ){
                 return;
             }
 
             setCarPartialPayment($this);
 
             var data = {
-                action: 'tf_car_booking_pupup',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking_pupup',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup_date: pickup_date,
                 pickup_time: pickup_time,
@@ -282,7 +375,7 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -317,8 +410,8 @@
             let dropoff_time = $this.closest('.tf-booking-btn').find('#dropoff_time').val();
 
             var data = {
-                action: 'tf_car_booking_pupup',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking_pupup',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup_date: pickup_date,
                 pickup_time: pickup_time,
@@ -327,7 +420,7 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -379,7 +472,7 @@
                         if ($(this).val() == "") {
                             hasErrors.push(true);
                             const errorContainer = $(this).siblings('.error-text');
-                            errorContainer.text(tf_params.field_required);
+                            errorContainer.text(tourficParams.field_required);
                             if (errorContainer.text() !== '') {
                                 errorContainer.addClass('error-visible');
                             } else {
@@ -396,7 +489,7 @@
                         if (!isChecked) {
                             hasErrors.push(true);
                             const errorContainer = $(this).parent().siblings('.error-text');
-                            errorContainer.text(tf_params.field_required);
+                            errorContainer.text(tourficParams.field_required);
                             if (errorContainer.text() !== '') {
                                 errorContainer.addClass('error-visible');
                             } else {
@@ -436,9 +529,9 @@
 
             if( response.includes(true) ){
                 if( attrCount > 1 ){
-                    notyf.error(tf_params.fields_required_msg);
+                    notyf.error(tourficParams.fields_required_msg);
                 } else {
-                    notyf.error(tf_params.field_required);
+                    notyf.error(tourficParams.field_required);
                 }
                 return true;
             }
@@ -502,7 +595,11 @@
 
                 if( !pickup || !dropoff || !pickup_date || !dropoff_date || !pickup_time || !dropoff_time ){
                     $('.error-notice').show();
-                    $('.error-notice').text(tf_params.fields_required_msg);
+                    $('.error-notice').text(tourficParams.fields_required_msg);
+                    return;
+                }
+
+                if( !validateCarBookingLocations() ){
                     return;
                 }
             }
@@ -536,11 +633,13 @@
             let partial_payment = getCarPartialPayment($this);
 
             var data = {
-                action: 'tf_car_booking',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup: pickup,
                 dropoff: dropoff,
+                pickup_slug: $('#tf_pickup_location_id').val(),
+                dropoff_slug: $('#tf_dropoff_location_id').val(),
                 pickup_date: pickup_date,
                 dropoff_date: dropoff_date,
                 pickup_time: pickup_time,
@@ -553,7 +652,15 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                error: function (xhr) {
+                    $this.removeClass('tf-btn-loading');
+                    if (typeof $this.unblock === 'function') { $this.unblock(); }
+                    const errors = xhr.responseJSON && xhr.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) {
+                        notyf.error(message);
+                    });
+                },
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -644,16 +751,16 @@
             let form = $(this),
                 submitBtn = form.find('button[type="submit"]'),
                 formData = new FormData(form[0]);
-            formData.append('action', 'tf_car_search');
-            formData.append('_nonce', tf_params.nonce);
+            formData.append('action', 'tourfic_car_search');
+            formData.append('_nonce', tourficParams.nonce);
 
             if (formData.get('from') == null || formData.get('to') == null) {
-                formData.append('from', tf_params.tf_car_min_price);
-                formData.append('to', tf_params.tf_car_max_price);
+                formData.append('from', tourficParams.tf_car_min_price);
+                formData.append('to', tourficParams.tf_car_max_price);
             }
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: formData,
                 contentType: false,
@@ -687,6 +794,14 @@
 
             var pickup = $('#tf_pickup_location').val();
             let dropoff = $('#tf_dropoff_location').val();
+
+            if( !validateCarBookingLocations() ){
+                return;
+            }
+
+            pickup = $('#tf_pickup_location').val();
+            dropoff = $('#tf_dropoff_location').val();
+
             let pickup_date = $this.closest('.tf-booking-btn').find('#pickup_date').val();
             let dropoff_date = $this.closest('.tf-booking-btn').find('#dropoff_date').val();
             let pickup_time = $this.closest('.tf-booking-btn').find('#pickup_time').val();
@@ -694,11 +809,13 @@
             let post_id = $this.closest('.tf-booking-btn').find('#post_id').val();
 
             var data = {
-                action: 'tf_car_booking',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup: pickup,
                 dropoff: dropoff,
+                pickup_slug: $('#tf_pickup_location_id').val(),
+                dropoff_slug: $('#tf_dropoff_location_id').val(),
                 pickup_date: pickup_date,
                 dropoff_date: dropoff_date,
                 pickup_time: pickup_time,
@@ -706,7 +823,15 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                error: function (xhr) {
+                    $this.removeClass('tf-btn-loading');
+                    if (typeof $this.unblock === 'function') { $this.unblock(); }
+                    const errors = xhr.responseJSON && xhr.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) {
+                        notyf.error(message);
+                    });
+                },
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -778,6 +903,14 @@
     
             var pickup = $('#tf_pickup_location').val();
             let dropoff = $('#tf_dropoff_location').val();
+
+            if( !validateCarBookingLocations() ){
+                return;
+            }
+
+            pickup = $('#tf_pickup_location').val();
+            dropoff = $('#tf_dropoff_location').val();
+
             let partial_payment = getCarPartialPayment($this);
             let pickup_date = $this.closest('.tf-booking-btn').find('#pickup_date').val();
             let dropoff_date = $this.closest('.tf-booking-btn').find('#dropoff_date').val();
@@ -798,11 +931,13 @@
             }
 
             var data = {
-                action: 'tf_car_booking',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_booking',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup: pickup,
                 dropoff: dropoff,
+                pickup_slug: $('#tf_pickup_location_id').val(),
+                dropoff_slug: $('#tf_dropoff_location_id').val(),
                 pickup_date: pickup_date,
                 dropoff_date: dropoff_date,
                 pickup_time: pickup_time,
@@ -813,7 +948,15 @@
             };
             
             $.ajax({
-                url: tf_params.ajax_url,
+                error: function (xhr) {
+                    $this.removeClass('tf-btn-loading');
+                    if (typeof $this.unblock === 'function') { $this.unblock(); }
+                    const errors = xhr.responseJSON && xhr.responseJSON.errors;
+                    (Array.isArray(errors) && errors.length ? errors : [tourficParams.booking_error]).forEach(function (message) {
+                        notyf.error(message);
+                    });
+                },
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -901,8 +1044,8 @@
                 return;
             }
             var data = {
-                action: 'tf_car_price_calculation',
-                _nonce: tf_params.nonce,
+                action: 'tourfic_car_price_calculation',
+                _nonce: tourficParams.nonce,
                 post_id: post_id,
                 pickup_date: pickup_date,
                 dropoff_date: dropoff_date,
@@ -913,7 +1056,7 @@
             };
 
             $.ajax({
-                url: tf_params.ajax_url,
+                url: tourficParams.ajax_url,
                 type: 'POST',
                 data: data,
                 beforeSend: function () {
@@ -1088,11 +1231,11 @@
         })
 
         function tfFormatCarProtectionPrice(amount) {
-            const decimals = parseInt(tf_params.wc_price_num_decimals, 10) || 0;
-            const decimalSeparator = typeof tf_params.wc_price_decimal_sep === 'string' ? tf_params.wc_price_decimal_sep : '.';
-            const thousandSeparator = typeof tf_params.wc_price_thousand_sep === 'string' ? tf_params.wc_price_thousand_sep : ',';
-            const currencySymbol = typeof tf_params.wc_currency_symbol === 'string' ? tf_params.wc_currency_symbol : '';
-            const currencyPosition = typeof tf_params.wc_currency_pos === 'string' ? tf_params.wc_currency_pos : 'left';
+            const decimals = parseInt(tourficParams.wc_price_num_decimals, 10) || 0;
+            const decimalSeparator = typeof tourficParams.wc_price_decimal_sep === 'string' ? tourficParams.wc_price_decimal_sep : '.';
+            const thousandSeparator = typeof tourficParams.wc_price_thousand_sep === 'string' ? tourficParams.wc_price_thousand_sep : ',';
+            const currencySymbol = typeof tourficParams.wc_currency_symbol === 'string' ? tourficParams.wc_currency_symbol : '';
+            const currencyPosition = typeof tourficParams.wc_currency_pos === 'string' ? tourficParams.wc_currency_pos : 'left';
             const absoluteAmount = Math.abs(Number(amount) || 0);
             const fixedAmount = absoluteAmount.toFixed(decimals);
             const amountParts = fixedAmount.split('.');
@@ -1143,23 +1286,23 @@
             $('.tf-date-select-box').slideToggle( function () {
                 // Check visibility after the toggle animation completes
                 if ($(this).is(':visible')) {
-                    $button.text(tf_params.car_mobile_button_hide);
+                    $button.text(tourficParams.car_mobile_button_hide);
                 } else {
-                    $button.text(tf_params.car_mobile_button_book_now);
+                    $button.text(tourficParams.car_mobile_button_book_now);
                 }
             });
         });
 
         if ($('#car-location').length) {
-            const map = L.map('car-location').setView([tf_params.single_car_data.address_latitude, tf_params.single_car_data.address_longitude], tf_params.single_car_data.address_zoom);
+            const map = L.map('car-location').setView([tourficParams.single_car_data.address_latitude, tourficParams.single_car_data.address_longitude], tourficParams.single_car_data.address_zoom);
 
             const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">' + tf_params.open_street_map_text + '</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + tourficParams.open_street_map_text + '</a>'
             }).addTo(map);
 
-            const marker = L.marker([tf_params.single_car_data.address_latitude, tf_params.single_car_data.address_longitude], {alt: tf_params.single_car_data.address}).addTo(map)
-                .bindPopup(tf_params.single_car_data.address);
+            const marker = L.marker([tourficParams.single_car_data.address_latitude, tourficParams.single_car_data.address_longitude], {alt: tourficParams.single_car_data.address}).addTo(map)
+                .bindPopup(tourficParams.single_car_data.address);
         }
     });
 

@@ -6,14 +6,14 @@ use \Tourfic\Classes\Helper;
 use \Tourfic\App\TF_Review;
 
 
-if ( file_exists( TF_ADMIN_PATH . 'TF_Options/options/tf-menu-icon.php' ) ) {
-	require_once TF_ADMIN_PATH . 'TF_Options/options/tf-menu-icon.php';
+if ( file_exists( TOURFIC_ADMIN_PATH . 'TF_Options/options/tf-menu-icon.php' ) ) {
+	require_once TOURFIC_ADMIN_PATH . 'TF_Options/options/tf-menu-icon.php';
 } else {
-	// $menu_icon = TF_ASSETS_ADMIN_URL . 'images/icons/tourfic-settings.svg';
+	// $menu_icon = TOURFIC_ASSETS_ADMIN_URL . 'images/icons/tourfic-settings.svg';
 }
 
-if ( !function_exists( 'tf_search_page_default' ) ) {
-    function tf_search_page_default() {
+if ( !function_exists( 'tourfic_search_page_default' ) ) {
+    function tourfic_search_page_default() {
         $args = array(
             'post_type'      => 'page',
             'posts_per_page' => -1,
@@ -32,8 +32,8 @@ if ( !function_exists( 'tf_search_page_default' ) ) {
     }
 }
 
-if ( ! function_exists( 'tf_wishlist_page_default') ) {
-	function tf_wishlist_page_default() {
+if ( ! function_exists( 'tourfic_wishlist_page_default') ) {
+	function tourfic_wishlist_page_default() {
 		$args = array(
 			'post_type'      => 'page',
 			'posts_per_page' => - 1,
@@ -52,10 +52,436 @@ if ( ! function_exists( 'tf_wishlist_page_default') ) {
 	}
 }
 
-TF_Settings::option( 'tf_settings', array(
+function tourfic_render_pro_options() {
+	$sections = array(
+		'booking' => array(
+			__( 'Booking types', 'tourfic' ),
+			__( 'Sell hotels, tours, apartments and car rentals from one dashboard.', 'tourfic' ),
+			array(
+				array(
+					'ri-building-2-line',
+					__( 'Hotel & Room Booking', 'tourfic' ),
+					array(
+						__( 'Unlimited hotels and room types', 'tourfic' ),
+						__( 'Room inventory by date', 'tourfic' ),
+						__( 'Rates by guest count', 'tourfic' ),
+						__( 'Galleries, amenities and policies', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-compass-3-line',
+					__( 'Tour Booking & Schedules', 'tourfic' ),
+					array(
+						__( 'Fixed dates or open schedules', 'tourfic' ),
+						__( 'Min and max traveler limits', 'tourfic' ),
+						__( 'Booking cutoffs before departure', 'tourfic' ),
+						__( 'Highlights, inclusions, exclusions', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-home-4-line',
+					__( 'Apartment & Rental Booking', 'tourfic' ),
+					array(
+						__( 'Unlimited apartment listings', 'tourfic' ),
+						__( 'Nightly prices and minimum stays', 'tourfic' ),
+						__( 'Adult, child and infant limits', 'tourfic' ),
+						__( 'Amenities, galleries, house rules', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-car-line',
+					__( 'Car Rental & Fleet', 'tourfic' ),
+					array(
+						__( 'Detailed vehicle information', 'tourfic' ),
+						__( 'Hourly or daily rental pricing', 'tourfic' ),
+						__( 'Pickup and dropoff locations', 'tourfic' ),
+						__( 'Protection plans and cancellations', 'tourfic' ),
+					),
+				),
+			),
+		),
+		'pricing' => array(
+			__( 'Pricing & payments', 'tourfic' ),
+			__( 'Price by date, guest and group, and get paid your way.', 'tourfic' ),
+			array(
+				array(
+					'ri-price-tag-3-line',
+					__( 'Dynamic & Seasonal Pricing', 'tourfic' ),
+					array(
+						__( 'Custom rates for specific dates', 'tourfic' ),
+						__( 'Room prices by occupancy', 'tourfic' ),
+						__( 'Adult, child and infant rates', 'tourfic' ),
+						__( 'Group pricing for tours', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-wallet-3-line',
+					__( 'Partial Payments & Deposits', 'tourfic' ),
+					array(
+						__( 'Take a deposit upfront', 'tourfic' ),
+						__( 'Fixed or percentage amounts', 'tourfic' ),
+						__( 'Guests pay the rest later', 'tourfic' ),
+						__( 'Easier high value bookings', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-bank-card-line',
+					__( 'WooCommerce Gateways', 'tourfic' ),
+					array(
+						__( 'Checkout with WooCommerce', 'tourfic' ),
+						__( 'PayPal via gateway extensions', 'tourfic' ),
+						__( 'Stripe via gateway extensions', 'tourfic' ),
+						__( 'Any supported Woo gateway', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-percent-line',
+					__( 'Booking Tax Settings', 'tourfic' ),
+					array(
+						__( 'Turn tax on or off per listing', 'tourfic' ),
+						__( 'Assign a tax class to bookings', 'tourfic' ),
+						__( 'Uses your WooCommerce tax rates', 'tourfic' ),
+						__( 'Works across supported services', 'tourfic' ),
+					),
+				),
+			),
+		),
+		'tools' => array(
+			__( 'Booking tools', 'tourfic' ),
+			__( 'Give guests clear choices and keep your calendar under control.', 'tourfic' ),
+			array(
+				array(
+					'ri-time-line',
+					__( 'Tour Time Slots', 'tourfic' ),
+					array(
+						__( 'Book specific tour times', 'tourfic' ),
+						__( 'Guests pick their preferred slot', 'tourfic' ),
+						__( 'Several departures in one day', 'tourfic' ),
+						__( 'Clear timing before booking', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-calendar-check-line',
+					__( 'Date-Based Availability', 'tourfic' ),
+					array(
+						__( 'Room availability by date', 'tourfic' ),
+						__( 'Custom dates for apartments', 'tourfic' ),
+						__( 'Match dates to your plans', 'tourfic' ),
+						__( 'Show guests bookable dates', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-calendar-close-line',
+					__( 'Cancellation Conditions', 'tourfic' ),
+					array(
+						__( 'Free or paid cancellation rules', 'tourfic' ),
+						__( 'Set by days or hours', 'tourfic' ),
+						__( 'Different rules per timeframe', 'tourfic' ),
+						__( 'Apply to supported services', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-gift-line',
+					__( 'Extras & Add-On Services', 'tourfic' ),
+					array(
+						__( 'Sell meals and tour extras', 'tourfic' ),
+						__( 'Guides and optional services', 'tourfic' ),
+						__( 'Airport pickup and dropoff', 'tourfic' ),
+						__( 'Extras for car rentals', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-file-text-line',
+					__( 'Itinerary Builder & PDF', 'tourfic' ),
+					array(
+						__( 'Day by day itineraries', 'tourfic' ),
+						__( 'Photos for each experience', 'tourfic' ),
+						__( 'Downloadable PDF itineraries', 'tourfic' ),
+						__( 'Travel plans for offline use', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-search-line',
+					__( 'Advanced Search & Filters', 'tourfic' ),
+					array(
+						__( 'Combined or separate searches', 'tourfic' ),
+						__( 'Filter by price, place, dates', 'tourfic' ),
+						__( 'Live AJAX filtering', 'tourfic' ),
+						__( 'Show or hide search fields', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-user-follow-line',
+					__( 'Admin Booking', 'tourfic' ),
+					array(
+						__( 'Book hotels as an admin', 'tourfic' ),
+						__( 'Add tour bookings for customers', 'tourfic' ),
+						__( 'Frontend or backend booking', 'tourfic' ),
+						__( 'Log phone and walk-in bookings', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-task-line',
+					__( 'Pay Later Booking', 'tourfic' ),
+					array(
+						__( 'Book tours without paying online', 'tourfic' ),
+						__( 'Collect reservation details', 'tourfic' ),
+						__( 'Keep booking records on site', 'tourfic' ),
+						__( 'Take payment your own way', 'tourfic' ),
+					),
+				),
+			),
+		),
+		'integrations' => array(
+			__( 'Integrations & customization', 'tourfic' ),
+			__( 'Connect the tools you already use and match your brand.', 'tourfic' ),
+			array(
+				array(
+					'ri-layout-line',
+					__( 'Bricks Builder', 'tourfic' ),
+					array(
+						__( 'Listing and detail templates', 'tourfic' ),
+						__( 'Custom search and filter layouts', 'tourfic' ),
+						__( 'Price and availability blocks', 'tourfic' ),
+						__( 'Visual editing with Bricks', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-mail-line',
+					__( 'Email Template Builder', 'tourfic' ),
+					array(
+						__( 'Booking and cancellation emails', 'tourfic' ),
+						__( 'Match your brand identity', 'tourfic' ),
+						__( 'Dynamic shortcode placeholders', 'tourfic' ),
+						__( 'Automated booking emails', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-calendar-line',
+					__( 'Google Calendar Sync', 'tourfic' ),
+					array(
+						__( 'Connect your Google Calendar', 'tourfic' ),
+						__( 'Bookings sync as events', 'tourfic' ),
+						__( 'See upcoming reservations', 'tourfic' ),
+						__( 'Keep your team in the loop', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-external-link-line',
+					__( 'External Booking Links', 'tourfic' ),
+					array(
+						__( 'Link to an external booking page', 'tourfic' ),
+						__( 'Send guests to your own system', 'tourfic' ),
+						__( 'Hide the default booking form', 'tourfic' ),
+						__( 'Pass details via query strings', 'tourfic' ),
+					),
+				),
+			),
+		),
+		'addons' => array(
+			__( 'Add-ons', 'tourfic' ),
+			__( 'Extend Pro with marketplace, check-in and sync tools. Sold separately.', 'tourfic' ),
+			array(
+				array(
+					'ri-team-line',
+					__( 'Multivendor Marketplace', 'tourfic' ),
+					array(
+						__( 'List every service type', 'tourfic' ),
+						__( 'Vendor signup and login', 'tourfic' ),
+						__( 'Email verified vendors', 'tourfic' ),
+						__( 'Approve and set permissions', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-money-dollar-circle-line',
+					__( 'Vendor Commissions', 'tourfic' ),
+					array(
+						__( 'Global or per vendor rates', 'tourfic' ),
+						__( 'Track earnings and balances', 'tourfic' ),
+						__( 'Manage payouts and records', 'tourfic' ),
+						__( 'Commission reports', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-inbox-line',
+					__( 'Enquiry Email Piping', 'tourfic' ),
+					array(
+						__( 'Connect Gmail or IMAP', 'tourfic' ),
+						__( 'Replies in your dashboard', 'tourfic' ),
+						__( 'Answer from WordPress', 'tourfic' ),
+						__( 'Email Piping add-on needed', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-qr-code-line',
+					__( 'QR Code Check-In', 'tourfic' ),
+					array(
+						__( 'Unique QR code per booking', 'tourfic' ),
+						__( 'Find bookings on arrival', 'tourfic' ),
+						__( 'Less time at the front desk', 'tourfic' ),
+						__( 'Faster tour admission', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-refresh-line',
+					__( 'iCal Availability Sync', 'tourfic' ),
+					array(
+						__( 'Sync external calendars', 'tourfic' ),
+						__( 'Booking.com via iCal feeds', 'tourfic' ),
+						__( 'Works for apartment rentals', 'tourfic' ),
+						__( 'Fewer double bookings', 'tourfic' ),
+					),
+				),
+				array(
+					'ri-links-line',
+					__( 'Affiliate Integration', 'tourfic' ),
+					array(
+						__( 'Connect Booking.com and Travelpayouts affiliate accounts', 'tourfic' ),
+						__( 'Offer hotel and flight search options', 'tourfic' ),
+						__( 'Let visitors search by destinations and dates', 'tourfic' ),
+						__( 'Earn commissions from qualifying referral bookings', 'tourfic' ),
+					),
+				),
+			),
+		),
+	);
+	?>
+	<div class="tf-pro-catalog">
+		<header class="tf-pro-catalog-banner">
+			<span class="tf-pro-catalog-crown">
+				<svg width="64" height="64" viewBox="20 16 64 64" overflow="visible" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<g filter="url(#filter0_ddii_3021_58)">
+					<g clip-path="url(#clip0_3021_58)">
+					<rect x="20" y="16" width="64" height="64" rx="16" fill="url(#paint0_linear_3021_58)"/>
+					<ellipse cx="52" cy="20" rx="44" ry="24" fill="url(#paint1_linear_3021_58)"/>
+					<g filter="url(#filter1_d_3021_58)">
+					<path d="M51.416 36.3549C51.4736 36.2504 51.5581 36.1632 51.6609 36.1025C51.7636 36.0418 51.8807 36.0098 52 36.0098C52.1194 36.0098 52.2365 36.0418 52.3392 36.1025C52.4419 36.1632 52.5265 36.2504 52.584 36.3549L56.52 43.8269C56.6139 43.9999 56.7449 44.15 56.9036 44.2664C57.0624 44.3828 57.2449 44.4626 57.4382 44.5C57.6314 44.5375 57.8305 44.5317 58.0213 44.4831C58.212 44.4345 58.3896 44.3443 58.5414 44.2189L64.244 39.3336C64.3535 39.2445 64.4884 39.1925 64.6293 39.185C64.7702 39.1775 64.9099 39.215 65.0282 39.2919C65.1465 39.3688 65.2373 39.4813 65.2876 39.6131C65.3379 39.745 65.345 39.8894 65.308 40.0256L61.5294 53.6869C61.4522 53.9664 61.2861 54.2132 61.056 54.3898C60.826 54.5664 60.5447 54.6632 60.2547 54.6656H43.7467C43.4565 54.6635 43.1748 54.5669 42.9446 54.3902C42.7143 54.2136 42.5479 53.9667 42.4707 53.6869L38.6934 40.0269C38.6564 39.8907 38.6635 39.7463 38.7138 39.6145C38.7641 39.4826 38.8549 39.3702 38.9732 39.2932C39.0915 39.2163 39.2312 39.1789 39.3721 39.1864C39.513 39.1938 39.6479 39.2459 39.7574 39.3349L45.4587 44.2202C45.6104 44.3456 45.788 44.4359 45.9788 44.4845C46.1695 44.5331 46.3687 44.5388 46.5619 44.5014C46.7551 44.4639 46.9377 44.3841 47.0964 44.2677C47.2552 44.1513 47.3862 44.0012 47.48 43.8282L51.416 36.3549Z" fill="white" stroke-width="1.33333" stroke-linejoin="round" stroke="white"/>
+					<path d="M59.6666 57.333H44.3333C43.4128 57.333 42.6666 58.0792 42.6666 58.9997C42.6666 59.9201 43.4128 60.6663 44.3333 60.6663H59.6666C60.5871 60.6663 61.3333 59.9201 61.3333 58.9997C61.3333 58.0792 60.5871 57.333 59.6666 57.333Z" fill="white"/>
+					<path d="M52 50.1329C53.1782 50.1329 54.1334 49.1778 54.1334 47.9995C54.1334 46.8213 53.1782 45.8662 52 45.8662C50.8218 45.8662 49.8667 46.8213 49.8667 47.9995C49.8667 49.1778 50.8218 50.1329 52 50.1329Z" fill="#E59E1D"/>
+					<path d="M46.6666 50.7995C47.4766 50.7995 48.1333 50.1429 48.1333 49.3329C48.1333 48.5229 47.4766 47.8662 46.6666 47.8662C45.8566 47.8662 45.2 48.5229 45.2 49.3329C45.2 50.1429 45.8566 50.7995 46.6666 50.7995Z" fill="#E59E1D"/>
+					<path d="M57.3334 50.7995C58.1434 50.7995 58.8 50.1429 58.8 49.3329C58.8 48.5229 58.1434 47.8662 57.3334 47.8662C56.5233 47.8662 55.8667 48.5229 55.8667 49.3329C55.8667 50.1429 56.5233 50.7995 57.3334 50.7995Z" fill="#E59E1D"/>
+					</g>
+					<g clip-path="url(#clip1_3021_58)">
+					<path d="M70 24C70.4 27.5 72.5 29.6 76 30C72.5 30.4 70.4 32.5 70 36C69.6 32.5 67.5 30.4 64 30C67.5 29.6 69.6 27.5 70 24Z" fill="white"/>
+					</g>
+					</g>
+					<rect x="20.5" y="16.5" width="63" height="63" rx="15.5" stroke="url(#paint2_linear_3021_58)"/>
+					</g>
+					<defs>
+					<filter id="filter0_ddii_3021_58" x="0" y="0" width="104" height="108" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+					<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feMorphology radius="4" operator="erode" in="SourceAlpha" result="effect1_dropShadow_3021_58"/>
+					<feOffset dy="8"/>
+					<feGaussianBlur stdDeviation="12"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 0.960784 0 0 0 0 0.721569 0 0 0 0 0.227451 0 0 0 0.55 0"/>
+					<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3021_58"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feOffset/>
+					<feGaussianBlur stdDeviation="8"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.839216 0 0 0 0 0.419608 0 0 0 0.35 0"/>
+					<feBlend mode="normal" in2="effect1_dropShadow_3021_58" result="effect2_dropShadow_3021_58"/>
+					<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_3021_58" result="shape"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feOffset dy="2"/>
+					<feGaussianBlur stdDeviation="1"/>
+					<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.7 0"/>
+					<feBlend mode="normal" in2="shape" result="effect3_innerShadow_3021_58"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feOffset dy="-4"/>
+					<feGaussianBlur stdDeviation="4"/>
+					<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 0.478431 0 0 0 0 0.262745 0 0 0 0 0 0 0 0 0.35 0"/>
+					<feBlend mode="normal" in2="effect3_innerShadow_3021_58" result="effect4_innerShadow_3021_58"/>
+					</filter>
+					<filter id="filter1_d_3021_58" x="32" y="30" width="40" height="40" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+					<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+					<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+					<feOffset dy="2"/>
+					<feGaussianBlur stdDeviation="2"/>
+					<feColorMatrix type="matrix" values="0 0 0 0 0.541176 0 0 0 0 0.309804 0 0 0 0 0 0 0 0 0.45 0"/>
+					<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3021_58"/>
+					<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_3021_58" result="shape"/>
+					</filter>
+					<linearGradient id="paint0_linear_3021_58" x1="28.96" y1="17.28" x2="67.36" y2="68.48" gradientUnits="userSpaceOnUse">
+					<stop stop-color="#FFF3C4"/>
+					<stop offset="0.3" stop-color="#F9CF5E"/>
+					<stop offset="0.65" stop-color="#E59E1D"/>
+					<stop offset="1" stop-color="#B5680A"/>
+					</linearGradient>
+					<linearGradient id="paint1_linear_3021_58" x1="52" y1="-4" x2="52" y2="44" gradientUnits="userSpaceOnUse">
+					<stop stop-color="white" stop-opacity="0.55"/>
+					<stop offset="1" stop-color="white" stop-opacity="0"/>
+					</linearGradient>
+					<linearGradient id="paint2_linear_3021_58" x1="52" y1="16" x2="52" y2="80" gradientUnits="userSpaceOnUse">
+					<stop stop-color="white" stop-opacity="0.9"/>
+					<stop offset="1" stop-color="#9A5A06" stop-opacity="0.6"/>
+					</linearGradient>
+					<clipPath id="clip0_3021_58">
+					<rect x="20" y="16" width="64" height="64" rx="16" fill="white"/>
+					</clipPath>
+					<clipPath id="clip1_3021_58">
+					<rect width="12" height="12" fill="white" transform="translate(64 24)"/>
+					</clipPath>
+					</defs>
+				</svg>
+
+			</span>
+			<div class="tf-pro-catalog-intro">
+				<h2><?php esc_html_e( 'All in one Booking Solutions', 'tourfic' ); ?></h2>
+				<p><?php esc_html_e( '26 features for hotels, tours, apartments and car rentals.', 'tourfic' ); ?></p>
+			</div>
+			<div class="tf-pro-catalog-stats">
+				<span><strong>20</strong> <?php esc_html_e( 'Pro features', 'tourfic' ); ?></span>
+				<span><strong>6</strong> <?php esc_html_e( 'Add-ons', 'tourfic' ); ?></span>
+				<span><strong>4</strong> <?php esc_html_e( 'Booking types', 'tourfic' ); ?></span>
+			</div>
+			<a class="tf-pro-catalog-upgrade" href="<?php echo esc_url( 'https://tourfic.com/pricing/' ); ?>" target="_blank">
+				<?php esc_html_e( 'Upgrade to Pro', 'tourfic' ); ?> <i class="ri-arrow-right-line" aria-hidden="true"></i>
+			</a>
+		</header>
+		<?php foreach ( $sections as $key => list( $title, $description, $cards ) ) : ?>
+			<section class="tf-pro-catalog-section<?php echo 'addons' === $key ? ' tf-pro-catalog-addons' : ''; ?>">
+				<h2>
+					<?php echo esc_html( $title ); ?>
+					<span class="tf-pro-catalog-count">
+						<?php
+						/* translators: %s: number of features. */
+						printf( esc_html__( '%s features', 'tourfic' ), esc_html( number_format_i18n( count( $cards ) ) ) );
+						?>
+					</span>
+				</h2>
+				<p><?php echo esc_html( $description ); ?></p>
+				<div class="tf-pro-feature-grid">
+					<?php foreach ( $cards as list( $icon, $card_title, $features ) ) : ?>
+						<article class="tf-pro-feature-card">
+							<div class="tf-pro-feature-card-top">
+								<span class="tf-pro-feature-icon"><i class="<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></i></span>
+								<?php if ( 'addons' === $key ) : ?>
+									<span class="tf-pro-feature-badge"><i class="ri-add-line" aria-hidden="true"></i><?php esc_html_e( 'ADD-ON', 'tourfic' ); ?></span>
+								<?php endif; ?>
+							</div>
+							<h3><?php echo esc_html( $card_title ); ?></h3>
+							<ul>
+								<?php foreach ( $features as $feature ) : ?>
+									<li><?php echo esc_html( $feature ); ?></li>
+								<?php endforeach; ?>
+							</ul>
+						</article>
+					<?php endforeach; ?>
+				</div>
+			</section>
+		<?php endforeach; ?>
+	</div>
+	<?php
+}
+
+Tourfic_Settings::option( 'tourfic_settings', array(
 	'title'    => esc_html__( 'Tourfic Settings ', 'tourfic' ),
-	'icon'     => $menu_icon,
+	'icon'     => $tourfic_menu_icon,
 	'position' => 26,
+	'menu_slug' => 'tourfic_settings',
 	'sections' => array(
 		'general'               => array(
 			'title'  => esc_html__( 'General', 'tourfic' ),
@@ -79,19 +505,19 @@ TF_Settings::option( 'tf_settings', array(
 					'options'  => array(
 						'hotel' => array(
 							'title' => esc_html__( 'Hotel', 'tourfic' ),
-							'url'   => TF_ASSETS_ADMIN_URL . "images/hotel.png",
+							'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/hotel.png",
 						),
 						'tour' 		=> array(
 							'title'	=> esc_html__( 'Tour', 'tourfic' ),
-							'url' 	=> TF_ASSETS_ADMIN_URL."images/tour.png",
+							'url' 	=> TOURFIC_ASSETS_ADMIN_URL."images/tour.png",
 						),
 						'apartment'  => array(
 							'title' => esc_html__( 'Apartment', 'tourfic' ),
-							'url'   => TF_ASSETS_ADMIN_URL . "images/apartment.png",
+							'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/apartment.png",
 						),
 						'carrentals'  => array(
 							'title' => esc_html__( 'Car', 'tourfic' ),
-							'url'   => TF_ASSETS_ADMIN_URL . "images/carrentals.png",
+							'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/carrentals.png",
 						),
 					),
 				),
@@ -175,17 +601,17 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-design-1.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-design-1.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/hotels/tuvo-suites-hotel/'),
 										),
 										'design-2' 	=> array(
 											'title'	=> esc_html__('Design 2', 'tourfic'),
-											'url' 	=> TF_ASSETS_ADMIN_URL."images/template/preview-single-design-2.png",
+											'url' 	=> TOURFIC_ASSETS_ADMIN_URL."images/template/preview-single-design-2.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/hotels/melbourne-mastlereagh/'),
 										),
 										'default'  => array(
 											'title' => esc_html__('Legacy', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-default.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-default.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/hotels/rio-ontho-palace/'),
 										),
 									),
@@ -306,20 +732,15 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-design-1.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-design-1.png",
 										),
 										'design-2' => array(
 											'title' => esc_html__('Design 2', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-design-2.png",
-										),
-										'design-3' => array(
-											'title' => esc_html__('Design 3', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-design-3.png",
-											'is_pro'=> true,
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-design-2.png",
 										),
 										'default'  => array(
 											'title' => esc_html__('Legacy', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-default.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-default.png",
 										),
 									),
 									'default'  => 'design-1',
@@ -330,7 +751,7 @@ TF_Settings::option( 'tf_settings', array(
 									'label'    => esc_html__( 'Archive & Search Result Banner Image', 'tourfic' ),
 									'subtitle' => esc_html__( 'Upload Banner Image for this hotel archive template.', 'tourfic' ),
 									'library' => 'image',
-									'default' => TF_ASSETS_ADMIN_URL . "images/hotel-placeholder.jpg",
+									'default' => TOURFIC_ASSETS_ADMIN_URL . "images/hotel-placeholder.jpg",
 									'dependency' => array( 'hotel-archive', '==', 'design-2' ),
 								),
 								array(
@@ -339,7 +760,7 @@ TF_Settings::option( 'tf_settings', array(
 									'label'    => esc_html__( 'Archive & Search Result Banner Image', 'tourfic' ),
 									'subtitle' => esc_html__( 'Upload Banner Image for this hotel archive template.', 'tourfic' ),
 									'library' => 'image',
-									'default' => TF_ASSETS_ADMIN_URL . "images/hotel-placeholder.jpg",
+									'default' => TOURFIC_ASSETS_ADMIN_URL . "images/hotel-placeholder.jpg",
 									'dependency' => array( 'hotel-archive', '==', 'design-3' ),
 								),
 								array(
@@ -381,17 +802,17 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-design-1.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-design-1.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/tours/amplified-nz-tour/'),
 										),
 										'design-2' => array(
 											'title' => esc_html__('Design 2', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-design-2.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-design-2.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/tours/ancient-trails-of-japan/'),
 										),
 										'default'  => array(
 											'title' => esc_html__('Legacy', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-default.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-default.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/tours/magical-russia/'),
 										),
 									),
@@ -539,20 +960,15 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-design-1.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-design-1.png",
 										),
 										'design-2' => array(
 											'title' => esc_html__('Design 2', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-design-2.png",
-										),
-										'design-3' => array(
-											'title' => esc_html__('Design 3', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-design-3.png",
-											'is_pro'=> true,
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-design-2.png",
 										),
 										'default'  => array(
 											'title' => esc_html__('Legacy', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-default.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-default.png",
 										),
 									),
 									'default'  => 'design-1',
@@ -563,7 +979,7 @@ TF_Settings::option( 'tf_settings', array(
 									'label'    => esc_html__( 'Archive & Search Result Banner Image', 'tourfic' ),
 									'subtitle' => esc_html__( 'Upload Banner Image for this tour archive template.', 'tourfic' ),
 									'library' => 'image',
-									'default' => TF_ASSETS_ADMIN_URL . "images/tour-placeholder.jpg",
+									'default' => TOURFIC_ASSETS_ADMIN_URL . "images/tour-placeholder.jpg",
 									'dependency' => array( 'tour-archive', '==', 'design-2' ),
 								),
 								array(
@@ -572,7 +988,7 @@ TF_Settings::option( 'tf_settings', array(
 									'label'    => esc_html__( 'Archive & Search Result Banner Image', 'tourfic' ),
 									'subtitle' => esc_html__( 'Upload Banner Image for this tour archive template.', 'tourfic' ),
 									'library' => 'image',
-									'default' => TF_ASSETS_ADMIN_URL . "images/tour-placeholder.jpg",
+									'default' => TOURFIC_ASSETS_ADMIN_URL . "images/tour-placeholder.jpg",
 									'dependency' => array( 'tour-archive', '==', 'design-3' ),
 								),
 								array(
@@ -615,12 +1031,12 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-apt-design-1.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-apt-design-1.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/apartments/2-bedroom-apartment-in-gamle-oslo/'),
 										),
 										'default'  => array(
 											'title' => esc_html__('Legacy', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-apt-default.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-apt-default.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/apartments/barcelo-residences-dubai-marina/'),
 										),
 									),
@@ -705,16 +1121,11 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-design-2.png",
-										),
-										'design-2' => array(
-											'title' => esc_html__('Design 2', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-design-3.png",
-											'is_pro'=> true,
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-design-2.png",
 										),
 										'default'  => array(
 											'title' => esc_html__('Legacy', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-default.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-default.png",
 										),
 									),
 									'default'  => 'default',
@@ -725,7 +1136,7 @@ TF_Settings::option( 'tf_settings', array(
 									'label'    => esc_html__( 'Archive & Search Result Banner Image', 'tourfic' ),
 									'subtitle' => esc_html__( 'Upload Banner Image for this apartment archive template.', 'tourfic' ),
 									'library' => 'image',
-									'default' => TF_ASSETS_ADMIN_URL . "images/apartment-placeholder.webp",
+									'default' => TOURFIC_ASSETS_ADMIN_URL . "images/apartment-placeholder.webp",
 									'dependency' => array( 'apartment-archive', '==', 'design-1' ),
 								),
 								array(
@@ -734,7 +1145,7 @@ TF_Settings::option( 'tf_settings', array(
 									'label'    => esc_html__( 'Archive & Search Result Banner Image', 'tourfic' ),
 									'subtitle' => esc_html__( 'Upload Banner Image for this apartment archive template.', 'tourfic' ),
 									'library' => 'image',
-									'default' => TF_ASSETS_ADMIN_URL . "images/apartment-placeholder.webp",
+									'default' => TOURFIC_ASSETS_ADMIN_URL . "images/apartment-placeholder.webp",
 									'dependency' => array( 'apartment-archive', '==', 'design-2' ),
 								),
 								array(
@@ -777,13 +1188,8 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-car-design-1.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-car-design-1.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/cars/honda-city/'),
-										),
-										'design-2' => array(
-											'title' => esc_html__('Design 2', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-coming-soon.png",
-											'disabled' => true
 										),
 									),
 									'default'  => 'design-1',
@@ -853,12 +1259,7 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-car-design-1.png",
-										),
-										'design-2' => array(
-											'title' => esc_html__('Design 2', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-coming-soon.png",
-											'disabled' => true
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-car-design-1.png",
 										),
 									),
 									'default'  => 'design-1',
@@ -869,7 +1270,7 @@ TF_Settings::option( 'tf_settings', array(
 									'label'    => esc_html__( 'Archive & Search Result Banner Image', 'tourfic' ),
 									'subtitle' => esc_html__( 'Upload Banner Image for this car archive template.', 'tourfic' ),
 									'library' => 'image',
-									'default' => TF_ASSETS_ADMIN_URL . "images/carrental-placeholder.png",
+									'default' => TOURFIC_ASSETS_ADMIN_URL . "images/carrental-placeholder.png",
 									// 'dependency' => array( 'car-archive', '==', 'design-1' ),
 								),
 								array(
@@ -926,13 +1327,8 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-room-design-1.png",
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-room-design-1.png",
 											'preview_link' => esc_url('https://tourfic.com/preview/cars/honda-city/'),
-										),
-										'design-2' => array(
-											'title' => esc_html__('Design 2', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-coming-soon.png",
-											'disabled' => true
 										),
 									),
 									'default'  => 'design-1',
@@ -992,12 +1388,7 @@ TF_Settings::option( 'tf_settings', array(
 									'options'  => array(
 										'design-1' => array(
 											'title' => esc_html__('Design 1', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-archive-room-design-1.png",
-										),
-										'design-2' => array(
-											'title' => esc_html__('Design 2', 'tourfic'),
-											'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-coming-soon.png",
-											'disabled' => true
+											'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-archive-room-design-1.png",
 										),
 									),
 									'default'  => 'design-1',
@@ -1028,11 +1419,11 @@ TF_Settings::option( 'tf_settings', array(
 					'options'  => array(
 						'boxed' => array(
 							'title' => esc_html__('Boxed', 'tourfic'),
-							'url'   => TF_ASSETS_ADMIN_URL . "images/boxed.png",
+							'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/boxed.png",
 						),
 						'full-width' => array(
 							'title'	=> esc_html__('Full width', 'tourfic'),
-							'url' 	=> TF_ASSETS_ADMIN_URL."images/full-width.png",
+							'url' 	=> TOURFIC_ASSETS_ADMIN_URL."images/full-width.png",
 						),
 					),
 					'default'  => 'boxed',
@@ -1106,7 +1497,7 @@ TF_Settings::option( 'tf_settings', array(
 						),
 						'custom' => array(
 							'title' => 'Custom Palette',
-							'colors' => function_exists('tf_custom_color_palette_values') ? tf_custom_color_palette_values() : '',
+							'colors' => function_exists('tourfic_custom_color_palette_values') ? tourfic_custom_color_palette_values() : '',
 						)
 					),
 					'default'  => 'design-1',
@@ -1623,56 +2014,6 @@ TF_Settings::option( 'tf_settings', array(
 				),
 			),
 		),
-		// Itinerary Settings
-		'tour_itinerary'        => array(
-			'title'  => esc_html__( 'Itinerary Settings', 'tourfic' ),
-			'parent' => 'tour',
-			'icon'   => 'fa fa-cog',
-			'fields' => array(
-				array(
-					'id'      => 'tour-option-notice-three',
-					'type'    => 'heading',
-					'title'   => esc_html__( 'Itinerary Settings', 'tourfic' ),
-					'docs'    => esc_url('https://themefic.com/docs/tourfic/tourfic-settings/tourfic-tours-options/#itinerary')
-				),
-				array(
-					'id'   => 'itinerary-builder-setings',
-					'type' => 'tab',
-					'tabs' => array(
-						array(
-							'id'     => 'itinerary-builder-setting',
-							'title'  => 'Itinerary Builder Settings',
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'      => 'tour-option-itinerary-notice',
-									'type'    => 'notice',
-									'class'   => 'tour-option-itinerary-notice',
-									'content' => sprintf(
-										/* translators: %s is the Pro version URL */
-										__( 'By default, you can create your entire Tour Itinerary using our Default Itinerary editor found in the Single Tour settings. For access to an Itinerary builder with enhanced advanced features, please consider upgrading to our <a href="%s" target="_blank"><b>Pro version.</b></a>', 'tourfic' ),
-										esc_url( Helper::tf_utm_generator( "https://tourfic.com/", array( 'utm_medium' => 'settings_pro-itinerary' ) ) )
-									),
-								),								
-							),
-						),
-						array(
-							'id'     => 'itinerary-downloader-setting',
-							'title'  => esc_html__('Itinerary Downloader Settings', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'      => 'tour-option-itinerary-notice',
-									'type'    => 'notice',
-									'class'	  => 'tour-option-itinerary-notice',
-									'content' => __('By default, you can create your entire Tour Itinerary using our Default Itinerary editor found in the Single Tour settings. For access to an Itinerary builder with enhanced advanced features, please consider upgrading to our <b>Pro version.</b>', 'tourfic'),
-								),
-							),
-						),
-					),
-				),
-			),
-		),
 		'hotel_option'          => array(
 			'title'  => esc_html__( 'Hotel Options', 'tourfic' ),
 			'icon'   => 'fas fa-hotel',
@@ -1817,6 +2158,38 @@ TF_Settings::option( 'tf_settings', array(
 					'label'    => esc_html__( 'Change Book Button Text', 'tourfic' ),
 					'subtitle'  => esc_html__( 'With this option, you can change the text of the book now button on the single room pages.', 'tourfic' ),
 					'default'    => esc_html__('Book Now', 'tourfic'),
+				),
+			),
+		),
+		'payment_popup' => array(
+			'title'  => esc_html__( 'Popup Settings', 'tourfic' ),
+			'parent' => 'hotel_option',
+			'icon'   => 'fa fa-cog',
+			'fields' => array(
+				array(
+					'id'      => 'hotel_popup_heading',
+					'type'    => 'heading',
+					'title'   => esc_html__( 'Airport Service Popup', 'tourfic' ),
+					'content' => esc_html__( 'These labels appear in the booking popup when airport service is enabled for a hotel.', 'tourfic' ),
+					'docs'    => esc_url( 'https://themefic.com/docs/tourfic/tourfic-settings/tourfic-hotel-options/#popup' ),
+				),
+				array(
+					'id'      => 'hotel_service_popup_title',
+					'type'    => 'text',
+					'label'   => esc_html__( 'Airport Service Popup Title', 'tourfic' ),
+					'default' => esc_html__( 'Add Service to your Booking.', 'tourfic' ),
+				),
+				array(
+					'id'      => 'hotel_service_popup_subtile',
+					'type'    => 'textarea',
+					'label'   => esc_html__( 'Airport Service Popup Description', 'tourfic' ),
+					'default' => esc_html__( 'Select the services you want to add to your booking.', 'tourfic' ),
+				),
+				array(
+					'id'      => 'hotel_service_popup_action',
+					'type'    => 'text',
+					'label'   => esc_html__( 'Popup Button Text', 'tourfic' ),
+					'default' => esc_html__( 'Continue to booking', 'tourfic' ),
 				),
 			),
 		),
@@ -1971,477 +2344,9 @@ TF_Settings::option( 'tf_settings', array(
 		),
 
 		//Frontend Dashboard
-		'frontend_dashboard'    => array(
-			'title'  => esc_html__( 'Frontend Dashboard', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa-solid fa-gauge-high',
-			'fields' => array(
-				//logo
-				array(
-					'id'           => '',
-					'type'         => 'image',
-					'label'        => esc_html__( 'Dashboard Logo', 'tourfic' ),
-					'library'      => 'image',
-					'placeholder'  => 'http://',
-					'button_title' => esc_html__( 'Add Image', 'tourfic' ),
-					'remove_title' => esc_html__( 'Remove Image', 'tourfic' ),
-					'is_pro'       => true,
-				),
-				//minified logo
-				array(
-					'id'           => '',
-					'type'         => 'image',
-					'label'        => esc_html__( 'Minified Logo', 'tourfic' ),
-					'library'      => 'image',
-					'placeholder'  => 'http://',
-					'button_title' => esc_html__( 'Add Image', 'tourfic' ),
-					'remove_title' => esc_html__( 'Remove Image', 'tourfic' ),
-					'is_pro'       => true,
-				),
-				//mobile logo
-				array(
-					'id'           => '',
-					'type'         => 'image',
-					'label'        => esc_html__( 'Mobile Logo', 'tourfic' ),
-					'library'      => 'image',
-					'placeholder'  => 'http://',
-					'button_title' => esc_html__( 'Add Image', 'tourfic' ),
-					'remove_title' => esc_html__( 'Remove Image', 'tourfic' ),
-					'is_pro'       => true,
-				),
-			),
-		),
 		//AI Settings
-		'tf-ai-settings'    => array(
-			'title'  => esc_html__( 'AI Settings', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-microchip',
-			'fields' => array(
-				array(
-					'id'      => 'tf-ai-settings-heading',
-					'type'    => 'heading',
-					'title'   => esc_html__( 'AI Settings', 'tourfic' ),
-					'content' => esc_html__( 'Configure AI features for content generation and image creation.', 'tourfic' ),
-					'is_pro'  => true,
-				),
-				array(
-					'id'          => 'tf-openai-api-key',
-					'type'        => 'text',
-					'label'       => esc_html__( 'OpenAI API Key', 'tourfic' ),
-					'subtitle'    => esc_html__( 'Enter your OpenAI API key to enable AI-powered features. You can get your API key from OpenAI dashboard.', 'tourfic' ),
-					'placeholder' => esc_html__( 'sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'tourfic' ),
-					'attributes'  => array(
-						'type' => 'password',
-					),
-					'is_pro'      => true,
-				),
-				array(
-					'id'       => 'tf-ai-image-generation',
-					'type'     => 'radio',
-					'label'    => esc_html__( 'AI Image Generation', 'tourfic' ),
-					'subtitle' => esc_html__( 'Enable or disable AI-powered image generation using DALL-E. When enabled, the system can automatically generate images for your content.', 'tourfic' ),
-					'options'  => array(
-						'enabled'  => esc_html__( 'Enabled', 'tourfic' ),
-						'disabled' => esc_html__( 'Disabled', 'tourfic' ),
-					),
-					'default'  => 'disabled',
-					'is_pro'   => true,
-				),
-				array(
-					'id'         => 'tf-ai-image-model',
-					'type'       => 'select',
-					'label'      => esc_html__( 'AI Image Model', 'tourfic' ),
-					'subtitle'   => esc_html__( 'Select the DALL-E model version for image generation.', 'tourfic' ),
-					'options'    => array(
-						'dall-e-2' => esc_html__( 'DALL-E 2', 'tourfic' ),
-						'dall-e-3' => esc_html__( 'DALL-E 3', 'tourfic' ),
-					),
-					'default'    => 'dall-e-3',
-					'dependency' => array(
-						array( 'tf-ai-image-generation', '==', 'enabled' ),
-					),
-					'is_pro'     => true,
-				),
-				array(
-					'id'         => 'tf-ai-image-size',
-					'type'       => 'select',
-					'label'      => esc_html__( 'Image Size', 'tourfic' ),
-					'subtitle'   => esc_html__( 'Select the default size for generated images.', 'tourfic' ),
-					'options'    => array(
-						'256x256'   => esc_html__( '256x256', 'tourfic' ),
-						'512x512'   => esc_html__( '512x512', 'tourfic' ),
-						'1024x1024' => esc_html__( '1024x1024', 'tourfic' ),
-						'1792x1024' => esc_html__( '1792x1024 (DALL-E 3 only)', 'tourfic' ),
-						'1024x1792' => esc_html__( '1024x1792 (DALL-E 3 only)', 'tourfic' ),
-					),
-					'default'    => '1024x1024',
-					'dependency' => array(
-						array( 'tf-ai-image-generation', '==', 'enabled' ),
-					),
-					'is_pro'     => true,
-				),
-			),
-		),
 		//user options
-		'user_options'          => array(
-			'title'  => esc_html__( 'User Options', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fas fa-user',
-			'fields' => array(
-				array(
-					'id'      => 'user-option-notice',
-					'type'    => 'heading',
-					'title'    => esc_html__( 'User Options', 'tourfic' ),
-					'docs'    => esc_url('https://themefic.com/docs/tourfic/tourfic-settings/user-option/')
-				),
-				array(
-					'id'   => 'tf_user_permission',
-					'type' => 'tab',
-					'tabs' => array(
-						array(
-							'id'     => 'vendor_permission',
-							'title'  => 'Vendor Settings',
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'       => '',
-									'type'     => 'checkbox',
-									'label'    => esc_html__( 'Vendor Can Add Post', 'tourfic' ),
-									'subtitle' => esc_html__( 'Choose the post type you wish to enable for vendor contributions.', 'tourfic' ),
-									'is_pro'      => true,
-									'options'  => array(
-										'hotel'     => esc_html__( 'Hotel', 'tourfic' ),
-										'tour'      => esc_html__( 'Tour', 'tourfic' ),
-										'apartment' => esc_html__( 'Apartment', 'tourfic' ),
-									),
-								),
-								array(
-									'id'       => '',
-									'type'     => 'checkbox',
-									'label'    => esc_html__( 'Vendor Can Add Taxonomy', 'tourfic' ),
-									'subtitle' => esc_html__( 'Choose the Taxonomy you wish to enable for vendor contributions.', 'tourfic' ),
-									'is_pro'      => true,
-									'options'  => array(
-										'hotel_location'     => esc_html__( 'Hotel Location', 'tourfic' ),
-										'hotel_feature'      => esc_html__( 'Hotel Feature', 'tourfic' ),
-										'hotel_type'         => esc_html__( 'Hotel Type', 'tourfic' ),
-										'tour_destination'   => esc_html__( 'Tour Destination', 'tourfic' ),
-										'tour_attraction'    => esc_html__( 'Tour Attraction', 'tourfic' ),
-										'tour_activities'    => esc_html__( 'Tour Activities', 'tourfic' ),
-										'tour_features'      => esc_html__( 'Tour Features', 'tourfic' ),
-										'tour_type'          => esc_html__( 'Tour Types', 'tourfic' ),
-										'apartment_location' => esc_html__( 'Apartment Location', 'tourfic' ),
-										'apartment_feature'  => esc_html__( 'Apartment Feature', 'tourfic' ),
-										'apartment_type'     => esc_html__( 'Apartment Types', 'tourfic' ),
-									),
-								),
-								array(
-									'id'       => '',
-									'type'     => 'checkbox',
-									'label'    => esc_html__( 'Vendor Can Manage Options', 'tourfic' ),
-									'subtitle' => esc_html__( 'Choose the capabilities you wish to grant vendors for management.', 'tourfic' ),
-									'is_pro'      => true,
-									'options'  => array(
-										'view_hotel_enquiry'     => esc_html__( 'View Hotel Enquiry', 'tourfic' ),
-										'view_hotel_booking'     => esc_html__( 'View Hotel Booking', 'tourfic' ),
-										'add_hotel_booking'      => esc_html__( 'Add Hotel Booking', 'tourfic' ),
-										'view_tour_enquiry'      => esc_html__( 'View Tour Enquiry', 'tourfic' ),
-										'view_tour_booking'      => esc_html__( 'View Tour Booking', 'tourfic' ),
-										'add_tour_booking'       => esc_html__( 'Add Tour Booking', 'tourfic' ),
-										'view_apartment_enquiry' => esc_html__( 'View Apartment Enquiry', 'tourfic' ),
-										'view_apartment_booking' => esc_html__( 'View Apartment Booking', 'tourfic' ),
-										'view_commission'        => esc_html__( 'View Commission', 'tourfic' ),
-										'view_payout'            => esc_html__( 'View Payout', 'tourfic' ),
-										'qr_code'                => esc_html__( 'QR Code Verification', 'tourfic' ),
-										'enquiry_email'          => esc_html__( 'Access Enquiry Email', 'tourfic' ),
-										'external_booking'       => esc_html__( 'External Booking', 'tourfic' ),
-									),
-								),
-							)
-						),
-						array(
-							'id'     => 'manager_permission',
-							'title'  => esc_html__('Manager Settings', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'       => '',
-									'type'     => 'checkbox',
-									'label'    => esc_html__( 'Manager Can Add Post', 'tourfic' ),
-									'subtitle' => esc_html__( "Choose the post type you wish to enable for your Manager's contributions.", 'tourfic' ),
-									'is_pro'      => true,
-									'options'  => array(
-										'hotel'     => esc_html__( 'Hotel', 'tourfic' ),
-										'tour'      => esc_html__( 'Tour', 'tourfic' ),
-										'apartment' => esc_html__( 'Apartment', 'tourfic' ),
-									),
-								),
-								array(
-									'id'       => '',
-									'type'     => 'checkbox',
-									'label'    => esc_html__( 'Manager Can Add Taxonomy', 'tourfic' ),
-									'subtitle' => esc_html__( "Choose the Taxonomy you wish to enable for your Manager's contributions.", 'tourfic' ),
-									'is_pro'      => true,
-									'options'  => array(
-										'hotel_location'     => esc_html__( 'Hotel Location', 'tourfic' ),
-										'hotel_feature'      => esc_html__( 'Hotel Feature', 'tourfic' ),
-										'hotel_type'         => esc_html__( 'Hotel Type', 'tourfic' ),
-										'tour_destination'   => esc_html__( 'Tour Destination', 'tourfic' ),
-										'tour_attraction'    => esc_html__( 'Tour Attraction', 'tourfic' ),
-										'tour_activities'    => esc_html__( 'Tour Activities', 'tourfic' ),
-										'tour_features'      => esc_html__( 'Tour Features', 'tourfic' ),
-										'tour_type'          => esc_html__( 'Tour Types', 'tourfic' ),
-										'apartment_location' => esc_html__( 'Apartment Location', 'tourfic' ),
-										'apartment_feature'  => esc_html__( 'Apartment Feature', 'tourfic' ),
-										'apartment_type'     => esc_html__( 'Apartment Types', 'tourfic' ),
-									),
-								),
-								array(
-									'id'       => '',
-									'type'     => 'checkbox',
-									'label'    => esc_html__( 'Manager Can Manage Options', 'tourfic' ),
-									'subtitle' => esc_html__( "Choose the Options you wish to enable for your Manager's contributions.", 'tourfic' ),
-									'is_pro'      => true,
-									'options'  => array(
-										'view_hotels'            => esc_html__( 'View Hotels', 'tourfic' ),
-										'approve_hotel'          => esc_html__( 'Approve Hotel', 'tourfic' ),
-										'add_hotel'              => esc_html__( 'Add Hotel', 'tourfic' ),
-										'edit_hotel'             => esc_html__( 'Edit Hotel', 'tourfic' ),
-										'delete_hotel'           => esc_html__( 'Delete Hotel', 'tourfic' ),
-										'view_tours'             => esc_html__( 'View Tours', 'tourfic' ),
-										'approve_tour'           => esc_html__( 'Approve Tour', 'tourfic' ),
-										'add_tour'               => esc_html__( 'Add Tour', 'tourfic' ),
-										'edit_tour'              => esc_html__( 'Edit Tour', 'tourfic' ),
-										'delete_tour'            => esc_html__( 'Delete Tour', 'tourfic' ),
-										'approve_apartment'      => esc_html__( 'Approve Apartment', 'tourfic' ),
-										'add_apartment'          => esc_html__( 'Add Apartment', 'tourfic' ),
-										'edit_apartment'         => esc_html__( 'Edit Apartment', 'tourfic' ),
-										'delete_apartment'       => esc_html__( 'Delete Apartment', 'tourfic' ),
-										'view_vendors'           => esc_html__( 'View Vendors', 'tourfic' ),
-										'approve_vendor'         => esc_html__( 'Approve Vendor', 'tourfic' ),
-										'add_vendor'             => esc_html__( 'Add Vendor', 'tourfic' ),
-										'edit_vendor'            => esc_html__( 'Edit Vendor', 'tourfic' ),
-										'delete_vendor'          => esc_html__( 'Delete Vendor', 'tourfic' ),
-										'approve_payout'         => esc_html__( 'Approve Payout', 'tourfic' ),
-										'add_payout'             => esc_html__( 'Add Payout', 'tourfic' ),
-										'edit_payout'            => esc_html__( 'Edit Payout', 'tourfic' ),
-										'view_hotel_enquiry'     => esc_html__( 'View Hotel Enquiry', 'tourfic' ),
-										'view_hotel_booking'     => esc_html__( 'View Hotel Booking', 'tourfic' ),
-										'add_hotel_booking'      => esc_html__( 'Add Hotel Booking', 'tourfic' ),
-										'view_tour_enquiry'      => esc_html__( 'View Tour Enquiry', 'tourfic' ),
-										'view_tour_booking'      => esc_html__( 'View Tour Booking', 'tourfic' ),
-										'add_tour_booking'       => esc_html__( 'Add Tour Booking', 'tourfic' ),
-										'view_apartment_enquiry' => esc_html__( 'View Apartment Enquiry', 'tourfic' ),
-										'view_apartment_booking' => esc_html__( 'View Apartment Booking', 'tourfic' ),
-										'view_commission'        => esc_html__( 'View Commission', 'tourfic' ),
-										'view_payout'            => esc_html__( 'View Payout', 'tourfic' ),
-									),
-								),
-							)
-						),
-					)
-				),
-			)
-		),
 		// Multi Vendor
-		'vendor'                => array(
-			'title'  => esc_html__( 'Multi Vendor', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-handshake',
-			'fields' => array(
-				array(
-					'id'   => 'multi-vendor-setings',
-					'type' => 'tab',
-					'tabs' => array(
-						array(
-							'id'     => 'general-setting',
-							'title'  => esc_html__('General Options', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'       => 'vendor-reg',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Enable Vendor Registration', 'tourfic' ),
-									'subtitle' => esc_html__( 'Visitor can register as vendor using the registration form', 'tourfic' ),
-									'is_pro'   => true,
-								),
-								array(
-									'id'       => 'user_approval',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Automatic Approval', 'tourfic' ),
-									'subtitle' => esc_html__( 'Partner be automatic approval (register account).', 'tourfic' ),
-									'is_pro'   => true,
-								),
-								/*array(
-									'id'        => 'reg-pop',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Registration Form Popup', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Add class <code>tf-reg-popup</code> to trigger the popup', 'tourfic' ),
-									'is_pro'   => true,
-								),*/
-
-								array(
-									'id'      => 'notice',
-									'type'    => 'notice',
-									'content' => wp_kses(esc_html__( 'Use shortcode <code>[tf_registration_form]</code> to show registration form in post/page/widget.', 'tourfic' ), Helper::tf_custom_wp_kses_allow_tags() ),
-								),
-								array(
-									'id'       => 'email-verify',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Email Verification', 'tourfic' ),
-									'subtitle' => esc_html__( 'ON: Vendor must verify by email', 'tourfic' ),
-									'is_pro'   => true,
-								),
-								array(
-									'id'       => 'partner_post',
-									'type'     => 'switch',
-									'label'    => esc_html__( "Partner's Post Must be Approved by Admin", 'tourfic' ),
-									'subtitle' => esc_html__( 'ON: When partner posts a service, it needs to be approved by administrator ', 'tourfic' ),
-									'is_pro'   => true,
-								),
-								array(
-									'id'      => 'notice_shortcode',
-									'type'    => 'notice',
-									'content' => wp_kses(esc_html__( 'Use shortcode <code>[tf_login_form]</code> to show login form in post/page/widget.', 'tourfic' ), Helper::tf_custom_wp_kses_allow_tags() ),
-								),
-								array(
-									'id'         => 'partner_commission',
-									'type'       => 'number',
-									'label'      => esc_html__( 'Commission(%)', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter commission of partner for admin after each item is booked ', 'tourfic' ),
-									'attributes' => array(
-										'min' => '0',
-									),
-									'is_pro'     => true,
-								),
-								array(
-									'id'      => 'pabbly-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Pabbly', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'vendor-integrate-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for New Vendor Registration?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'You can able to Integrate Pabbly with New Vendor Registration.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'vendor-integrate-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Vendor Registration Web Hook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Here Your Vendor Registration Pabbly Web Hook.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'vendor-integrate-pabbly', '==', 'true' ),
-									),
-								),
-								array(
-									'id'      => 'zapier-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Zapier', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'vendor-integrate-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for New Vendor Registration?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'You can able to Integrate Zapier with New Vendor Registration.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'vendor-integrate-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Vendor Registration Web Hook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Here Your Vendor Registration Zapier Web Hook.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'vendor-integrate-zapier', '==', 'true' ),
-									),
-								),
-							),
-						),
-						array(
-							'id'     => 'layout-setting',
-							'title'  => esc_html__('Vendor Dashboard', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'       => 'vendor-config',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Configuration Partner Profile info', 'tourfic' ),
-									'subtitle' => esc_html__( 'Show/hide sections for partner dashboard', 'tourfic' ),
-									'is_pro'   => true,
-								),
-								array(
-									'id'       => 'vendor-earning',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Show total Earning', 'tourfic' ),
-									'subtitle' => esc_html__( 'ON: Display earnings information in accordance with time periods', 'tourfic' ),
-									'is_pro'   => true,
-								),
-								array(
-									'id'       => 'vendor-each-earning',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Show each service Earning', 'tourfic' ),
-									'subtitle' => esc_html__( 'ON: Display earnings according to each service', 'tourfic' ),
-									'is_pro'   => true,
-								),
-								array(
-									'id'       => 'vendor-earning-chart',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Show Chart info', 'tourfic' ),
-									'subtitle' => esc_html__( 'ON: Display visual graphs to follow your earnings through each time', 'tourfic' ),
-									'is_pro'   => true,
-								),
-							),
-						),
-						array(
-							'id'     => 'withdraw-setting',
-							'title'  => esc_html__('Withdrawal Options', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'       => 'vendor-withdraw',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Allow Request Withdrawal', 'tourfic' ),
-									'subtitle' => esc_html__( 'ON: Partner is allowed to withdraw money', 'tourfic' ),
-									'is_pro'   => true,
-								),
-								array(
-									'id'         => 'vendor_min_withdraw',
-									'type'       => 'number',
-									'label'      => esc_html__( 'Minimum value request when withdrawal', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter minimum value when a withdrawal is conducted', 'tourfic' ),
-									'attributes' => array(
-										'min' => '0',
-									),
-									'is_pro'     => true,
-								),
-								array(
-									'id'         => 'vendor_withdraw_date',
-									'type'       => 'number',
-									'label'      => esc_html__( 'Date of sucessful payment in current month', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter the date monthly payment. Ex: 25', 'tourfic' ),
-									'attributes' => array(
-										'min' => '1',
-										'max' => '28',
-									),
-									'is_pro'     => true,
-								),
-							),
-						),
-					),
-				),
-			),
-		),
 		// Search Options
 		'search'                => array(
 			'title'  => esc_html__( 'Search', 'tourfic' ),
@@ -2462,13 +2367,13 @@ TF_Settings::option( 'tf_settings', array(
 					'placeholder' => esc_html__( 'Select a page', 'tourfic' ),
 					'label'       => esc_html__( 'Select Search Result Page', 'tourfic' ),
 					/* translators: %s: Page template name wrapped in <code> tag */
-					'description' => sprintf( esc_html__( 'This page will be used to show the Search form Results. Please make sure Page template: %s is selected while creating this page.', 'tourfic' ), '<code>' . esc_html__( 'Tourfic - Search Result', 'tourfic' ) . '</code>' ),
+					'description' => sprintf( esc_html__( 'This page shows search-form results and uses the Tourfic: Search Result Sidebar. Select the %s page template. Service archives are generated routes and do not appear under Pages.', 'tourfic' ), '<code>' . esc_html__( 'Tourfic - Search Results', 'tourfic' ) . '</code>' ),
 					'options'     => 'posts',
 					'query_args'  => array(
 						'post_type'      => 'page',
 						'posts_per_page' => - 1,
 					),
-					'default'     => !empty( get_option( 'tf_search_page_id	' ) ) ? get_option( 'tf_search_page_id	' ) : tf_search_page_default(),
+					'default'     => !empty( get_option( 'tourfic_search_page_id' ) ) ? get_option( 'tourfic_search_page_id' ) : tourfic_search_page_default(),
 				),
 
 				array(
@@ -2662,314 +2567,6 @@ TF_Settings::option( 'tf_settings', array(
 		 *
 		 * Sub Menu
 		 */
-		'login_register'        => array(
-			'title'  => esc_html__( 'Login & Register', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fas fa-user',
-			'fields' => array(
-				array(
-					'id'      => 'loginsettings-official-docs',
-					'type'    => 'heading',
-					'title'      => esc_html__( 'Login & Register', 'tourfic' ),
-					'docs' => esc_url( 'https://themefic.com/docs/tourfic/tourfic-settings/tourfic-miscellaneous/'),
-				),
-				array(
-					'id'   => 'log_reg_settings',
-					'type' => 'tab',
-					'tabs' => array(
-						array(
-							'id'     => 'login-setting',
-							'title'  =>  esc_html__('Login Settings', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'         => '',
-									'type'       => 'select',
-									'options'    => 'posts',
-									'query_args' => array(
-										'post_type'      => 'page',
-										'posts_per_page' => - 1,
-									),
-									'label'      => esc_html__( 'Login Page', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Choose a page to serve as the Login Page.', 'tourfic' ),
-									'default'    => get_option( 'tf_login_page_id' ),
-									'is_pro'     => true,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'select',
-									'label'       => esc_html__( 'Login Redirect Option', 'tourfic' ),
-									'subtitle'    => esc_html__( 'Select the destination for users after they log in.', 'tourfic' ),
-									'options'     => array(
-										'page' => esc_html__( 'Page', 'tourfic' ),
-										'url'  => esc_html__( 'Custom URL', 'tourfic' ),
-									),
-									'field_width' => '50',
-									'is_pro'      => true,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'select',
-									'options'     => 'posts',
-									'query_args'  => array(
-										'post_type'      => 'page',
-										'posts_per_page' => - 1,
-									),
-									'label'       => esc_html__( 'Choose your Page', 'tourfic' ),
-									'subtitle'    => esc_html__( 'Select the destination page for users after they log in.', 'tourfic' ),
-									'default'     => get_option( 'tf_dashboard_page_id' ),
-									'field_width' => '50',
-									'dependency'  => array( 'login_redirect_type', '==', 'page' ),
-									'is_pro'      => true,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'label'       => esc_html__( 'Insert Custom URL', 'tourfic' ),
-									'subtitle'    => esc_html__( 'Enter the destination URL for users after they log in.', 'tourfic' ),
-									'default'     => site_url() . '/tf-dashboard',
-									'field_width' => '50',
-									'dependency'  => array( 'login_redirect_type', '==', 'url' ),
-									'is_pro'      => true,
-								),
-							),
-						),
-						array(
-							'id'     => 'register-setting',
-							'title'  => esc_html__('Register Settings', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'         => '',
-									'type'       => 'select',
-									'options'    => 'posts',
-									'query_args' => array(
-										'post_type'      => 'page',
-										'posts_per_page' => - 1,
-									),
-									'label'      => esc_html__( 'Registration Page', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Choose a page that will be used as the Registration Page.', 'tourfic' ),
-									'default'    => get_option( 'tf_register_page_id' ),
-									'is_pro'     => true,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'select',
-									'label'       => esc_html__( 'Registration Redirect Option', 'tourfic' ),
-									'subtitle'    => esc_html__( 'Select the destination for users after they register.', 'tourfic' ),
-									'options'     => array(
-										'page' => esc_html__( 'Page', 'tourfic' ),
-										'url'  => esc_html__( 'Custom URL', 'tourfic' ),
-									),
-									'field_width' => '50',
-									'is_pro'      => true,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'select',
-									'options'     => 'posts',
-									'query_args'  => array(
-										'post_type'      => 'page',
-										'posts_per_page' => - 1,
-									),
-									'label'       => esc_html__( 'Choose your Page', 'tourfic' ),
-									'subtitle'    => esc_html__( 'Select the destination page for users after they log in.', 'tourfic' ),
-									'default'     => get_option( 'tf_login_page_id' ),
-									'field_width' => '50',
-									'dependency'  => array( 'register_redirect_type', '==', 'page' ),
-									'is_pro'      => true,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'label'       => esc_html__( 'Insert Custom URL', 'tourfic' ),
-									'subtitle'    => esc_html__( 'Enter the destination URL for users after they log in.', 'tourfic' ),
-									'default'     => site_url() . '/tf-login',
-									'field_width' => '50',
-									'dependency'  => array( 'register_redirect_type', '==', 'url' ),
-									'is_pro'      => true,
-								),
-							),
-						),
-						array(
-							'id'     => 'social-login-setting',
-							'title'  => esc_html__('Social Login Options', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'       => '',
-									'type'     => 'switch',
-									'label'    => esc_html__( 'Setup Google Login', 'tourfic' ),
-									'subtitle' => esc_html__( 'If enabled, vendors will have the option to log in using Google.', 'tourfic' ),
-									'badge_up' => true,
-									'is_pro'   => true,
-								),
-								array(
-									'id'         => '',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Google App Client ID', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter the App ID', 'tourfic' ),
-									'dependency' => array(
-										array( 'vendor-google-login', '==', true ),
-									),
-									'badge_up'   => true,
-									'is_pro'     => true,
-								),
-								array(
-									'id'         => '',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Google App Client Secret', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter the App Secret', 'tourfic' ),
-									'dependency' => array(
-										array( 'vendor-google-login', '==', true ),
-									),
-									'badge_up'   => true,
-									'is_pro'     => true,
-								),
-								array(
-									'id'         => '',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Google Redirect URI', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter the Redirect URI', 'tourfic' ),
-									'dependency' => array(
-										array( 'vendor-google-login', '==', true ),
-									),
-									'badge_up'   => true,
-									'is_pro'     => true,
-								),
-							),
-						),
-						array(
-							'id'     => 'registration-fields',
-							'title'  => esc_html__('Custom Registration Fields', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'      => 'customfield-official-docs',
-									'type'    => 'notice',
-									'style'   => 'success',
-									'content' => esc_html__( 'Anything confusing?', 'tourfic' ) . ' <a href="' . Helper::tf_utm_generator("https://themefic.com/docs/tourfic/tourfic-settings/tourfic-miscellaneous/", array( 'utm_medium' => 'settings_doc_miscellaneous' )) . '" target="_blank" class="tf-admin-btn tf-btn-secondary tf-small-btn"><strong>' . esc_html__( 'Read Documentation', 'tourfic' ) . '</strong></a>',
-								),
-								array(
-									'id'           => '',
-									'class'        => 'disable-sortable',
-									'type'         => 'repeater',
-									'button_title' => esc_html__( 'Add New', 'tourfic' ),
-									'label'        => esc_html__( 'Registration Fields for Vendor', 'tourfic' ),
-									'subtitle'     => esc_html__( 'Design custom registration fields for vendor sign-up. Custom fields are permitted.', 'tourfic' ),
-									'is_pro'       => true,
-									'fields'       => array(
-										array(
-											'id'    => 'reg-field-label',
-											'type'  => 'text',
-											'label' => esc_html__( 'Label', 'tourfic' ),
-										),
-										array(
-											'id'       => 'reg-field-name',
-											'type'     => 'text',
-											'label'    => esc_html__( 'Name', 'tourfic' ),
-											'subtitle' => esc_html__( 'Space Not allowed (Ex: tf_name)', 'tourfic' ),
-											'validate' => 'no_space_no_special',
-										),
-										array(
-											'id'      => 'reg-fields-type',
-											'type'    => 'select',
-											'label'   => esc_html__( 'Field Type', 'tourfic' ),
-											'options' => array(
-												'text'     => esc_html__( 'Text', 'tourfic' ),
-												'email'    => esc_html__( 'Email', 'tourfic' ),
-												'password' => esc_html__( 'Password', 'tourfic' ),
-												'textarea' => esc_html__( 'Textarea', 'tourfic' ),
-												'radio'    => esc_html__( 'Radio', 'tourfic' ),
-												'checkbox' => esc_html__( 'Checkbox', 'tourfic' ),
-												'select'   => esc_html__( 'Select', 'tourfic' ),
-											),
-										),
-										array(
-											'id'           => 'radio-reg-options',
-											'type'         => 'repeater',
-											'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-											'label'        => esc_html__( 'Option Label', 'tourfic' ),
-											'dependency'   => array(
-												array( 'reg-fields-type', '==', 'radio' ),
-											),
-											'field_title'  => 'option-label',
-											'fields'       => array(
-												array(
-													'label' => esc_html__( 'Field Label', 'tourfic' ),
-													'id'    => 'option-label',
-													'type'  => 'text',
-												),
-												array(
-													'label' => esc_html__( 'Field Value', 'tourfic' ),
-													'id'    => 'option-value',
-													'type'  => 'text',
-												),
-											),
-										),
-										array(
-											'id'           => 'select-reg-options',
-											'type'         => 'repeater',
-											'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-											'label'        => esc_html__( 'Option Label', 'tourfic' ),
-											'dependency'   => array(
-												array( 'reg-fields-type', '==', 'select' ),
-											),
-											'field_title'  => 'option-label',
-											'fields'       => array(
-												array(
-													'label' => esc_html__( 'Field Label', 'tourfic' ),
-													'id'    => 'option-label',
-													'type'  => 'text',
-												),
-												array(
-													'label' => esc_html__( 'Field Value', 'tourfic' ),
-													'id'    => 'option-value',
-													'type'  => 'text',
-												),
-											),
-										),
-										array(
-											'id'           => 'checkbox-reg-options',
-											'type'         => 'repeater',
-											'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-											'label'        => esc_html__( 'Option Label', 'tourfic' ),
-											'dependency'   => array(
-												array( 'reg-fields-type', '==', 'checkbox' ),
-											),
-											'field_title'  => 'option-label',
-											'fields'       => array(
-												array(
-													'label' => esc_html__( 'Field Label', 'tourfic' ),
-													'id'    => 'option-label',
-													'type'  => 'text',
-												),
-												array(
-													'label' => esc_html__( 'Field Value', 'tourfic' ),
-													'id'    => 'option-value',
-													'type'  => 'text',
-												),
-											),
-										),
-										array(
-											'id'    => 'reg-field-placeholder',
-											'type'  => 'text',
-											'label' => esc_html__( 'Placeholder', 'tourfic' ),
-										),
-										array(
-											'id'    => 'reg-field-required',
-											'type'  => 'switch',
-											'label' => esc_html__( 'Required Field ?', 'tourfic' ),
-										),
-
-									),
-								),
-							),
-						),
-					),
-				),
-			)
-		),
 		/**
 		 * Google Map
 		 *
@@ -2992,20 +2589,9 @@ TF_Settings::option( 'tf_settings', array(
 					'subtitle' => esc_html__( 'This map is used to dynamically search your hotel/tour location on the option panel. The frontend map information is based on this data. We use "OpenStreetMap” by default. You can also use Google Map. To use Google map, you need to insert your Google Map API Key.', 'tourfic' ),
 					'options'  => array(
 						'default' => esc_html__( 'Default Map', 'tourfic' ),
-						''        => esc_html__( 'Google Map (Pro)', 'tourfic' ),
 					),
 					'default'  => 'default'
 				),
-				array(
-					'id'          => '',
-					'type'        => 'text',
-					'label'       => esc_html__( 'Google Map API Key', 'tourfic' ),
-					'placeholder' => esc_html__( 'Enter Google Map API Key', 'tourfic' ),
-					'dependency'  => array(
-						array( 'google-page-option', '==', 'googlemap' ),
-					),
-					'is_pro'     => true,
-				)
 			),
 		),
 		/**
@@ -3062,7 +2648,7 @@ TF_Settings::option( 'tf_settings', array(
 						'orderby'        => 'post_title',
 						'order'          => 'ASC'
 					),
-					'default' => !empty( get_option('tf_wishlist_page_id') ) ? get_option('tf_wishlist_page_id') : tf_wishlist_page_default(),
+					'default' => !empty( get_option('tourfic_wishlist_page_id') ) ? get_option('tourfic_wishlist_page_id') : tourfic_wishlist_page_default(),
 				),
 			),
 		),
@@ -3091,7 +2677,7 @@ TF_Settings::option( 'tf_settings', array(
 					'label'    => esc_html__( 'Tour Permalink', 'tourfic' ),
 					'subtitle' => esc_html__( 'Enter a permalink for your tour archive page.', 'tourfic' ),
 					'default' => "tours",
-					'placeholder' => !empty(get_option("tour_slug")) ? get_option("tour_slug") : "tours",
+					'placeholder' => !empty(get_option("tourfic_tour_slug")) ? get_option("tourfic_tour_slug") : "tours",
 					
 				),
 				array(
@@ -3100,7 +2686,7 @@ TF_Settings::option( 'tf_settings', array(
 					'label'    => esc_html__( 'Hotel Permalink', 'tourfic' ),
 					'subtitle' => esc_html__( 'Enter a permalink for your hotel archive page.', 'tourfic' ),
 					'default' => "hotels",
-					'placeholder' => ! empty(get_option("hotel_slug")) ? get_option("hotel_slug") : "hotels",
+					'placeholder' => ! empty(get_option("tourfic_hotel_slug")) ? get_option("tourfic_hotel_slug") : "hotels",
 				),
 				array(
 					'id'       => 'apartment-permalink-setting',
@@ -3108,7 +2694,7 @@ TF_Settings::option( 'tf_settings', array(
 					'label'    => esc_html__( 'Apartment Permalink', 'tourfic' ),
 					'subtitle' => esc_html__( 'Enter a permalink for your apartment archive page.', 'tourfic' ),
 					'default' => "apartments",
-					'placeholder' => ! empty(get_option("apartment_slug")) ? get_option("apartment_slug") : "apartments",
+					'placeholder' => ! empty(get_option("tourfic_apartment_slug")) ? get_option("tourfic_apartment_slug") : "apartments",
 				),
 				array(
 					'id'       => 'car-permalink-setting',
@@ -3116,7 +2702,7 @@ TF_Settings::option( 'tf_settings', array(
 					'label'    => esc_html__( 'Car Permalink', 'tourfic' ),
 					'subtitle' => esc_html__( 'Enter a permalink for your car archive page.', 'tourfic' ),
 					'default' => "cars",
-					'placeholder' => ! empty(get_option("car_slug")) ? get_option("car_slug") : "cars",
+					'placeholder' => ! empty(get_option("tourfic_car_slug")) ? get_option("tourfic_car_slug") : "cars",
 				),
 			),
 		),
@@ -3144,7 +2730,6 @@ TF_Settings::option( 'tf_settings', array(
 					'label'   => esc_html__( 'Enable Review for', 'tourfic' ),
 					'options' => array(
 						'li' => esc_html__( 'Logged in User', 'tourfic' ),
-						''   => esc_html__( 'Logged out User (Pro)', 'tourfic' ),
 					),
 					'default' => array( 'li' ),
 				),
@@ -3412,113 +2997,6 @@ TF_Settings::option( 'tf_settings', array(
 					'default'   => true,
 				),
 
-				array(
-					'id'      => 'cdn_heading',
-					'type'    => 'heading',
-					'title' => __( 'CDN Settings', 'tourfic' ),
-				),
-
-				array(
-					'id'        => 'ftpr_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'Flatpickr CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for Flatpickr CSS & JS', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-
-				array(
-					'id'        => 'fnybx_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'Fancybox CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for Fancybox CSS & JS', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-
-				array(
-					'id'        => 'slick_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'Slick CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for Slick CSS & JS', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-
-				array(
-					'id'        => 'fa_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'Font Awesome CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for Font Awesome CSS', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-				array(
-					'id'        => 'select2_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'Select2 CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for Select2', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-
-				array(
-					'id'        => 'remix_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'Remix Icon CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for Remix Icon', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-
-				array(
-					'id'        => 'leaflet_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'Leaflet CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for Leaflet', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-
-				array(
-					'id'        => 'swal_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'jQuery Confirm CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for jQuery Confirm', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-
-				array(
-					'id'        => 'chart_cdn',
-					'type'      => 'switch',
-					'label'     => __( 'Chart JS CDN', 'tourfic' ),
-					'subtitle'  => __( 'Enable/disable Cloudflare CDN for Chart Js', 'tourfic' ),
-					'label_on'  => __( 'Enabled', 'tourfic' ),
-					'label_off' => __( 'Disabled', 'tourfic' ),
-				),
-			),
-		),
-
-		/**
-		 * Affiliate Options
-		 */
-		'affiliate' => array(
-			'title'  => esc_html__( 'Affiliate', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-handshake-o',
-			'fields' => array(
-				array(
-					'id'       => 'affiliate_heading',
-					'type'     => 'heading',
-					'title'    => esc_html__( 'Affiliate Settings', 'tourfic' ),
-					'content' => esc_html__( 'Use these options if you want to show 3rd party data and earn commission from them. Currently, we only allow Booking.com and TravelPayout. Gradually more options would be added.', 'tourfic' ),
-				),
-				array(
-					'id'       => 'tf-affiliate',
-					'type'     => 'callback',
-					'function' => array( '\Tourfic\Classes\Helper', 'tf_affiliate_callback' ),
-				)
 			),
 		),
 
@@ -3624,7 +3102,7 @@ TF_Settings::option( 'tf_settings', array(
 								array(
 									'id'          => 'admin_booking_email_template',
 									'type'        => 'editor',
-									'label'       => esc_html__( 'Booking Confrimation Template', 'tourfic' ),
+									'label'       => esc_html__( 'Booking Confirmation Template', 'tourfic' ),
 									'default'     => Tourfic\Admin\Emails\TF_Handle_Emails::get_email_template( 'order_confirmation', '', 'admin' ),
 									'description' => esc_html__( 'This template will be sent to admin', 'tourfic' )
 								),
@@ -3715,619 +3193,6 @@ TF_Settings::option( 'tf_settings', array(
 			),
 		),
 
-		//QR Code settings
-		'qr_code' => array(
-			'title'  => esc_html__( 'QR Code', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-qrcode',
-			'fields' => array(
-				array(
-					'id'      => 'qr-code-title',
-					'type'    => 'heading',
-					'title'    => esc_html__( 'Tour QR Code', 'tourfic' ),
-					'content' => esc_html__( 'Configure the QR code generation for your tours here. This will allow for the creation of unique QR codes that can be scanned for tour information or check-ins.', 'tourfic' ),
-					'class'   => 'tf-field-class',
-					'docs' => esc_url('https://themefic.com/docs/tourfic/tourfic-settings/qr-code/')
-				),
-				array(
-					'id'    => 'qr_logo',
-					'type'  => 'image',
-					'label' => esc_html__( 'Company Logo', 'tourfic' ),
-					'is_pro' => true,
-				),
-				array(
-					'id'    => 'qr_background',
-					'type'  => 'image',
-					'label' => esc_html__( 'QR Code Watermark', 'tourfic' ),
-					'is_pro' => true,
-				),
-				array(
-					'id'      => 'qr-ticket-title',
-					'type'    => 'text',
-					'label'   => esc_html__( 'Voucher Title', 'tourfic' ),
-					'default' => "Voucher ID",
-					'is_pro'  => true,
-				),
-				array(
-					'id'     => 'qr-ticket-prefix',
-					'type'   => 'text',
-					'label'  => esc_html__( 'Voucher ID Prefix', 'tourfic' ),
-					'is_pro' => true,
-				),
-				array(
-					'id'      => 'qr-ticket-content',
-					'type'    => 'text',
-					'label'   => esc_html__( 'Voucher Policy', 'tourfic' ),
-					'default' => "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry standard dummy text ever since the 1500s.",
-					'is_pro'  => true,
-				),
-				array(
-					'id'      => 'qr-ticket-verify',
-					'type'    => 'select',
-					'label'   => esc_html__( 'QR Code Verification', 'tourfic' ),
-					'options' => array(
-						'1' => esc_html__( '1 Step', 'tourfic' ),
-						'2' => esc_html__( '2 Steps', 'tourfic' ),
-					),
-					'default' => '2',
-					'is_pro'  => true,
-				),
-			),
-		),
-
-		/**
-		 * Integration
-		 *
-		 * Main menu
-		 */
-
-		'integration' => array(
-			'title'  => esc_html__( 'Integration', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-plus',
-			'fields' => array(
-				array(
-					'id'       => 'integration_heading',
-					'type'     => 'heading',
-					'title'    => esc_html__( 'Tourfic Integration Settings', 'tourfic' ),
-					'content' => esc_html__( 'For integration with other systems, we currently support connections via Pabbly, Zapier and Google Calendar only.', 'tourfic' ),
-				),
-				array(
-					'id'     => 'tf-integration',
-					'type'   => 'tab',
-					'label'  => 'Pabbly, Zapier & Google Calendar Settings',
-					'is_pro' => true,
-					'tabs'   => array(
-						array(
-							'id'     => 'pabbly_integration',
-							'title'  => esc_html__( 'Pabbly Setup', 'tourfic' ),
-							'fields' => array(
-								array(
-									'id'      => 'hotel-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Hotel Integration', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'hotel-integrate-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for Hotel?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'You have the ability to integrate Pabbly with the creation and updating of hotels in our system.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'hotel-integrate-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Hotel Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Pabbly Webhook for Hotels.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'hotel-integrate-pabbly', '==', 'true' ),
-									),
-								),
-								array(
-									'id'        => 'h-enquiry-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for Hotel Enquiry Form?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Pabbly with Hotel Enquiry Form.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true
-								),
-								array(
-									'id'         => 'h-enquiry-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Hotel Enquiry Form Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Pabbly Webhook for Hotel Enquiry Form.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'h-enquiry-pabbly', '==', 'true' ),
-									),
-								),
-								array(
-									'id'      => 'tour-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Tour Integration', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'tour-integrate-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for Tour?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'You have the ability to integrate Pabbly with the creation and updating of tours in our system.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'tour-integrate-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Tour Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Pabbly Webhook for Tour.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'tour-integrate-pabbly', '==', 'true' ),
-									),
-								),
-								array(
-									'id'        => 't-enquiry-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for Tour Enquiry Form?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Pabbly with Tour Enquiry Form.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true
-								),
-								array(
-									'id'         => 't-enquiry-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Tour Enquiry Form Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Pabbly Webhook for Tour Enquiry Form.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 't-enquiry-pabbly', '==', 'true' ),
-									),
-								),
-								array(
-									'id'      => 'apartment-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Apartment Integration', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'apartment-integrate-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for Apartment?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'You have the ability to integrate Pabbly with the creation and updating of apartments in our system.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'apartment-integrate-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Apartment Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Pabbly Webhook for Apartment.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'apartment-integrate-pabbly', '==', 'true' ),
-									),
-								),
-								array(
-									'id'        => 'a-enquiry-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for Apartment Enquiry Form?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Pabbly with Apartment Enquiry Form.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true
-								),
-								array(
-									'id'         => 'a-enquiry-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Apartment Enquiry Form Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Pabbly Webhook for Apartment Enquiry Form.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'a-enquiry-pabbly', '==', 'true' ),
-									),
-								),
-								array(
-									'id'      => 'woocommerce-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'WooCommerce Integration', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'tf-new-order-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for Booking?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Pabbly with WooCommerce Booking.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'tf-new-order-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Booking Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Pabbly Webhook for Booking.', 'tourfic' ),
-									'dependency' => array(
-										array( 'tf-new-order-pabbly', '==', 'true' ),
-									),
-									'is_pro'     => true,
-								),
-								array(
-									'id'        => 'tf-new-customer-pabbly',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Pabbly for New Customer?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Pabbly with WooCommerce New Customer.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'tf-new-customer-pabbly-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'New Customer Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Pabbly Webhook for New Customer.', 'tourfic' ),
-									'dependency' => array(
-										array( 'tf-new-customer-pabbly', '==', 'true' ),
-									),
-									'is_pro'     => true,
-								),
-							),
-						),
-						array(
-							'id'     => 'zapier_integration',
-							'title'  => esc_html__( 'Zapier Setup', 'tourfic' ),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'      => 'zapier-official-docs',
-									'type'    => 'zapier-official-docs',
-									'type'    => 'notice',
-									'style'   => 'success',
-									'content' => esc_html__( 'Anything confusing? ', 'tourfic' ) . ' <a href="'.Helper::tf_utm_generator("https://themefic.com/docs/tourfic/pabbly-vs-zapier-integrations/zapier-integration/", array( 'utm_medium' => 'settings_doc_integrations_zapier' )).'" target="_blank" class="tf-admin-btn tf-btn-secondary tf-small-btn"><strong>' . esc_html__( 'Read Documentation', 'tourfic' ) . '</strong></a>',
-								),
-								array(
-									'id'      => 'hotel-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Hotel', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'hotel-integrate-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for Hotel?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'You have the ability to integrate Zapier with the creation and updating of hotels in our system.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'hotel-integrate-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Hotel Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Zapier Webhook for Hotels.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'hotel-integrate-zapier', '==', 'true' ),
-									),
-								),
-								array(
-									'id'        => 'h-enquiry-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for Hotel Enquiry Form?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Zapier with Hotel Enquiry Form.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true
-								),
-								array(
-									'id'         => 'h-enquiry-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Hotel Enquiry Form Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Zapier Webhook for Hotel Enquiry Form.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'h-enquiry-zapier', '==', 'true' ),
-									),
-								),
-								array(
-									'id'      => 'tour-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Tour Integration', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'tour-integrate-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for Tour?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'You have the ability to integrate Zapier with the creation and updating of tours in our system.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'tour-integrate-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Tour Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Zapier Webhook for Tours.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'tour-integrate-zapier', '==', 'true' ),
-									),
-								),
-								array(
-									'id'        => 't-enquiry-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for Tour Enquiry Form?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Zapier with Tour Enquiry Form.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true
-								),
-								array(
-									'id'         => 't-enquiry-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Tour Enquiry Form Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Zapier Webhook for Tour Enquiry Form.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 't-enquiry-zapier', '==', 'true' ),
-									),
-								),
-								array(
-									'id'      => 'apartment-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Apartment Integration', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'apartment-integrate-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for Apartment?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'You have the ability to integrate Zapier with the creation and updating of apartments in our system.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'apartment-integrate-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Apartment Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Zapier Webhook for Apartment.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'apartment-integrate-zapier', '==', 'true' ),
-									),
-								),
-								array(
-									'id'        => 'a-enquiry-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for Apartment Enquiry Form?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Zapier with Apartment Enquiry Form.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true
-								),
-								array(
-									'id'         => 'a-enquiry-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Apartment Enquiry Form Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Zapier Webhook for Apartment Enquiry Form.', 'tourfic' ),
-									'is_pro'     => true,
-									'dependency' => array(
-										array( 'a-enquiry-zapier', '==', 'true' ),
-									),
-								),
-								array(
-									'id'      => 'woocommerce-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'WooCommerce Integration', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'tf-new-order-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for Booking?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Zapier with WooCommerce Booking.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'tf-new-order-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Booking Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Zapier Webhook for Booking.', 'tourfic' ),
-									'dependency' => array(
-										array( 'tf-new-order-zapier', '==', 'true' ),
-									),
-									'is_pro'     => true,
-								),
-								array(
-									'id'        => 'tf-new-customer-zapier',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Zapier for New Customer?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Zapier with WooCommerce New Customer.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'tf-new-customer-zapier-webhook',
-									'type'       => 'text',
-									'label'      => esc_html__( 'New Customer Webhook', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Zapier Webhook for New Customer.', 'tourfic' ),
-									'dependency' => array(
-										array( 'tf-new-customer-zapier', '==', 'true' ),
-									),
-									'is_pro'     => true,
-								),
-							),
-						),
-						array(
-							'id'     => 'google_calendar_integration',
-							'title'  => esc_html__( 'Google Calendar Setup', 'tourfic' ),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'      => 'google-calendar-official-docs',
-									'type'    => 'google-calendar-official-docs',
-									'type'    => 'notice',
-									'style'   => 'success',
-									'content' => esc_html__( 'Anything confusing? ', 'tourfic' ) . ' <a href="'.Helper::tf_utm_generator("https://themefic.com/docs/tourfic/settings/integration/#Google_Calendar_Setup", array( 'utm_medium' => 'settings_doc_integration_google-cal' )).'" target="_blank" class="tf-admin-btn tf-btn-secondary tf-small-btn"><strong>' . esc_html__( 'Read Documentation', 'tourfic' ) . '</strong></a>',
-								),
-								array(
-									'id'      => 'woocommerce-title',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Google Calendar Integration', 'tourfic' ),
-									'class'   => 'tf-field-class',
-								),
-								array(
-									'id'        => 'tf-new-order-google-calendar',
-									'type'      => 'switch',
-									'label'     => esc_html__( 'Enable Google Calendar for Booking?', 'tourfic' ),
-									'subtitle'  => esc_html__( 'Connect Google Calendar with WooCommerce Booking.', 'tourfic' ),
-									'label_on'  => esc_html__( 'Yes', 'tourfic' ),
-									'label_off' => esc_html__( 'No', 'tourfic' ),
-									'default'   => false,
-									'is_pro'    => true,
-								),
-								array(
-									'id'         => 'tf-google-calendar-client_id',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Client Id', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Google Calendar Client Id for Booking.', 'tourfic' ),
-									'dependency' => array(
-										array( 'tf-new-order-google-calendar', '==', 'true' ),
-									),
-									'is_pro'     => true,
-								),
-								array(
-									'id'         => 'tf-google-calendar-secret_key',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Secret Key', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Google Calendar Secret Key for Booking.', 'tourfic' ),
-									'dependency' => array(
-										array( 'tf-new-order-google-calendar', '==', 'true' ),
-									),
-									'is_pro'     => true,
-								),
-								array(
-									'id'         => 'tf-google-calendar-redirect_url',
-									'type'       => 'text',
-									'label'      => esc_html__( 'Redirect Url', 'tourfic' ),
-									'subtitle'   => esc_html__( 'Enter Your Google Calendar Redirect Url for Booking.', 'tourfic' ),
-									'dependency' => array(
-										array( 'tf-new-order-google-calendar', '==', 'true' ),
-									),
-									'is_pro'     => true,
-								),
-							),
-						),
-					),
-				)
-			),
-		),
-
-		/**
-		 * Cancellation
-		 *
-		 * Main menu
-		 */
-
-		 'cancellation' => array(
-			'title'  => esc_html__( 'Cancellation', 'tourfic' ),
-			'icon'   => 'fa-solid fa-arrow-rotate-left',
-			'parent' => 'pro_options',
-			'fields' => array(
-				array(
-					'id'       => 'integration_heading',
-					'type'     => 'heading',
-					'title'    => esc_html__( 'Cancellation Settings', 'tourfic' ),
-					'docs' => esc_url('https://themefic.com/docs/tourfic/settings/cancellation-settings/')
-				),
-				array(
-					'id'       => 'cancellation_time_zone',
-					'type'     => 'select2',
-					'label'    => esc_html__( 'Select Time Zone', 'tourfic' ),
-					'subtitle' => esc_html__( 'Choose your time-zone', 'tourfic' ),
-					'options' => [
-						'America/New_York' => esc_html__( '(UTC-05:00) New York', 'tourfic' ),
-						'Asia/Dhaka'  => esc_html__( '(UTC+06:00) Dhaka', 'tourfic' ),
-					],
-					'default' => 'America/New_York',
-					'is_pro'  => true,
-				),
-				array(
-					'id'      => 'hotel-title',
-					'type'    => 'heading',
-					'title' => esc_html__( 'Hotel', 'tourfic' ),
-					'class'   => 'tf-field-class',
-				),
-				array(
-					'id'       => 'cancellation_hotel_checkin_time',
-					'type'     => 'time',
-					'label'    => esc_html__( 'Hotel Check-in Time', 'tourfic' ),
-					'subtitle' => esc_html__( 'Choose the hotel check-in time.', 'tourfic' ),
-					'format'   => 'H:i',
-					'default'  => '11:00',
-					'is_pro'  => true,
-				),
-				array(
-					'id'      => 'tour-title',
-					'type'    => 'heading',
-					'title' => esc_html__( 'Tour', 'tourfic' ),
-					'class'   => 'tf-field-class',
-				),
-				array(
-					'id'       => 'cancellation_tour_checkin_time',
-					'type'     => 'time',
-					'label'    => esc_html__( 'Tour Check-in Time', 'tourfic' ),
-					'subtitle' => esc_html__( 'Choose the tour check-in time.', 'tourfic' ),
-					'format'   => 'H:i',
-					'default'  => '10:00',
-					'is_pro'  => true,
-				),
-				array(
-					'id'      => 'apartment-title',
-					'type'    => 'heading',
-					'title' => esc_html__( 'Apartment', 'tourfic' ),
-					'class'   => 'tf-field-class',
-				),
-				array(
-					'id'       => 'cancellation_apartment_checkin_time',
-					'type'     => 'time',
-					'label'    => esc_html__( 'Apartment Check-in Time', 'tourfic' ),
-					'subtitle' => esc_html__( 'Choose the apartment check-in time.', 'tourfic' ),
-					'format'   => 'H:i',
-					'default'  => '11:00',
-					'is_pro'  => true,
-				),
-			),
-		),
-
 		/**
 		 * Import/Export
 		 *
@@ -4346,814 +3211,19 @@ TF_Settings::option( 'tf_settings', array(
 				array(
 					'id' => 'backup',
 					'type' => 'backup',
-				),  
+				),
 
 			),
 		),
-		// Pro Options
+
 		'pro_options' => array(
 			'title'  => esc_html__( 'Pro Options', 'tourfic' ),
-			'icon'   => 'fa-solid fa-atom',
-			'fields' => array(),
-		),
-		// Itinerary Settings
-		'tour_itinerary-pro'        => array(
-			'title'  => esc_html__( 'Tour Itinerary Settings', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-cog',
+			'icon'   => 'fa-solid fa-crown',
 			'fields' => array(
 				array(
-					'id'      => 'tour-option-notice-three',
-					'type'    => 'heading',
-					'title'   => esc_html__( 'Itinerary Settings', 'tourfic' ),
-					'docs'    => esc_url('https://themefic.com/docs/tourfic/tourfic-settings/tourfic-tours-options/#itinerary')
-				),
-				array(
-					'id'   => 'itinerary-builder-setings',
-					'type' => 'tab',
-					'tabs' => array(
-						array(
-							'id'     => 'itinerary-builder-setting',
-							'title'  => 'Itinerary Builder Settings',
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'       => 'itinerary-builder-heading',
-									'type'     => 'heading',
-									'content' => esc_html__( 'You can create your own Itinerary using Tourfic\'s Itinerary builder. The builder can be found on Single Tour Settings', 'tourfic' ),
-								),
-								array(
-									'id'           => '',
-									'type'         => 'repeater',
-									'label'        => esc_html__( 'Create Custom Itinerary options', 'tourfic' ),
-									'button_title' => esc_html__( 'Add New Options', 'tourfic' ),
-									'is_pro'       => true,
-									'fields'       => array(
-										array(
-											'id'    => 'sleep-mode-title',
-											'type'  => 'text',
-											'label' => esc_html__( 'Field Title', 'tourfic' ),
-										),
-										array(
-											'id'    => 'sleep-mode-icon',
-											'type'  => 'icon',
-											'label' => esc_html__( 'Field Icon', 'tourfic' ),
-										),
-									),
-								),
-								array(
-									'id'           => '',
-									'type'         => 'repeater',
-									'button_title' => esc_html__( 'Add New Meal', 'tourfic' ),
-									'label'        => esc_html__( 'Include Meal', 'tourfic' ),
-									'is_pro'       => true,
-									'fields'       => array(
-										array(
-											'id'    => 'meal',
-											'type'  => 'text',
-											'label' => esc_html__( 'Meal name', 'tourfic' ),
-										),
-									),
-								),
-								array(
-									'id'      => '',
-									'label'   => esc_html__( 'Elevation Input', 'tourfic' ),
-									'type'    => 'select',
-									'options' => [
-										'Meter' => esc_html__( 'Meter', 'tourfic' ),
-										'Feet'  => esc_html__( 'Feet', 'tourfic' ),
-									],
-									'is_pro'  => true,
-									'default' => 'Meter',
-								),
-								array(
-									'id'          => '',
-									'type'        => 'switch',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Show Chart on Trip Page', 'tourfic' ),
-									'field_width' => 50,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'switch',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Always Show All Itinerary', 'tourfic' ),
-									'field_width' => 50,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'switch',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Show X-Axis', 'tourfic' ),
-									'field_width' => 50,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'switch',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Show Y-Axis', 'tourfic' ),
-									'field_width' => 50,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'switch',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Show line Graph', 'tourfic' ),
-									'field_width' => 50,
-								),
-							),
-						),
-						array(
-							'id'     => 'itinerary-downloader-setting',
-							'title'  => esc_html__('Itinerary Downloader Settings', 'tourfic'),
-							'icon'   => 'fa fa-gear',
-							'fields' => array(
-								array(
-									'id'       => '',
-									'type'     => 'switch',
-									'is_pro'   => true,
-									'label'    => esc_html__( 'Enable Itinerary Downloader', 'tourfic' ),
-									'subtitle' => esc_html__( 'Turn this on to give customers the option to download the itinerary plan as a PDF.', 'tourfic' ),
-									"default" => true,
-								),
-								array(
-									'id'      => 'tour_pdf_downloader_section',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Tour Itinerary Downloader Section', 'tourfic' ),
-								),
-								array(
-									'id'    => '',
-									'type'  => 'text',
-									'label' => esc_html__( 'Itinerary Downloader Title', 'tourfic' ),
-									'default' => "Want to read it later?",
-									'placeholder' => "Want to read it later?",
-									'is_pro'   => true,
-								),
-								array(
-									'id'    => '',
-									'type'  => 'text',
-									'label' => esc_html__( 'Itinerary Downloader Description', 'tourfic' ),
-									'default' => "Download this tour's PDF brochure and start your planning offline.",
-									'placeholder' => "Download this tour's PDF brochure and start your planning offline.",
-									'is_pro'   => true,
-								),
-								array(
-									'id'    => '',
-									'type'  => 'text',
-									'label' => esc_html__( 'Itinerary Downloader Button Text', 'tourfic' ),
-									'default' => "Download Now",
-									'placeholder' => "Download Now",
-									'is_pro'   => true,
-								),
-								array(
-									'id'      => 'tour_settings',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Thumbnail Settings in PDF', 'tourfic' ),
-									'content' => esc_html__( 'These settings will adjust the height and width of the main tour image in the itinerary.', 'tourfic' ),
-								),
-								array(
-									'id'          => '',
-									'type'        => 'number',
-									'label'       => esc_html__( 'Image Thumbnail Height', 'tourfic' ),
-									'subtitle' => esc_html__( 'Adjust the height of the tour image in the itinerary. Leave blank to use the image in its full size.', 'tourfic' ),
-									'field_width' => 50,
-									'is_pro'      => true,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'number',
-									'label'       => esc_html__( 'Image Thumbnail Width', 'tourfic' ),
-									'subtitle' => esc_html__( 'Adjust the width of the tour image in the itinerary. Leave blank to use the image in its full size.', 'tourfic' ),
-									'field_width' => 50,
-									'is_pro'      => true,
-								),
-								array(
-									'id'      => 'companey_info_heading',
-									'type'    => 'heading',
-									'title' => esc_html__( 'Default Company Info in PDF', 'tourfic' ),
-								),
-								array(
-									'id'      => 'tour-option-notice-one',
-									'type'    => 'notice',
-									'content' => esc_html__( 'If no company information is specified in the Single Tour Settings, this information will be used by default.', 'tourfic' ),
-								),
-
-								array(
-									'id'     => '',
-									'type'   => 'image',
-									'is_pro' => true,
-									'label'  => esc_html__( 'Company Logo', 'tourfic' ),
-								),
-								array(
-									'id'     => '',
-									'type'   => 'textarea',
-									'is_pro' => true,
-									'label'  => esc_html__( 'Company Description', 'tourfic' ),
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Company Email Address', 'tourfic' ),
-									'field_width' => 33.33,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Company Address', 'tourfic' ),
-									'field_width' => 33.33,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Company Phone', 'tourfic' ),
-									'field_width' => 33.33,
-								),
-								array(
-									'id'    => 'export_heading',
-									'type'  => 'heading',
-									'title' => esc_html__( 'Talk to Expert Section', 'tourfic' ),
-								),
-								array(
-									'id'      => '',
-									'type'    => 'switch',
-									'is_pro'  => true,
-									'label'   => esc_html__( 'Enable Talk To Expert Section in PDF', 'tourfic' ),
-									'default' => false,
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'is_pro'      => true,
-									'label'       => esc_html__( 'Talk to Expert - Label', 'tourfic' ),
-									'field_width' => 25,
-									'dependency'  => array(
-										array( 'itinerary-expert', '==', 'true' ),
-									),
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'label'       => esc_html__( 'Expert Name', 'tourfic' ),
-									'field_width' => 25,
-									'is_pro'      => true,
-									'dependency'  => array(
-										array( 'itinerary-expert', '==', 'true' ),
-									),
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'label'       => esc_html__( 'Expert Email Address', 'tourfic' ),
-									'field_width' => 25,
-									'is_pro'      => true,
-									'dependency'  => array(
-										array( 'itinerary-expert', '==', 'true' ),
-									),
-								),
-								array(
-									'id'          => '',
-									'type'        => 'text',
-									'label'       => esc_html__( 'Expert Phone Address', 'tourfic' ),
-									'field_width' => 25,
-									'is_pro'      => true,
-									'dependency'  => array(
-										array( 'itinerary-expert', '==', 'true' ),
-									),
-								),
-								array(
-									'id'         => '',
-									'type'       => 'image',
-									'is_pro'     => true,
-									'label'      => esc_html__( 'Expert Avatar Image', 'tourfic' ),
-									'dependency' => array(
-										array( 'itinerary-expert', '==', 'true' ),
-									),
-								),
-								array(
-									'id'         => '',
-									'type'       => 'switch',
-									'label'      => esc_html__( 'Enable Viber Contact', 'tourfic' ),
-									'dependency' => array(
-										array( 'itinerary-expert', '==', 'true' ),
-									),
-									'is_pro'  => true,
-								),
-								array(
-									'id'         => '',
-									'type'       => 'switch',
-									'is_pro'  => true,
-									'label'      => esc_html__( 'Enable WhatsApp Contact', 'tourfic' ),
-									'dependency' => array(
-										array( 'itinerary-expert', '==', 'true' ),
-									),
-								),
-								array(
-									'id'       => 'signle_tour_fonts',
-									'type'     => 'heading',
-									'title'    => esc_html__( 'PDF Downloader Font Support', 'tourfic' ),
-									'content' => esc_html__( 'If your site\'s language is not English, then upload your language font. Otherwise, your Downloader PDF may not work properly.', 'tourfic' ),
-								),
-								array(
-									'id'     => '',
-									'type'   => 'file',
-									'label'  => esc_html__( 'Upload Fonts', 'tourfic' ),
-									'is_pro' => true,
-								),
-							),
-						),
-					),
-				),
-				array(
-					'id'          => '',
-					'type'        => 'switch',
-					'label'       => esc_html__( 'Enable Itinerary Map', 'tourfic' ),
-					'label_on'    => esc_html__( 'Yes', 'tourfic' ),
-					'label_off'   => esc_html__( 'No', 'tourfic' ),
-					'subtitle'  => esc_html__( 'To show the itinerary on a map, it is necessary to add your Google Maps API key in the settings under Miscellaneous -> Map.', 'tourfic' ),
-					'is_pro'      => true,
-					'field_width' => 50,
-				),
-				array(
-					'id'          => '',
-					'type'        => 'select',
-					'label'       => esc_html__( 'Map Mode', 'tourfic' ),
-					'options'     => array(
-						'DRIVING'   => esc_html__( 'Driving', 'tourfic' ),
-						'WALKING'   => esc_html__( 'Walking', 'tourfic' ),
-						'BICYCLING' => esc_html__( 'Bycycling', 'tourfic' ),
-					),
-					'default'     => 'driving',
-					'is_pro'      => true,
-					'field_width' => 50,
-				),
-
-			),
-		),
-		// Partial Payment Popup
-		'tour_payment_popup'    => array(
-			'title'  => esc_html__( 'Tour Partial Payment', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-cog',
-			'fields' => array(
-				array(
-					'id'    => 'signle_tour_heading',
-					'type'  => 'heading',
-					'title' => esc_html__( 'Settings for Partial Payment', 'tourfic' ),
-					'content'  => esc_html__( 'This option will appear as Popup during Booking.', 'tourfic' ),
-					'docs' => esc_url('https://themefic.com/docs/tourfic/tourfic-settings/tourfic-tours-options/#partial_payment')
-				),
-
-				array(
-					'id'      => 'deposit-title',
-					'type'    => 'text',
-					'label'   => esc_html__( 'Label', 'tourfic' ),
-					'default' => esc_html__( 'Partial payment of {amount} on total', 'tourfic' ),
-					'placeholder' => esc_html__( 'Partial payment of {amount} on total', 'tourfic' ),
-					'is_pro' => true,
-				),
-				array(
-					'id'      => '',
-					'type'    => 'textarea',
-					'label'   => esc_html__( 'Description', 'tourfic' ),
-					'is_pro' => true,
-					'default' => esc_html__( 'You have the option to make a partial payment to secure your tour booking. The remaining balance can then be settled after the tour is completed.', 'tourfic' ),
-				),
-				array(
-					'id'      => 'notice_shortcode',
-					'type'    => 'notice',
-					'content' => esc_html__( 'Use shortcode <code>{amount}</code> to show percentage amount in Label', 'tourfic' ),
-					'is_pro' => true
-				),
-			),
-		),
-		// Without Payment Popup
-		'without_payment_book'  => array(
-			'title'  => esc_html__( 'Tour Without Payment', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-cog',
-			'fields' => array(
-				array(
-					'id'       => 'confirmation_fields_heading',
-					'type'     => 'heading',
-					'title'    => esc_html__( 'Settings for Without Payment Option', 'tourfic' ),
-					'content' => esc_html__( 'Activating the "Without Payment" booking option will enable the use of this section.', 'tourfic' ),
-					'docs' => esc_url('https://themefic.com/docs/tourfic/tourfic-settings/tourfic-tours-options/#Without_payment_Book')
-				),
-				array(
-					'id'           => '',
-					'class'        => 'disable-sortable',
-					'type'         => 'repeater',
-					'button_title' => esc_html__( 'Add New', 'tourfic' ),
-					'label'        => esc_html__( 'Fields for Booking Confirmation', 'tourfic' ),
-					'subtitle'     => esc_html__( 'Custom fields allowed', 'tourfic' ),
-					'is_pro'       => true,
-					'field_title'  => 'reg-field-label',
-					'fields'       => array(
-						array(
-							'id'    => 'reg-field-label',
-							'type'  => 'text',
-							'label' => esc_html__( 'Label', 'tourfic' ),
-						),
-						array(
-							'id'       => 'reg-field-name',
-							'type'     => 'text',
-							'label'    => esc_html__( 'Name', 'tourfic' ),
-							'subtitle' => esc_html__( 'Space Not allowed (Ex: tf_name)', 'tourfic' ),
-							'validate' => 'no_space_no_special',
-							'class'    => 'tf_hidden_fields'
-						),
-						array(
-							'id'      => 'reg-fields-type',
-							'type'    => 'select',
-							'label'   => esc_html__( 'Field Type', 'tourfic' ),
-							'options' => array(
-								'text'     => esc_html__( 'Text', 'tourfic' ),
-								'email'    => esc_html__( 'Email', 'tourfic' ),
-								'date'     => esc_html__( 'Date', 'tourfic' ),
-								'radio'    => esc_html__( 'Radio', 'tourfic' ),
-								'checkbox' => esc_html__( 'Checkbox', 'tourfic' ),
-								'select'   => esc_html__( 'Select', 'tourfic' ),
-							),
-							'class'   => 'tf_hidden_fields'
-						),
-						array(
-							'id'           => 'reg-options',
-							'type'         => 'repeater',
-							'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-							'label'        => esc_html__( 'Option Label', 'tourfic' ),
-							'dependency'   => array(
-								array( 'reg-fields-type', '==', 'radio' ),
-							),
-							'field_title'  => 'option-label',
-							'fields'       => array(
-								array(
-									'label' => esc_html__( 'Field Label', 'tourfic' ),
-									'id'    => 'option-label',
-									'type'  => 'text',
-								),
-								array(
-									'label' => esc_html__( 'Field Value', 'tourfic' ),
-									'id'    => 'option-value',
-									'type'  => 'text',
-								),
-							),
-						),
-						array(
-							'id'           => 'reg-options',
-							'type'         => 'repeater',
-							'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-							'label'        => esc_html__( 'Option Label', 'tourfic' ),
-							'dependency'   => array(
-								array( 'reg-fields-type', '==', 'select' ),
-							),
-							'field_title'  => 'option-label',
-							'fields'       => array(
-								array(
-									'label' => esc_html__( 'Field Label', 'tourfic' ),
-									'id'    => 'option-label',
-									'type'  => 'text',
-								),
-								array(
-									'label' => esc_html__( 'Field Value', 'tourfic' ),
-									'id'    => 'option-value',
-									'type'  => 'text',
-								),
-							),
-						),
-						array(
-							'id'           => 'reg-options',
-							'type'         => 'repeater',
-							'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-							'label'        => esc_html__( 'Option Label', 'tourfic' ),
-							'dependency'   => array(
-								array( 'reg-fields-type', '==', 'checkbox' ),
-							),
-							'field_title'  => 'option-label',
-							'fields'       => array(
-								array(
-									'label' => esc_html__( 'Field Label', 'tourfic' ),
-									'id'    => 'option-label',
-									'type'  => 'text',
-								),
-								array(
-									'label' => esc_html__( 'Field Value', 'tourfic' ),
-									'id'    => 'option-value',
-									'type'  => 'text',
-								),
-							),
-						),
-						array(
-							'id'    => 'reg-field-required',
-							'type'  => 'switch',
-							'label' => esc_html__( 'Required Field ?', 'tourfic' ),
-							'class' => 'tf_hidden_fields'
-						),
-
-					),
-					'default'      => array(
-						array(
-							'reg-field-label'    => esc_html__( 'First Name', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_first_name', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Last Name', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_last_name', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Email', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_email', 'tourfic' ),
-							'reg-fields-type'    => 'email',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Phone', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_phone', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Country', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_country', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Street Address', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_street_address', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Town/City', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_town_city', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'State/Country', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_state_country', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Postcode/ZIP', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_postcode', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-					),
-				),
-				array(
-					'id'          => '',
-					'type'        => 'editor',
-					'label'       => esc_html__( 'Booking Confirmation Message', 'tourfic' ),
-					'default' 	  => 'Booked Successfully',
-					'is_pro'       => true,
-				),
-			),
-		),
-		// Hotel service Popup
-		'payment_popup'         => array(
-			'title'  => esc_html__( 'Hotel Popup Settings', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-cog',
-			'fields' => array(
-				array(
-					'id'    => 'hotel_popup_heading',
-					'type'  => 'heading',
-					'title' => esc_html__( 'Settings for Popup', 'tourfic' ),
-					'content'   => esc_html__( 'The popup will appear when you enable the airport pickup service.', 'tourfic' ),
-					'docs' => esc_url('https://themefic.com/docs/tourfic/tourfic-settings/tourfic-hotel-options/#popup')
-				),
-				array(
-					'id'    => '',
-					'type'  => 'text',
-					'label' => esc_html__( 'Hotel Service Popup Title', 'tourfic' ),
-					'is_pro' => true,
-				),
-
-				array(
-					'id'     => '',
-					'type'   => 'textarea',
-					'label'  => esc_html__( 'Hotel Service Popup Description', 'tourfic' ),
-					'is_pro' => true,
-				),
-
-				array(
-					'id'    => '',
-					'type'  => 'text',
-					'label' => esc_html__( 'Hotel Extra Popup Title', 'tourfic' ),
-                    'is_pro' => true,
-				),
-
-				array(
-					'id'    => '',
-					'type'  => 'textarea',
-					'label' => esc_html__( 'Hotel Extra Popup Description', 'tourfic' ),
-                    'is_pro' => true,
-				),
-
-				array(
-					'id'      => '',
-					'type'    => 'text',
-					'label'   => esc_html__( 'Popup Button Text', 'tourfic' ),
-					'default' => esc_html__( 'Continue to booking', 'tourfic' ),
-					'is_pro'  => true,
-				)
-			),
-		),
-		// Without Payment Popup
-		'car_without_payment_book'  => array(
-			'title'  => esc_html__( 'Car Without Payment', 'tourfic' ),
-			'parent' => 'pro_options',
-			'icon'   => 'fa fa-cog',
-			'fields' => array(
-
-				array(
-					'id'       => 'confirmation_fields_heading',
-					'type'     => 'heading',
-					'title'    => esc_html__( 'Settings for Without Payment Option', 'tourfic' ),
-					'content' => esc_html__( 'Activating the "Without Payment" booking option will enable the use of this section.', 'tourfic' ),
-					'docs' => esc_url('https://themefic.com/docs/tourfic/settings/car-options/#Without_Payment_Settings')
-				),
-				array(
-					'id'           => 'book-confirm-field',
-					'class'        => 'disable-sortable',
-					'type'         => 'repeater',
-					'button_title' => esc_html__( 'Add New', 'tourfic' ),
-					'label'        => esc_html__( 'Fields for Booking Confirmation', 'tourfic' ),
-					'subtitle'     => esc_html__( 'Custom fields allowed', 'tourfic' ),
-					'field_title'  => 'reg-field-label',
-					'is_pro' => true,
-					'fields'       => array(
-						array(
-							'id'    => 'reg-field-label',
-							'type'  => 'text',
-							'label' => esc_html__( 'Label', 'tourfic' ),
-						),
-						array(
-							'id'       => 'reg-field-name',
-							'type'     => 'text',
-							'label'    => esc_html__( 'Name', 'tourfic' ),
-							'subtitle' => esc_html__( 'Space Not allowed (Ex: tf_name)', 'tourfic' ),
-							'validate' => 'no_space_no_special',
-							'class'    => 'tf_hidden_fields',
-						),
-						array(
-							'id'      => 'reg-fields-type',
-							'type'    => 'select',
-							'label'   => esc_html__( 'Field Type', 'tourfic' ),
-							'options' => array(
-								'text'     => esc_html__( 'Text', 'tourfic' ),
-								'email'    => esc_html__( 'Email', 'tourfic' ),
-								'date'     => esc_html__( 'Date', 'tourfic' ),
-								'radio'    => esc_html__( 'Radio', 'tourfic' ),
-								'checkbox' => esc_html__( 'Checkbox', 'tourfic' ),
-								'select'   => esc_html__( 'Select', 'tourfic' ),
-							),
-							'class'   => 'tf_hidden_fields'
-						),
-						array(
-							'id'           => 'reg-options',
-							'type'         => 'repeater',
-							'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-							'label'        => esc_html__( 'Option Label', 'tourfic' ),
-							'dependency'   => array(
-								array( 'reg-fields-type', '==', 'radio' ),
-							),
-							'fields'       => array(
-								array(
-									'label' => esc_html__( 'Field Label', 'tourfic' ),
-									'id'    => 'option-label',
-									'type'  => 'text',
-								),
-								array(
-									'label' => esc_html__( 'Field Value', 'tourfic' ),
-									'id'    => 'option-value',
-									'type'  => 'text',
-								),
-							),
-						),
-						array(
-							'id'           => 'reg-options',
-							'type'         => 'repeater',
-							'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-							'label'        => esc_html__( 'Option Label', 'tourfic' ),
-							'dependency'   => array(
-								array( 'reg-fields-type', '==', 'select' ),
-							),
-							'fields'       => array(
-								array(
-									'label' => esc_html__( 'Field Label', 'tourfic' ),
-									'id'    => 'option-label',
-									'type'  => 'text',
-								),
-								array(
-									'label' => esc_html__( 'Field Value', 'tourfic' ),
-									'id'    => 'option-value',
-									'type'  => 'text',
-								),
-							),
-						),
-						array(
-							'id'           => 'reg-options',
-							'type'         => 'repeater',
-							'button_title' => esc_html__( 'Add New Option', 'tourfic' ),
-							'label'        => esc_html__( 'Option Label', 'tourfic' ),
-							'dependency'   => array(
-								array( 'reg-fields-type', '==', 'checkbox' ),
-							),
-							'fields'       => array(
-								array(
-									'label' => esc_html__( 'Field Label', 'tourfic' ),
-									'id'    => 'option-label',
-									'type'  => 'text',
-								),
-								array(
-									'label' => esc_html__( 'Field Value', 'tourfic' ),
-									'id'    => 'option-value',
-									'type'  => 'text',
-								),
-							),
-						),
-						array(
-							'id'    => 'reg-field-required',
-							'type'  => 'switch',
-							'label' => esc_html__( 'Required Field ?', 'tourfic' ),
-							'class' => 'tf_hidden_fields'
-						),
-
-					),
-					'default'      => array(
-						array(
-							'reg-field-label'    => esc_html__( 'First Name', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_first_name', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Last Name', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_last_name', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Email', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_email', 'tourfic' ),
-							'reg-fields-type'    => 'email',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Phone', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_phone', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Country', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_country', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Street Address', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_street_address', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Town/City', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_town_city', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'State/Country', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_state_country', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-						array(
-							'reg-field-label'    => esc_html__( 'Postcode/ZIP', 'tourfic' ),
-							'reg-field-name'     => esc_html__( 'tf_postcode', 'tourfic' ),
-							'reg-fields-type'    => 'text',
-							'reg-field-required' => true,
-						),
-					),
-				),
-				array(
-					'id'          => 'car-booking-confirmation-msg',
-					'type'        => 'editor',
-					'label'       => esc_html__( 'Booking Confirmation Message', 'tourfic' ),
-					'default' 	  => 'Booked Successfully',
-					'is_pro' => true
+					'id'       => 'tourfic_pro_features',
+					'type'     => 'callback',
+					'function' => 'tourfic_render_pro_options',
 				),
 			),
 		),

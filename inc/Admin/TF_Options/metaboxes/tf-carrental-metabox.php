@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 use \Tourfic\Classes\Helper;
 
-TF_Metabox::metabox( 'tf_carrental_opt', array(
+Tourfic_Metabox::metabox( 'tf_carrental_opt', array(
 	'title'     => esc_html__( 'Cars Settings', 'tourfic' ),
 	'post_type' => 'tf_carrental',
 	'sections'  => array(
@@ -43,7 +43,7 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 					'options'  => array(
 						'design-1' => array(
 							'title' => esc_html__('Design 1', 'tourfic'),
-							'url'   => TF_ASSETS_ADMIN_URL . "images/template/preview-single-car-design-1.png",
+							'url'   => TOURFIC_ASSETS_ADMIN_URL . "images/template/preview-single-car-design-1.png",
 							'preview_link' => esc_url('https://tourfic.com/preview/cars/honda-city/'),
 						),
 					),
@@ -72,7 +72,7 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 					'type'     => 'map',
 					'label'    => esc_html__( 'Dynamic Location Search', 'tourfic' ),
 					/* translators: %s is the link to the Google Maps API Key settings */
-					'subtitle' => sprintf( wp_kses_post(__( 'Enter the specific address you wish to use for the car and select the correct option from the suggested addresses. This will be used to hyperlink address and display the address on the front-end map. <strong>Google Maps is also available for location. Simply set up your <a href="%s" target="_blank">Google Maps API Key</a></strong>', 'tourfic' )), esc_url( admin_url('admin.php?page=tf_settings#tab=map_settings') ) ),
+					'subtitle' => sprintf( wp_kses_post(__( 'Enter the specific address you wish to use for the car and select the correct option from the suggested addresses. This will be used to hyperlink address and display the address on the front-end map. <strong>Google Maps is also available for location. Simply set up your <a href="%s" target="_blank">Google Maps API Key</a></strong>', 'tourfic' )), esc_url( admin_url('admin.php?page=tourfic_settings#tab=map_settings') ) ),
 					'height'   => '250px',
 					'settings' => array(
 						'scrollWheelZoom' => true,
@@ -270,9 +270,9 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 					'type'  => 'notice',
 					'class' => 'tf-pro-notice',
 					'notice' => 'info',
-					'icon' => 'ri-information-fill',
-					'content' => wp_kses_post(__( 'Are you interested in enriching your car offerings with exciting services? With our Pro package, you can easily add more car-related information, through our <b>Car More information</b>.<a href="https://tourfic.com/" target="_blank">Upgrade to our Pro package today to take advantage of these fantastic options!</a>', 'tourfic' ) ),
-				),				
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'Are you interested in enriching your car offerings with exciting services? With our Pro package, you can easily add more car-related information, through our <b>Car More information</b>.', 'tourfic' ) ),
+				),
                 array(
 					'id'    => 'car-driverinfo-heading',
 					'type'  => 'heading',
@@ -662,35 +662,21 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 					'is_search_able' => true
 				),
 				array(
-					'id'    => 'tf-pro-notice',
-					'type'  => 'notice',
-					'class' => 'tf-pro-notice',
-					'notice' => 'info',
-					'icon' => 'ri-information-fill',
-					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>custom availability</b>, <b>custom package</b> in our pro plan. <a href="https://tourfic.com/" target="_blank">Upgrade to our pro package today to take advantage of these fantastic options!</a>', 'tourfic' )),
-				),
-				array(
-					'id'       => 'discount_type',
-					'type'     => 'select',
-					'label'    => esc_html__( 'Discount Type', 'tourfic' ),
-					'subtitle' => esc_html__( 'Set a discount for this tour to incentivize bookings. Choose between a fixed amount off or a percentage-based reduction.', 'tourfic' ),
-					'options'  => array(
+					'id'          => 'discount_price',
+					'label'       => __( 'Discount Pricing', 'tourfic' ),
+					'subtitle'    => __( 'Set a discount for this car to incentivize bookings. Choose between a fixed amount off or a percentage-based reduction.', 'tourfic' ),
+					'type'        => 'number',
+					'description' => esc_html__( 'Enter value (e.g., ‘30’ for 30% or $100 fixed)', 'tourfic' ),
+					'attributes'  => array(
+						'min' => '0',
+					),
+					'placeholder' => esc_html__('Amount', 'tourfic'),
+					'related'   => true,
+					'related_name' => 'discount_type',
+					'related_options'  => array(
 						'none'    => esc_html__( 'None', 'tourfic' ),
 						'percent' => esc_html__( 'Percent', 'tourfic' ),
 						'fixed'   => esc_html__( 'Fixed', 'tourfic' ),
-					),
-					'default'  => 'none',
-				),
-				array(
-					'id'         => 'discount_price',
-					'type'       => 'number',
-					'label'      => esc_html__( 'Discount Price', 'tourfic' ),
-					'subtitle'   => esc_html__( 'Insert amount only', 'tourfic' ),
-					'attributes' => array(
-						'min' => '0',
-					),
-					'dependency' => array(
-						array( 'discount_type', '!=', 'none' ),
 					),
 				),
 				array(
@@ -706,23 +692,18 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 						'min' => '0',
 					),
 				),
-				array(
-					'id'      => 'price_deposit',
-					'type'    => 'heading',
-					'title' => esc_html__( 'Deposit', 'tourfic' ),
-				),
+
 				array(
 					'id'    => 'tf-pro-notice',
 					'type'  => 'notice',
 					'class' => 'tf-pro-notice',
 					'notice' => 'info',
-					'icon' => 'ri-information-fill',
-					'content' => wp_kses_post(__( 'Are you interested in collecting upfront or partial payments for your cars? Our <b>deposit option</b> allows you to set an upfront payment, either as a <b>percentage</b> or a <b>fixed</b> amount, which travelers can pay at the time of booking. <a href="https://tourfic.com/" target="_blank">Upgrade to our Pro package today to take advantage of this fantastic option!</a>', 'tourfic' ) ),
-				)
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'Are you interested in collecting upfront or partial payments for your cars? Our <b>deposit option</b> allows you to set an upfront payment, either as a <b>percentage</b> or a <b>fixed</b> amount, which travelers can pay at the time of booking. Also We\'re offering some extra features like <b>custom availability</b>, <b>custom package</b> in our pro plan.', 'tourfic' ) ),
+				),
 			),
 		),
 
-		// Car Extra
 		'car_extra'         => array(
 			'title'  => esc_html__( 'Rental Extras', 'tourfic' ),
 			'icon'   => 'fa-solid fa-route',
@@ -738,8 +719,8 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 					'type'  => 'notice',
 					'class' => 'tf-pro-notice',
 					'notice' => 'info',
-					'icon' => 'ri-information-fill',
-					'content' => wp_kses_post(__( 'Are you interested in enriching your car offerings with exciting services? With our Pro package, you can easily add exciting activities such as paragliding, along with meals and hotel accommodations, through our <b>Car Extra Services</b>. This feature allows you to customize and expand your services as much as you want, providing a better experience for your customers. <a href="https://tourfic.com/" target="_blank">Upgrade to our Pro package today to take advantage of these fantastic options!</a>', 'tourfic' ) ),
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'Are you interested in enriching your car offerings with exciting services? With our Pro package, you can easily add exciting activities such as paragliding, along with meals and hotel accommodations, through our <b>Car Extra Services</b>. This feature allows you to customize and expand your services as much as you want, providing a better experience for your customers.', 'tourfic' ) ),
 				),
 			),
 		),
@@ -843,12 +824,11 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 			),
 		),
 
-		//  Cancellation
 		'cancellation'              => array(
 			'title'  => esc_html__( 'Cancellation', 'tourfic' ),
 			'icon'   => 'fa-solid fa-arrow-rotate-left',
 			'fields' => array(
-			
+
 				array(
 					'id'    => 'car-cancellation-heading',
 					'type'  => 'heading',
@@ -860,8 +840,8 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 					'type'  => 'notice',
 					'class' => 'tf-pro-notice',
 					'notice' => 'info',
-					'icon' => 'ri-information-fill',
-					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>booking cancellation</b> in our pro plan. <a href="https://tourfic.com/" target="_blank">Upgrade to our pro package today to take advantage of these fantastic options!</a>', 'tourfic' )),
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>booking cancellation</b> in our pro plan.', 'tourfic' )),
 				),
 			),
 		),
@@ -894,8 +874,8 @@ TF_Metabox::metabox( 'tf_carrental_opt', array(
 					'type'  => 'notice',
 					'class' => 'tf-pro-notice',
 					'notice' => 'info',
-					'icon' => 'ri-information-fill',
-					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>minimum days for booking</b>, <b>enable traveler info</b>, <b>external booking</b>, <b>booking without payment</b>, <b>taxable car</b>, <b>tax class for Woocommerce</b> in our pro plan. <a href="https://tourfic.com/" target="_blank">Upgrade to our pro package today to take advantage of these fantastic options!</a>', 'tourfic' ) ),
+					'icon' => 'ri-megaphone-fill',
+					'content' => wp_kses_post(__( 'We\'re offering some extra features like <b>minimum days for booking</b>, <b>enable traveler info</b>, <b>external booking</b>, <b>booking without payment</b>, <b>taxable car</b>, <b>tax class for Woocommerce</b> in our pro plan.', 'tourfic' ) ),
 				),
 			),
 		),

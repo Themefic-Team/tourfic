@@ -1,9 +1,9 @@
-=== Tourfic – AI Powered Travel Booking, Hotel Booking & Car Rental WordPress Plugin ===
+=== Tourfic – AI Powered Travel Booking, Hotel Booking & Car Rental ===
 Contributors: themefic, kamrul0424, jahidcse, mehedi890, mdashikul, hellokhoyer, mainulsunvi, hasanet
 Tags: travel-booking, hotel-booking, tour-booking, car-rental, multivendor-marketplace
 Requires at least: 5.4
-Tested up to: 7.0
-Stable tag: 2.22.5
+Tested up to: 7.1
+Stable tag: 3.0.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -14,12 +14,12 @@ Hotel, Car Rental & Tour Booking WordPress plugin. Build a website like Booking.
 
 ## HOTEL BOOKING, TRAVEL BOOKING, CAR RENTAL, TOUR BOOKING & VACATION RENTAL PLUGIN FOR WORDPRESS – TOURFIC
 
-Unlock all features with [Tourfic Pro](https://tourfic.com/pricing/?utm_source=wp_readme&utm_medium=tourfic_top_slot&utm_campaign=pro_link)
+[Tourfic Pro](https://tourfic.com/pricing/?utm_source=wp_readme&utm_medium=tourfic_top_slot&utm_campaign=pro_link) is a separate companion plugin with additional features.
 
 👉 Our Official Website: [Click Here](https://tourfic.com/?utm_source=wp_readme&utm_medium=tourfic_top_slot&utm_campaign=website)
 👉 Live Demo Link: [Click Here](https://tourfic-demo.themefic.com/?utm_source=wp_readme&utm_medium=tourfic_top_slot&utm_campaign=demo_link)
 👉 Need a WordPress Theme? Use [Travelfic](https://wordpress.org/themes/travelfic/)
-👉 Video Guide on [Youtube](https://www.youtube.com/playlist?list=PLY0rtvOwg0ylCl7NTwNHUPq-eY1qwUH_N)
+👉 Video Guide on [YouTube](https://www.youtube.com/playlist?list=PLY0rtvOwg0ylCl7NTwNHUPq-eY1qwUH_N)
 👉 Our [Documentation](https://themefic.com/docs/tourfic/?utm_source=wp_readme&utm_medium=tourfic_top_slot&utm_campaign=plugin_docs)
 👉 Get Support: [Click Here](https://portal.themefic.com/support/?utm_source=wp_readme&utm_medium=tourfic_top_slot&utm_campaign=plugin_support)
 👉 Join Our [Facebook Group](https://www.facebook.com/groups/tourfic)
@@ -39,7 +39,7 @@ Our team has released two dedicated WordPress themes, [Travelfic & Hotel Booking
 * Reserve a Single Room
 * House Rules Setup
 * Add Unlimited Hotels
-* Add Unlimited Rooms (Up to 5 on Free Version)
+* Add Unlimited Rooms
 * Set room price per Room
 * Room Availability Options
 * Room Inventory Management
@@ -54,12 +54,12 @@ Our team has released two dedicated WordPress themes, [Travelfic & Hotel Booking
 * Per Room Gallery & Features
 * Number of Rooms based on the Date (Pro)
 * Room price by persons (Adult, Children) (Pro)
-* Room Availability by date (Pro)
+* Room Availability by date
 * Room Pricing Logic (Pro)
 * Advanced Room Inventory Management (Pro)
 * Advanced / Partial Payment (Pro)
 * Dynamic Location Search based Google Maps (Pro)
-* Airport Pickup & Dropoff Service (Pro)
+* Airport Pickup & Dropoff Service
 * iCal Two Way sync (Booking.com) (Pro)
 * Show Hotel Location on Map with Popup (coming soon)
 
@@ -78,11 +78,12 @@ Additionally, numerous vital features contribute to making Tourfic the ideal Hot
 * Dedicated Customer Review System (See the Review section for breakdown)
 * Wishlist for Tours
 * Enquiry / Ask a Question Form
-* Different Tour Types (Continuous, Fixed etc)
+* Continuous Tour Scheduling
+* Fixed Tour Scheduling (Pro)
 * Tour Price per Group (Pro)
-* Custom Availability (Pro)
+* Custom Availability
 * Availability based on Time & Dates (Pro)
-* Per day Availability (Pro)
+* Per day Availability
 * Advanced / Partial Payment (Pro)
 * Sell Tours Extras (Pro)
 * Tours booking restrictions (Pro)
@@ -99,8 +100,9 @@ Plus, a range of key features that make Tourfic an Excellent Travel Booking Word
 * Detailed Car Information
 * Flexible Pricing and Booking Management
 * Inventory Management for Availability
-* Deposit Options for Secure Rentals
-* Multiple Booking Methods (WooCommerce, External, Without Payment)
+* Deposit Options for Secure Rentals (Pro)
+* WooCommerce and Without Payment booking methods
+* External Booking (Pro)
 * Taxable Rental Packages
 * Add Rental Extras (Baby Seats, Navigation, etc.)
 * Protection Plans (Damage, Theft, Accidents)
@@ -114,13 +116,14 @@ Plus, a range of key features that make Tourfic an Excellent Travel Booking Word
 Moreover, it offers a comprehensive suite of key features that make it an excellent car rental WordPress plugin. You can also use this function to build a website for Cab booking, Bike rental, and Bus booking.
 
 = 🎉  APARTMENT BOOKING & VACATION RENTAL =
-* Add Unlimited Apartment
+* Add Unlimited Apartments
 * Photo Gallery
 * Set Apartment as featured
 * Location and Dynamic Location Search (OpenStreetMap)
 * Apartment Booking Management
 * Booking per night pricing, Minimum Night Stay
-* Apartment Pricing for Adults, Children, and Infant
+* Apartment Availability by Date
+* Apartment Pricing for Adults, Children, and Infants
 * Additional Fee
 * Discount Type (Fixed, Percentage)
 * Room management
@@ -145,7 +148,7 @@ Tourfic offers many important features and works smoothly with WooCommerce to ha
 = 🎉  WISHLIST =
 * Wishlist for Hotels, Tours & Apartments
 * Dedicated Wishlist Page
-* Wishlist for logged-in and log-out users (Pro)
+* Wishlist for logged-in and logged-out users
 
 = 🎉  CUSTOMER REVIEW SYSTEM =
 * Review System for Hotels, Tours, Cars, and Apartments
@@ -160,17 +163,17 @@ Tourfic offers many important features and works smoothly with WooCommerce to ha
 = 🎉  BOOKING DATA ON DASHBOARD =
 * Default Analytics Tool Provided by WooCommerce
 * Tourfic Custom Booking: Order ID, Order Details, Order Date, Order Status
-* Tourfic Custom Booking: Payment Method Information(Free up to 20)
-* Tourfic Custom Booking: Customer Information (Pro)
+* Tourfic Custom Booking: Payment Method Information
+* Tourfic Custom Booking: Customer Information
 
 = 🎉 DATA IMPORT EXPORT =
-* Settings Panel import export
-* Hotel Data import export (Pro)
-* Tour Data import export (Pro)
-* Apartment Data import export (Pro)
-* Car Data import export (Pro)
+* Settings Panel import/export
+* Hotel Data import/export (Pro)
+* Tour Data import/export (Pro)
+* Apartment Data import/export (Pro)
+* Car Data import/export (Pro)
 
-= 🎉 BACKEND/ADMIN BOOKING (PRO) =
+= 🎉 BACKEND/ADMIN BOOKING =
 * Backend/Admin booking for Hotel
 * Backend/Admin booking for Tour
 * Backend/Admin booking for Apartment
@@ -202,32 +205,32 @@ In short, Tourfic includes all the features for a multi-vendor hotel, travel, ap
 * TravelPayouts Affiliate Program
 
 = 🎉 PAGE BUILDER SUPPORT (PRO) =
-* Added: Elementor support for Room Archive pages.
-* Added: Elementor support for Tour Archive pages.
-* Added: Elementor support for Hotel Archive pages.
-* Added: Elementor support for Apartment Archive pages.
-* Added: Elementor support for Car Archive pages.
-* Added: Elementor support for single Tour pages.
-* Added: Elementor support for single Hotel pages.
-* Added: Elementor support for single Room pages.
-* Added: Elementor support for single Apartment pages.
-* Added: Elementor support for single Car pages.
+* Added: Elementor and Bricks Builder support for Room Archive pages.
+* Added: Elementor and Bricks Builder support for Tour Archive pages.
+* Added: Elementor and Bricks Builder support for Hotel Archive pages.
+* Added: Elementor and Bricks Builder support for Apartment Archive pages.
+* Added: Elementor and Bricks Builder support for Car Archive pages.
+* Added: Elementor and Bricks Builder support for single Tour pages.
+* Added: Elementor and Bricks Builder support for single Hotel pages.
+* Added: Elementor and Bricks Builder support for single Room pages.
+* Added: Elementor and Bricks Builder support for single Apartment pages.
+* Added: Elementor and Bricks Builder support for single Car pages.
 
 = 🎉  MISCELLANEOUS =
-* Email piping for customer inquiries
+* Compatible with the separately installed Tourfic Email Piping add-on
 * Compatible with Woocommerce Tax settings
 * Complete Style Panel
 * Easy to use Option Panel
 * Disable Hotel, Tour, Apartment Features Completely
 * Change Permalinks of Hotel, Tour, Apartment
 * Shortcodes & Elementor Widgets
-* Speed Optimization (Minification of Tourfic CSS, JS & Use of CDN service for 3rd Party asset files) (Pro)
+* Speed Optimization through CSS and JavaScript minification
 
 In short, Tourfic is a WordPress tour booking plugin designed for hotel booking, tour operators, and travel agency websites.
 
-**Pro Version**
+**Separate Pro Companion**
 
-We believe the free version meets the needs of most businesses. However, we have a **Pro version** with more advanced features.
+We believe the free version meets the needs of most businesses. A separate **Tourfic Pro** companion plugin is available from our website with additional features.
 
 > Upscale your Travel Business with Advanced Features of [Tourfic Pro](https://tourfic.com/pricing/).
 
@@ -249,7 +252,7 @@ We believe the free version meets the needs of most businesses. However, we have
 
 ### Tourfic Shortcodes
 
-With shortcodes, you can embed important functions and features into pages or posts. We currently have following shortcodes:
+With shortcodes, you can embed important functions and features into pages or posts. We currently have the following shortcodes:
 
 * Display Tours
 * Tour Destination
@@ -278,9 +281,6 @@ Join our [Facebook group](https://www.facebook.com/groups/tourfic) to stay infor
 
 We provide full support on the WordPress.org forums & [Our Website](https://portal.themefic.com/support/). Check our [Support Policy](https://themefic.com/support-policy/).
 
-### Privacy Policy
-Tourfic uses [Appsero](https://appsero.com/) SDK to collect some telemetry data. Appsero SDK does not gather any data by default. The SDK only starts gathering basic telemetry data when a user allows it via the admin notice. Appsero SDK DOES NOT IMMEDIATELY start gathering data, without confirmation from users in any case. We use this data to troubleshoot problems faster, make product improvements & ensure a great user experience for all our users.
-
 ### How can I report security bugs?
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability](https://patchstack.com/database/vdp/tourfic).
 
@@ -306,29 +306,85 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == External Services ==
 
-Google Maps (maps.google.com)
-Use: Display interactive maps on listing and single pages.
-Data sent & when: Location address and/or latitude/longitude are sent when a map is displayed.
-Terms: https://maps.google.com/help/terms_maps
+Google Maps Platform (maps.googleapis.com)
+Use: Display interactive maps and provide location search when the site administrator selects Google Maps and supplies an API key.
+Data sent & when: Map coordinates, location searches, the visitor or administrator IP address, browser details, and the current/referring page may be sent when a Google map or location search is loaded.
+Terms: https://cloud.google.com/maps-platform/terms
 Privacy: https://policies.google.com/privacy
 
-OpenStreetMap Tiles (openstreetmap.org)
-Use: Alternative map tiles for displaying maps on listing and single pages.
-Data sent & when: Location address and/or latitude/longitude are used when a map is displayed.
+OpenStreetMap Tiles (tile.openstreetmap.org)
+Use: Display the default map tiles on listing, single, and administration pages.
+Data sent & when: Requested tile coordinates, the visitor or administrator IP address, browser details, and the current/referring page may be sent when a map is displayed.
 Terms: https://wiki.osmfoundation.org/wiki/Terms_of_Use
-Privacy: https://wiki.osmfoundation.org/wiki/Privacy_Policy
+Privacy: https://osmfoundation.org/wiki/Privacy_Policy
 
-QuickChart (quickchart.io)
-Use: Generate QR codes for booking details.
-Data sent & when: Booking URL or identifier is sent when generating a QR code image.
-Terms: https://quickchart.io/terms/
-Privacy: https://quickchart.io/privacy/
+OpenStreetMap Nominatim (nominatim.openstreetmap.org)
+Use: Search for locations and reverse-geocode selected coordinates in Tourfic administration screens.
+Data sent & when: The location text or selected latitude/longitude, administrator IP address, browser details, and the current/referring page are sent when an administrator searches for or selects a location.
+Terms and usage policy: https://operations.osmfoundation.org/policies/nominatim/
+Privacy: https://osmfoundation.org/wiki/Privacy_Policy
 
-Themefic API (api.themefic.com)
-Use: Show promotional notices and retrieve plugin-related information.
-Data sent & when: Site URL, plugin name/version, and related metadata may be sent when checking for notices or plugin information.
+Google Fonts (fonts.googleapis.com)
+Use: Load the Lato and Inter font families in Tourfic administration screens.
+Data sent & when: The administrator IP address, browser details, and the current/referring page may be sent when a Tourfic administration screen loads these fonts.
+Terms: https://policies.google.com/terms
+Privacy: https://policies.google.com/privacy
+
+YouTube (youtube.com and img.youtube.com)
+Use: Display a video and its thumbnail when a site administrator adds a YouTube video URL to a Tourfic listing.
+Data sent & when: The video identifier, visitor IP address, browser details, and the current/referring page may be sent when the configured video is viewed.
+Terms: https://www.youtube.com/t/terms
+Privacy: https://policies.google.com/privacy
+
+Vimeo (vimeo.com and player.vimeo.com)
+Use: Display a video when a site administrator adds a Vimeo video URL to a Tourfic listing.
+Data sent & when: The video identifier, visitor IP address, browser details, and the current/referring page may be sent when the configured video is viewed.
+Terms: https://vimeo.com/terms
+Privacy: https://vimeo.com/privacy
+
+Tourfic Demo Content Servers (tourfic.site and themefic.com)
+Use: Download the images referenced by the bundled sample CSV files when an administrator explicitly runs the Tourfic demo importer.
+Data sent & when: The WordPress server IP address and normal HTTP request headers are sent only while the administrator imports the selected sample content.
 Terms: https://themefic.com/terms/
 Privacy: https://themefic.com/privacy-policy/
+
+== Source Code and Build Instructions ==
+
+The human-readable JavaScript and SCSS source for Tourfic is included in the `sass/` directory and is also maintained in the public [Tourfic source repository](https://github.com/Themefic-Team/tourfic).
+
+The reported generated bundles map to these included sources:
+
+* `assets/admin/js/tourfic-admin-api.js` is built from `sass/admin/js/free/tf-api-doc.js`.
+* `assets/admin/js/tourfic-admin-scripts.js` is built from `sass/admin/js/free/*.js`.
+* `assets/app/js/tourfic-scripts.js` is built from `sass/app/js/free/*.js`.
+* Generated Tourfic CSS is built from the SCSS entry files under `sass/admin/css/free/` and `sass/app/css/free/`.
+
+To rebuild the distributed JavaScript and CSS files:
+
+1. Install a current Node.js LTS release.
+2. Run `npm ci` in the plugin directory.
+3. Run `npm run build`.
+
+The build uses `webpack-config.js` and writes the generated bundles to the local `assets/` directory.
+
+= Bundled third-party source and licenses =
+
+The distributed third-party JavaScript, CSS, fonts, and icons are copied from the following public sources:
+
+* [FullCalendar 6.1.9](https://github.com/fullcalendar/fullcalendar) - MIT.
+* [Chart.js 4.5.1](https://github.com/chartjs/Chart.js) - MIT.
+* [fancyBox 3.5.7](https://github.com/fancyapps/fancybox) - GPLv3.
+* [flatpickr 4.6.13](https://github.com/flatpickr/flatpickr) - MIT.
+* [Font Awesome 4.7.0, 5.15.4, and 6.5.1](https://github.com/FortAwesome/Font-Awesome) - icons: CC BY 4.0; fonts: SIL OFL 1.1; code: MIT.
+* [jquery-confirm 3.3.4](https://github.com/craftpip/jquery-confirm) - MIT.
+* [jQuery Validation 1.22.1](https://github.com/jquery-validation/jquery-validation) - MIT.
+* [Leaflet 1.9.4](https://github.com/Leaflet/Leaflet) - BSD-2-Clause.
+* [Google Maps JavaScript API utility libraries](https://github.com/googlemaps/v3-utility-library), including MarkerClusterer and MarkerWithLabel - Apache-2.0.
+* [Notyf](https://github.com/caroso1222/notyf) - MIT.
+* [AlRangeSlider](https://github.com/aleinbanger/al-range-slider) - MIT.
+* [Remix Icon 4.2.0](https://github.com/Remix-Design/RemixIcon) - Apache-2.0.
+* [Select2 4.1.0](https://github.com/select2/select2/tree/4.1.0) - MIT.
+* [Slick 1.8.1](https://github.com/kenwheeler/slick) - MIT.
 
 == Frequently Asked Questions ==
 
@@ -349,7 +405,7 @@ Tourfic is a WordPress plugin for Hotel, Travel, and Vacation Rental bookings. I
 
 = Is the Free version fully free? =
 
-Yes, Tourfic is 100% free on WordPress.org. A Pro version with advanced features is also available on our [website](https://tourfic.com/pricing/).
+Yes. The plugin distributed on WordPress.org is free and fully functional. A separate Tourfic Pro companion plugin is also available from our [website](https://tourfic.com/pricing/).
 
 = Can I build a Hotel Booking system with Tourfic? =
 
@@ -381,19 +437,17 @@ Yes, Tourfic supports multi-vendor hotel booking websites.
 
 = Can I create a Travel or Hotel Marketplace? =
 
-Yes, with Tourfic Pro, you can build hotel, tour, and car rental marketplaces.
+The separately installed Tourfic Pro and Tourfic Vendor plugins provide multi-vendor marketplace functionality.
 
 = Can Tourfic be used as a Bus Booking plugin? =
 
 Yes, our car rental module can also handle cab, bike, and bus bookings.
-
 
 = Is the free version supported? =
 
 We provide full support on the WordPress.org forums. In addition, please feel free to post questions or bug reports through [Our Website](https://portal.themefic.com/support/) or [Facebook Group](https://www.facebook.com/groups/tourfic/). For details, please read our [Support Policy](https://themefic.com/support-policy/).
 
 =  =
-
 
 == Screenshots ==
 
@@ -421,40 +475,28 @@ We provide full support on the WordPress.org forums. In addition, please feel fr
 22. Map Template(Pro)
 23. Elementor Page Builder support.
 
+== Upgrade Notice ==
+
+= 3.0.0 =
+
+Back up your database and files before updating. This release migrates Tourfic settings and shortcode identifiers and requires compatible Tourfic Pro/add-on versions. Complete all Tourfic updates in the same maintenance window. Do not downgrade without restoring the pre-update backup.
+
 == Changelog ==
 
-= 2.22.5 – Jun 04, 2026 =
+= 3.0.6 – Dec 16, 2026 =
+- Added: Hotel option booking functionality.
+- Improved: Metabox design and layout.
+- Improved: Features UI design and integration.
+- Fixed: Spacing and padding issues.
+- Updated: Class names for better consistency.
 
-- Added missing parameters to hotel booking cart hooks.
-
-= 2.22.4 – May 27, 2026 =
-
-- Compatibility: Fully compatible with WordPress v7.0.
-
-= 2.22.3 – May 19, 2026 =
-
-- Added: Native Bricks Builder support for Hotel, Tour, Apartment, and Car templates (Pro).
-- Added: Built-in REST API Documentation and new API endpoints.
-- Added: Welcome emails for customer registrations (Pro).
-- Fixed: PHP 8.x deprecated warnings and string handling issues.
-- Fixed: Hotel room capacity and iCal/custom availability validation issues.
-- Fixed: Frontend dashboard iCal import availability syncing (Pro).
-- Fixed: CSV import handling and validation issues (Pro).
-- Optimized: Google Maps assets now load only when required.
-- Improved: Email verification and registration flow handling (Pro).
-- Improved: Traveler document upload, DOB, and age validation flow.
-- Improved: Fallback iCal metabox UI behavior (Pro).
-- Improved: Booking date-range consistency across frontend and backend flows.
-
-= 2.22.2 – May 03, 2026 =
-
-- Added: stronger server-side capacity validation to prevent overbooking.
-- Improved: Traveler DOB validation in booking flow.
-- Improved: Booking calendar handling and fallback logic.
-- Fixed: iCal room linkage and availability issues (hotel & apartment).
-- Fixed: multi-room capacity calculation for hotel searches.
-- Optimized: Google Maps loading (only when needed).
-
+= 3.0.5 – Nov 26, 2026 =
+- Fixed: Corrected hotel room and pricing issues.
+- Fixed: Skipped shipping for Tourfic bookings during checkout.
+- Tested: Added UI test coverage for booking details rendering.
+- Improved: System performance and security.
+- Updated: Plugin readme.txt information.
+ 
 **Old Changelog can be found [here](https://community.themefic.com/changelog/)**.
 
 = 1.0.0 - 23/03/2021 =
