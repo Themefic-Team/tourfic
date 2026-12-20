@@ -3243,6 +3243,7 @@ class Hotel {
 
                     const checkinoutdateange = flatpickr(".tf-hotel-booking-sidebar #check-in-out-date", {
                         enableTime: false,
+                        <?php Helper::tf_flatpickr_arrows(); ?>
                         mode: "range",
                         minDate: "today",
                         altInput: true,

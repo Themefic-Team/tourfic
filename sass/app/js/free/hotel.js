@@ -356,7 +356,9 @@
          */
 
 
-        $('[data-fancybox="hotel-vide"]').fancybox({
+        // Markup uses data-fancybox="hotel-video" (the old "hotel-vide" selector never matched,
+        // so the video only opened through the document-wide handler that is now removed).
+        $('[data-fancybox="hotel-video"]').fancybox({
             loop: true,
             buttons: [
                 "zoom",
@@ -371,26 +373,23 @@
          * Single hotel Gallery
          *
          * Fancybox
+         * One init with the options that were effective before (a second init used to override
+         * the first one with { loop, touch }), plus hash: false.
          */
         $('[data-fancybox="hotel-gallery"]').fancybox({
             loop: true,
-            buttons: [
-                "zoom",
-                "slideShow",
-                "fullScreen",
-                "close"
-            ],
+            touch: false,
             hash: false,
         });
 
         /**
-         * Single Map
+         * Single Map popup (#tf-hotel-google-maps)
          *
          * Fancybox
          */
-        $('[data-fancybox="hotel-gallery"]').fancybox({
-            loop: true,
-            touch: false
+        $('a.map-pre[data-fancybox]').fancybox({
+            touch: false,
+            hash: false,
         });
 
 
@@ -820,9 +819,9 @@
 
                     $('.tf-date-picker').each(function () {
                         let format = $(this).data('format') || "Y/m/d";
-                        flatpickr(this, {
+                        flatpickr(this, Object.assign({
                             dateFormat: format
-                        });
+                        }, window.tfFlatpickrArrows));
                     });
                 },
                 error: function (data) {

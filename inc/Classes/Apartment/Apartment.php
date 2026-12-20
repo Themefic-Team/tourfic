@@ -935,6 +935,7 @@ class Apartment {
                     $(document).ready(function () {
                         $("#tf_apartment_booking #check-in-out-date").flatpickr({
 							enableTime: false,
+							<?php Helper::tf_flatpickr_arrows(); ?>
 							mode: "range",
 							dateFormat: "Y/m/d",
 							altInput: true,
@@ -1382,6 +1383,7 @@ class Apartment {
 
                     $("#tf_apartment_booking #check-in-out-date").flatpickr({
                         enableTime: false,
+                        <?php Helper::tf_flatpickr_arrows(); ?>
                         mode: "range",
                         dateFormat: "Y/m/d",
                         altInput: true,
@@ -1876,6 +1878,7 @@ class Apartment {
 
                     const checkinoutdateange = flatpickr("#tf-apartment-booking #check-in-out-date", {
                         enableTime: false,
+                        <?php Helper::tf_flatpickr_arrows(); ?>
                         mode: "range",
                         minDate: "today",
                         altInput: true,

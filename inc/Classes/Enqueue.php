@@ -275,7 +275,9 @@ class Enqueue {
 		 * v4.6.13
 		 */
 		wp_enqueue_style( 'tf-flatpickr', TOURFIC_ASSETS_URL . 'app/libs/flatpickr/flatpickr.min.css', '', TOURFIC_VERSION );
-		wp_enqueue_script( 'tf-flatpickr', TOURFIC_ASSETS_URL . 'app/libs/flatpickr/flatpickr.min.js', array( 'jquery' ), TOURFIC_VERSION, true );
+		// Bundled copy ignores element data-* configuration (see the header of flatpickr.min.js).
+		wp_enqueue_script( 'tf-flatpickr', TOURFIC_ASSETS_URL . 'app/libs/flatpickr/flatpickr.min.js', array( 'jquery' ),
+			(string) filemtime( TOURFIC_PATH . 'assets/app/libs/flatpickr/flatpickr.min.js' ), true );
 		if ( in_array( $flatpickr_locale, $allowed_locale ) ) {
 			wp_enqueue_script( 'tf-flatpickr-locale', TOURFIC_ASSETS_URL . 'app/libs/flatpickr/l10n/' . $flatpickr_locale . '.min.js', array( 'jquery' ), TOURFIC_VERSION, true );
 		}
@@ -292,7 +294,15 @@ class Enqueue {
 		 * v3.5.7
 		 */
 		wp_enqueue_style( 'tf-fancybox', TOURFIC_ASSETS_URL . 'app/libs/fancybox/jquery.fancybox.min.css', '', TOURFIC_VERSION );
-		wp_enqueue_script( 'tf-fancybox', TOURFIC_ASSETS_URL . 'app/libs/fancybox/jquery.fancybox.min.js', array( 'jquery' ), TOURFIC_VERSION, true );
+		// Bundled copy only accepts data-src/data-type/data-fancybox and has hash off by default.
+		wp_enqueue_script( 'tf-fancybox', TOURFIC_ASSETS_URL . 'app/libs/fancybox/jquery.fancybox.min.js', array( 'jquery' ),
+			(string) filemtime( TOURFIC_PATH . 'assets/app/libs/fancybox/jquery.fancybox.min.js' ), true );
+		// No hash auto-open and no document-wide [data-fancybox] handler: markup from post content
+		// must not start a lightbox. Tourfic binds fancyBox to its own gallery elements instead.
+		wp_add_inline_script(
+			'tf-fancybox',
+			'if(window.jQuery&&jQuery.fancybox){jQuery.fancybox.defaults.hash=false;jQuery(document).off("click.fb-start","[data-fancybox]").off("click.fb-start","[data-fancybox-trigger]");}'
+		);
 		
 		/**
 		 * Slick
@@ -1046,7 +1056,7 @@ class Enqueue {
 			);
 
 			wp_enqueue_script( 'Chart-js',  TOURFIC_ASSETS_APP_URL . 'libs/chart/chart.js', array( 'jquery' ), '2.6.0', true );
-			wp_enqueue_script( 'tf-flatpickr', TOURFIC_ASSETS_APP_URL . 'libs/flatpickr/flatpickr.min.js', array( 'jquery' ), TOURFIC_VERSION, true );
+			wp_enqueue_script( 'tf-flatpickr', TOURFIC_ASSETS_APP_URL . 'libs/flatpickr/flatpickr.min.js', array( 'jquery' ), (string) filemtime( TOURFIC_PATH . 'assets/app/libs/flatpickr/flatpickr.min.js' ), true );
 
 			$tf_google_map = apply_filters( 'tourfic_map_provider', 'default' );
 			if ( $tf_google_map != "googlemap" ) {

@@ -2604,7 +2604,9 @@ function convertTo24HourFormat(timeStr) {
          */
 
 
-        $('[data-fancybox="hotel-vide"]').fancybox({
+        // Markup uses data-fancybox="hotel-video" (the old "hotel-vide" selector never matched,
+        // so the video only opened through the document-wide handler that is now removed).
+        $('[data-fancybox="hotel-video"]').fancybox({
             loop: true,
             buttons: [
                 "zoom",
@@ -2619,26 +2621,23 @@ function convertTo24HourFormat(timeStr) {
          * Single hotel Gallery
          *
          * Fancybox
+         * One init with the options that were effective before (a second init used to override
+         * the first one with { loop, touch }), plus hash: false.
          */
         $('[data-fancybox="hotel-gallery"]').fancybox({
             loop: true,
-            buttons: [
-                "zoom",
-                "slideShow",
-                "fullScreen",
-                "close"
-            ],
+            touch: false,
             hash: false,
         });
 
         /**
-         * Single Map
+         * Single Map popup (#tf-hotel-google-maps)
          *
          * Fancybox
          */
-        $('[data-fancybox="hotel-gallery"]').fancybox({
-            loop: true,
-            touch: false
+        $('a.map-pre[data-fancybox]').fancybox({
+            touch: false,
+            hash: false,
         });
 
 
@@ -3068,9 +3067,9 @@ function convertTo24HourFormat(timeStr) {
 
                     $('.tf-date-picker').each(function () {
                         let format = $(this).data('format') || "Y/m/d";
-                        flatpickr(this, {
+                        flatpickr(this, Object.assign({
                             dateFormat: format
-                        });
+                        }, window.tfFlatpickrArrows));
                     });
                 },
                 error: function (data) {
@@ -3623,7 +3622,21 @@ function convertTo24HourFormat(timeStr) {
                 "slideShow",
                 "fullScreen",
                 "close"
-            ]
+            ],
+            hash: false,
+        });
+
+        /**
+         * Galleries and popups that used to open through fancyBox's document-wide
+         * [data-fancybox] handler, which Tourfic now removes (see Enqueue::tf_enqueue_scripts).
+         * - Tourfic Pro itinerary gallery: data-fancybox="tf-itinerary-gallery"
+         * - Legacy single tour design contact info: .tf-tour-info[data-fancybox] -> #tf-contact-info
+         */
+        $('[data-fancybox="tf-itinerary-gallery"]').fancybox({
+            hash: false,
+        });
+        $('.tf-tour-info[data-fancybox]').fancybox({
+            hash: false,
         });
 
         /**
@@ -4203,6 +4216,8 @@ function convertTo24HourFormat(timeStr) {
             },
 
         };
+        // Fixed month arrows (defined in tourfic.js); never taken from element data-* attributes.
+        Object.assign(tour_date_options, window.tfFlatpickrArrows);
 
 
         if (!tourficParams.tour_form_data.is_all_unavailable && typeof tourficParams.tour_form_data.tour_availability === 'object' && tourficParams.tour_form_data.tour_availability && Object.keys(tourficParams.tour_form_data.tour_availability).length > 0) {
@@ -4333,6 +4348,16 @@ function convertTo24HourFormat(timeStr) {
 
 // This entry needs to be wrapped in an IIFE because it needs to be isolated against other entry modules.
 (() => {
+/**
+ * Fixed flatpickr month arrows (flatpickr v4.6.13 defaults).
+ * prevArrow/nextArrow are written with innerHTML, so every Tourfic flatpickr
+ * config sets them explicitly instead of letting a matched element supply them.
+ */
+window.tfFlatpickrArrows = window.tfFlatpickrArrows || {
+    prevArrow: "<svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 17 17'><g></g><path d='M5.207 8.471l7.146 7.147-0.707 0.707-7.853-7.854 7.854-7.853 0.707 0.707-7.147 7.146z' /></svg>",
+    nextArrow: "<svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 17 17'><g></g><path d='M13.207 8.472l-7.854 7.854-0.707-0.707 7.146-7.146-7.146-7.148 0.707-0.707 7.854 7.854z' /></svg>"
+};
+
 (function ($, win) {
     $(document).ready(function () {
 
@@ -7387,9 +7412,9 @@ function convertTo24HourFormat(timeStr) {
 
                     $popup.find('.tf-date-picker').each(function() {
                         let format = $(this).data('format') || "Y/m/d";
-                        flatpickr(this, {
+                        flatpickr(this, Object.assign({
                             dateFormat: format
-                        });
+                        }, window.tfFlatpickrArrows));
                     });
                 },
                 error: function (data) {
