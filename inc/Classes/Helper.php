@@ -4497,5 +4497,30 @@ class Helper {
 		return true;
 	}
 
+	/**
+	 * Whether the current visitor may see front-end data of a Tourfic listing.
+	 *
+	 * Public AJAX endpoints accept a post ID from the request; without this check they
+	 * would render data of draft, private, scheduled or password-protected listings.
+	 *
+	 * @param int    $post_id   Listing ID from the request.
+	 * @param string $post_type Expected Tourfic post type.
+	 *
+	 * @return bool
+	 */
+	public static function tf_can_view_listing( $post_id, $post_type ) {
+		$post_id = absint( $post_id );
+		$post    = $post_id ? get_post( $post_id ) : null;
+		if ( empty( $post ) || $post_type !== $post->post_type ) {
+			return false;
+		}
+		if ( 'publish' === $post->post_status && ! post_password_required( $post )
+			&& ( ! function_exists( 'is_post_publicly_viewable' ) || is_post_publicly_viewable( $post ) ) ) {
+			return true;
+		}
+
+		return current_user_can( 'read_post', $post_id );
+	}
+
 
 }

@@ -3979,6 +3979,9 @@ class Tour {
 		$selectedPackage = isset( $_POST['selectedPackage'] ) ? sanitize_text_field( wp_unslash( $_POST['selectedPackage'] ) ) : '';
 
 		$post_id              = isset( $_POST['post_id'] ) ? intval( sanitize_text_field( wp_unslash($_POST['post_id']) ) ) : '';
+		if ( ! Helper::tf_can_view_listing( $post_id, 'tf_tours' ) ) {
+			wp_send_json( array( 'errors' => array( esc_html__( 'Invalid tour selected.', 'tourfic' ) ) ) );
+		}
 		$meta                 = get_post_meta( $post_id, 'tf_tours_opt', true );
 		$pricing_rule         = ! empty( $meta['pricing'] ) ? $meta['pricing'] : '';
 		$disable_adult_price  = ! empty( $meta['disable_adult_price'] ) ? $meta['disable_adult_price'] : false;

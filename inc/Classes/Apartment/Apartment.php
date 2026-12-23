@@ -41,7 +41,10 @@ class Apartment {
 			return;
 		}
 		$design = isset( $_POST['design'] ) ? sanitize_text_field( wp_unslash( $_POST['design'] ) ) : '';
-		$post_id = !empty( $_POST['post_id'] ) ? sanitize_text_field( wp_unslash( $_POST['post_id'] ) ) : '';
+		$post_id = !empty( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
+		if ( ! Helper::tf_can_view_listing( $post_id, 'tf_apartment' ) ) {
+			wp_die();
+		}
 		$meta = get_post_meta( $post_id, 'tf_apartment_opt', true );
 		// Single Template Style
 		$tf_apartment_layout_conditions = ! empty( $meta['tf_single_apartment_layout_opt'] ) ? $meta['tf_single_apartment_layout_opt'] : 'global';
