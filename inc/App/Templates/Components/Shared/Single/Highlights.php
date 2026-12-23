@@ -113,29 +113,18 @@ class Highlights {
 		$meta                 = get_post_meta( $post_id, 'tf_apartment_opt', true );
 		$meta                 = is_array( $meta ) ? $meta : [];
 		$style                = ! empty( $settings['highlights_style'] ) ? $settings['highlights_style'] : 'style1';
-<<<<<<< HEAD
-		$highlights_data      = is_array( Helper::tf_data_types( $meta['highlights'] ?? '' ) ) ? Helper::tf_data_types( $meta['highlights'] ) : [];
-		$tf_highlights_count  = count( $highlights_data );
-
-		if ( 'style1' === $style && ! empty( $highlights_data ) ) {
-=======
 		$highlights           = ! empty( $meta['highlights'] ) ? $meta['highlights'] : [];
 		$highlights           = is_string( $highlights ) && 0 === strpos( ltrim( $highlights ), 'a:' ) ? Helper::tf_data_types( $highlights ) : $highlights;
 		$highlights           = is_array( $highlights ) ? $highlights : [];
 		$tf_highlights_count  = count( $highlights );
 
 		if ( 'style1' === $style && ! empty( $highlights ) ) {
->>>>>>> origin/master
 			?>
 			<div class="tf-single-template__two tf-apartment-highlights-style1">
 				<div class="tf-overview-wrapper">
 					<div class="<?php echo $tf_highlights_count > 4 ? esc_attr( 'tf-features-block-slides tf-slick-slider' ) : esc_attr( 'tf-features-block-wrapper' ); ?> tf-informations-secations">
 						<?php
-<<<<<<< HEAD
-						foreach ( $highlights_data as $highlight ) :
-=======
 						foreach ( $highlights as $highlight ) :
->>>>>>> origin/master
 							if ( empty( $highlight['title'] ) ) {
 								continue;
 							}
@@ -154,11 +143,7 @@ class Highlights {
 				</div>
 			</div>
 			<?php
-<<<<<<< HEAD
-		} elseif ( 'style2' === $style && ! empty( $highlights_data ) ) {
-=======
 		} elseif ( 'style2' === $style && ! empty( $highlights ) ) {
->>>>>>> origin/master
 			?>
 			<?php echo !empty($builder) ? '<div class="tf-single-template__legacy tf-apartment-highlights-style2 sp-0">' : ''; ?>
 				<div class="tf-apt-highlights-wrapper">
@@ -168,11 +153,7 @@ class Highlights {
 
 					<div class="tf-apt-highlights <?php echo $tf_highlights_count > 3 ? 'tf-apt-highlights-slider tf-slick-slider' : ''; ?>">
 						<?php
-<<<<<<< HEAD
-						foreach ( $highlights_data as $highlight ) :
-=======
 						foreach ( $highlights as $highlight ) :
->>>>>>> origin/master
 							if ( empty( $highlight['title'] ) ) {
 								continue;
 							}

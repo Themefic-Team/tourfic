@@ -76,7 +76,7 @@ class Enqueue {
 	public function needs_frontend_assets() {
 		$types = array( 'tf_hotel', 'tf_room', 'tf_tours', 'tf_apartment', 'tf_carrental' );
 		$required = is_singular( $types ) || is_post_type_archive( $types )
-			|| in_array( get_page_template_slug(), array( 'tf-search', 'tf-wishlist' ), true );
+			|| ( is_page() && in_array( get_page_template_slug( get_queried_object_id() ), array( 'tf-search', 'tf-wishlist' ), true ) );
 		$object = get_queried_object();
 		if ( is_tax() && $object && ! is_wp_error( $object ) ) {
 			$taxonomy = get_taxonomy( $object->taxonomy );
@@ -266,7 +266,7 @@ class Enqueue {
 			}
 		}
 		//is page template tf-search then enqueue room css
-		if ( get_page_template_slug() == 'tf-search' ) {
+		if ( is_page() && get_page_template_slug( get_queried_object_id() ) == 'tf-search' ) {
 			wp_enqueue_style( 'tf-app-room', TOURFIC_ASSETS_URL . 'app/css/tourfic-room' . $this->css_min . '.css', null, TOURFIC_VERSION );
 		}
 
