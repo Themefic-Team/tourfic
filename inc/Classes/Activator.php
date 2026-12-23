@@ -251,8 +251,13 @@ class Activator {
 	 * @since 1.0.0
 	 */
 	function load_page_templates( $page_template ) {
+		// Only the page being viewed counts: on search and archive screens the global post is just the first result.
+		$template_slug = is_page() ? get_page_template_slug( get_queried_object_id() ) : '';
+		if ( empty( $template_slug ) ) {
+			return $page_template;
+		}
 
-		if ( get_page_template_slug() == 'tf-search' ) {
+		if ( $template_slug == 'tf-search' ) {
 			$theme_files     = TOURFIC_PATH . 'templates/common/search-results.php';
 			$exists_in_theme = locate_template( $theme_files, false );
 			if ( $exists_in_theme ) {
@@ -262,7 +267,7 @@ class Activator {
 			}
 		}
 
-		if ( get_page_template_slug() == 'tf-wishlist' ) {
+		if ( $template_slug == 'tf-wishlist' ) {
 			$theme_files     = TOURFIC_PATH . 'templates/common/tf-wishlist.php';
 			$exists_in_theme = locate_template( $theme_files, false );
 			if ( $exists_in_theme ) {
@@ -272,7 +277,7 @@ class Activator {
 			}
 		}
 
-		$extension_template = apply_filters( 'tourfic_page_template_path', '', get_page_template_slug(), $page_template );
+		$extension_template = apply_filters( 'tourfic_page_template_path', '', $template_slug, $page_template );
 		if ( is_string( $extension_template ) && file_exists( $extension_template ) ) {
 			return $extension_template;
 		}

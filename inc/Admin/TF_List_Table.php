@@ -32,7 +32,7 @@ class TF_List_Table extends \WP_List_Table {
 		$manager_access = isset( $user_permission['manager_can_manage'] ) ? $user_permission['manager_can_manage'] : array();
 
 
-		if ( ( !empty( $vendor_access ) && ! in_array( 'enquiry_email', $vendor_access ) && $user->roles[0] == 'tf_vendor' ) || ( !empty( $manager_access ) && ! in_array( 'enquiry_email', $manager_access ) && $user->roles[0] == 'tf_manager' ) ) {
+		if ( ( !empty( $vendor_access ) && ! in_array( 'enquiry_email', $vendor_access ) && in_array( 'tf_vendor', (array) $user->roles, true ) ) || ( !empty( $manager_access ) && ! in_array( 'enquiry_email', $manager_access ) && in_array( 'tf_manager', (array) $user->roles, true ) ) ) {
 			unset( $columns['uemail'] );
 		}
 

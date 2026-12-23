@@ -930,7 +930,7 @@ abstract class Enquiry {
 		// Enquiry Store on Database
 		$tf_post_author_id = get_post_field( 'post_author', $post_id );
 		$tf_user_meta      = get_userdata( $tf_post_author_id );
-		$tf_user_roles     = $tf_user_meta->roles;
+		$tf_user_roles     = $tf_user_meta ? (array) $tf_user_meta->roles : array();
 
 		/**
 		 * Enquiry Pabbly Integration
@@ -1003,7 +1003,7 @@ abstract class Enquiry {
 						$email,
 						$question,
 						sanitize_key( $tf_post_author_id ),
-						$tf_user_roles[0],
+						! empty( $tf_user_roles ) ? reset( $tf_user_roles ) : '',
 						'unread',
 						json_encode( $server_details ),
 						current_time('mysql')
@@ -1213,7 +1213,7 @@ abstract class Enquiry {
 		// Post data
 		$tf_post_author_id = get_post_field( 'post_author', $post_id );
 		$tf_user_meta      = get_userdata( $tf_post_author_id );
-		$tf_user_roles     = $tf_user_meta->roles;
+		$tf_user_roles     = $tf_user_meta ? (array) $tf_user_meta->roles : array();
 
 		if( empty( $reply_message ) ) {
 			$response['status'] = 'error';

@@ -84,13 +84,14 @@ if ( ! class_exists( 'Tourfic_Booking_Rest_API' ) ) {
                 $billing_details    = "";
                 $billing_first_name = ! empty( $billing_info->billing_first_name ) ? $billing_info->billing_first_name : '';
                 $billing_last_name  = ! empty( $billing_info->billing_last_name ) ? $billing_info->billing_last_name : '';
-                $customer_name      = $billing_first_name . ' ' . $billing_last_name;
+                $customer_name      = trim( $billing_first_name . ' ' . $billing_last_name );
                 $customer_email     = ! empty( $billing_info->billing_email ) ? $billing_info->billing_email : '';
+                // Rendered as HTML by the dashboard: customer values are escaped as text.
                 if ( $customer_name ) {
-                    $billing_details .= $customer_name . '<br>';
+                    $billing_details .= esc_html( $customer_name ) . '<br>';
                 }
                 if ( $customer_email ) {
-                    $billing_details .= '<span>' . $customer_email . '</span>';
+                    $billing_details .= '<span>' . esc_html( $customer_email ) . '</span>';
                 }
                 $order['customer_details'] = wp_kses_post( $billing_details );
 

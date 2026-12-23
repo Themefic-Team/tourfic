@@ -97,7 +97,7 @@ class Map {
 								<iframe src="https://maps.google.com/maps?q=<?php echo ! empty( $address ) ? esc_attr( str_replace( '#', '', $address ) ) : esc_attr( $address_latitude . ',' . $address_longitude ); ?>&output=embed" width="100%" height="<?php echo esc_attr( $height ); ?>" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
 
 							<?php if ( $show_icon == 'yes' ) : ?>
-							<a data-fancybox class="map-pre" data-src="#tf-hotel-google-maps" href="https://www.google.com/maps/search/<?php echo wp_kses_post( $address ); ?>">
+							<a data-fancybox class="map-pre" data-src="#tf-hotel-google-maps" href="<?php echo esc_url( 'https://www.google.com/maps/search/' . rawurlencode( (string) $address ) ); ?>">
 								<?php echo wp_kses( $map_icon_html, Helper::tf_custom_wp_kses_allow_tags() ); ?>
 							</a>
 							<?php endif; ?>
@@ -109,7 +109,7 @@ class Map {
 							<div id="hotel-location" class="tf-single-map-div" style="height: <?php echo esc_attr( $height ); ?>;"></div>
 
 							<?php if ( $show_icon == 'yes' ) : ?>
-							<a data-fancybox class="map-pre" data-src="#tf-hotel-google-maps" href="https://www.google.com/maps/search/<?php echo wp_kses_post( $address ); ?>">
+							<a data-fancybox class="map-pre" data-src="#tf-hotel-google-maps" href="<?php echo esc_url( 'https://www.google.com/maps/search/' . rawurlencode( (string) $address ) ); ?>">
 								<?php echo wp_kses( $map_icon_html, Helper::tf_custom_wp_kses_allow_tags() ); ?>
 							</a>
 							<?php endif; ?>
@@ -121,7 +121,7 @@ class Map {
 								<iframe src="https://maps.google.com/maps?q=<?php echo esc_attr( str_replace( '#', '', $address ) ); ?>&output=embed" width="100%" height="<?php echo esc_attr( $height ); ?>" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
 
 							<?php if ( $show_icon == 'yes' ) : ?>
-							<a data-fancybox class="map-pre" data-src="#tf-hotel-google-maps" href="https://www.google.com/maps/search/<?php echo wp_kses_post( $address ); ?>">
+							<a data-fancybox class="map-pre" data-src="#tf-hotel-google-maps" href="<?php echo esc_url( 'https://www.google.com/maps/search/' . rawurlencode( (string) $address ) ); ?>">
 								<?php echo wp_kses( $map_icon_html, Helper::tf_custom_wp_kses_allow_tags() ); ?>
 							</a>
 							<?php endif; ?>

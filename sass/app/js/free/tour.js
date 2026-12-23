@@ -295,7 +295,21 @@
                 "slideShow",
                 "fullScreen",
                 "close"
-            ]
+            ],
+            hash: false,
+        });
+
+        /**
+         * Galleries and popups that used to open through fancyBox's document-wide
+         * [data-fancybox] handler, which Tourfic now removes (see Enqueue::tf_enqueue_scripts).
+         * - Tourfic Pro itinerary gallery: data-fancybox="tf-itinerary-gallery"
+         * - Legacy single tour design contact info: .tf-tour-info[data-fancybox] -> #tf-contact-info
+         */
+        $('[data-fancybox="tf-itinerary-gallery"]').fancybox({
+            hash: false,
+        });
+        $('.tf-tour-info[data-fancybox]').fancybox({
+            hash: false,
         });
 
         /**
@@ -875,6 +889,8 @@
             },
 
         };
+        // Fixed month arrows (defined in tourfic.js); never taken from element data-* attributes.
+        Object.assign(tour_date_options, window.tfFlatpickrArrows);
 
 
         if (!tourficParams.tour_form_data.is_all_unavailable && typeof tourficParams.tour_form_data.tour_availability === 'object' && tourficParams.tour_form_data.tour_availability && Object.keys(tourficParams.tour_form_data.tour_availability).length > 0) {

@@ -232,15 +232,19 @@ class Car_Rental
             </form>
             <script>
                 (function($) {
+                    // Scope to the form printed right before this script, never to page-wide classes:
+                    // post content can contain elements that reuse these class names.
+                    var $tfCarForm = document.currentScript ? $(document.currentScript).prev("form") : $();
+                    if (!$tfCarForm.length) { $tfCarForm = $("form#tourfic_car_booking"); }
                     $(document).ready(function() {
 
                         // flatpickr locale first day of Week
                         <?php Helper::tf_flatpickr_locale("root"); ?>
 
-                        $(".tf-car-search-dropoff-date").on("click", function() {
-                            $(".tf-car-search-pickup-date").trigger("click");
+                        $tfCarForm.find(".tf-car-search-dropoff-date").on("click", function() {
+                            $tfCarForm.find(".tf-car-search-pickup-date").trigger("click");
                         });
-                        var pickupFlatpickr = $(".tf-car-search-pickup-date").flatpickr({
+                        var pickupFlatpickr = $tfCarForm.find(".tf-car-search-pickup-date").flatpickr({
                             enableTime: false,
                             mode: "range",
                             dateFormat: "Y/m/d",
@@ -269,15 +273,15 @@ class Car_Rental
                             ];
                             if (selectedDates[0]) {
                                 const startDate = selectedDates[0];
-                                $(".tf-car-search-pickup-date span.date").html(startDate.getDate());
-                                $(".tf-car-search-pickup-date span.month span").html(monthNames[startDate.getMonth()]);
-                                $('.tf_search_pickup_date').val(flatpickr.formatDate(startDate, "<?php echo esc_js( $date_format ); ?>"));
+                                $tfCarForm.find(".tf-car-search-pickup-date span.date").html(startDate.getDate());
+                                $tfCarForm.find(".tf-car-search-pickup-date span.month span").html(monthNames[startDate.getMonth()]);
+                                $tfCarForm.find('.tf_search_pickup_date').val(flatpickr.formatDate(startDate, "<?php echo esc_js( $date_format ); ?>"));
                             }
                             const endDate = selectedDates.length === 2 ? selectedDates[1] : selectedDates[0];
                             if (endDate) {
-                                $(".tf-car-search-dropoff-date span.date").html(endDate.getDate());
-                                $(".tf-car-search-dropoff-date span.month span").html(monthNames[endDate.getMonth()]);
-                                $(".tf_search_dropoff_date").val(flatpickr.formatDate(endDate, "<?php echo esc_js( $date_format ); ?>"));
+                                $tfCarForm.find(".tf-car-search-dropoff-date span.date").html(endDate.getDate());
+                                $tfCarForm.find(".tf-car-search-dropoff-date span.month span").html(monthNames[endDate.getMonth()]);
+                                $tfCarForm.find(".tf_search_dropoff_date").val(flatpickr.formatDate(endDate, "<?php echo esc_js( $date_format ); ?>"));
                             }
                         }
 
@@ -478,15 +482,19 @@ class Car_Rental
 
             <script>
                 (function($) {
+                    // Scope to the form printed right before this script, never to page-wide classes:
+                    // post content can contain elements that reuse these class names.
+                    var $tfCarForm = document.currentScript ? $(document.currentScript).prev("form") : $();
+                    if (!$tfCarForm.length) { $tfCarForm = $("form#tourfic_car_booking"); }
                     $(document).ready(function() {
 
                         // flatpickr locale first day of Week
                         <?php Helper::tf_flatpickr_locale('root'); ?>
 
-                        $(".tf_dropoff_date").on("click", function () {
-                            $(".tf_pickup_date").trigger("click");
+                        $tfCarForm.find(".tf_dropoff_date").on("click", function () {
+                            $tfCarForm.find(".tf_pickup_date").trigger("click");
                         });
-                        $(".tf_pickup_date").flatpickr({
+                        $tfCarForm.find(".tf_pickup_date").flatpickr({
                             enableTime: false,
                             mode: "range",
                             dateFormat: "Y/m/d",
@@ -513,12 +521,12 @@ class Car_Rental
                             if (selectedDates.length >= 1) {
                                 if (selectedDates[0]) {
                                     const startDate = flatpickr.formatDate(selectedDates[0], "<?php echo esc_js( $date_format ); ?>");
-                                    $(".tf_pickup_date").val(startDate);
+                                    $tfCarForm.find(".tf_pickup_date").val(startDate);
                                 }
                                 const endDate = selectedDates.length === 2 ? selectedDates[1] : selectedDates[0];
                                 if (endDate) {
                                     const formattedEndDate = flatpickr.formatDate(endDate, "<?php echo esc_js( $date_format ); ?>");
-                                    $(".tf-select-date .tf_dropoff_date").val(formattedEndDate);
+                                    $tfCarForm.find(".tf-select-date .tf_dropoff_date").val(formattedEndDate);
                                 }
                             }
                         }
@@ -730,15 +738,19 @@ class Car_Rental
             </form>
             <script>
                 (function($) {
+                    // Scope to the form printed right before this script, never to page-wide classes:
+                    // post content can contain elements that reuse these class names.
+                    var $tfCarForm = document.currentScript ? $(document.currentScript).prev("form") : $();
+                    if (!$tfCarForm.length) { $tfCarForm = $("form#tourfic_car_booking"); }
                     $(document).ready(function() {
                         // flatpickr locale first day of Week
                         <?php Helper::tf_flatpickr_locale("root"); ?>
 
-                        $(".tf_dropoff_date").on("click", function() {
-                            $(".tf_pickup_date").trigger("click");
+                        $tfCarForm.find(".tf_dropoff_date").on("click", function() {
+                            $tfCarForm.find(".tf_pickup_date").trigger("click");
                         });
 
-                        var pickupFlatpickr = $(".tf_pickup_date").flatpickr({
+                        var pickupFlatpickr = $tfCarForm.find(".tf_pickup_date").flatpickr({
                             enableTime: false,
                             mode: "range",
                             dateFormat: "Y/m/d",
@@ -767,17 +779,17 @@ class Car_Rental
                             ];
                             if (selectedDates[0]) {
                                 const startDate = selectedDates[0];
-                                $(".tf_pickup_date .date").html(startDate.getDate());
-                                $(".tf_pickup_date .month").html(monthNames[startDate.getMonth()]);
-                                $(".tf_pickup_date .year").html(startDate.getFullYear());
-                                $(".tf_pickup_date_input").val(flatpickr.formatDate(startDate, "Y/m/d"));
+                                $tfCarForm.find(".tf_pickup_date .date").html(startDate.getDate());
+                                $tfCarForm.find(".tf_pickup_date .month").html(monthNames[startDate.getMonth()]);
+                                $tfCarForm.find(".tf_pickup_date .year").html(startDate.getFullYear());
+                                $tfCarForm.find(".tf_pickup_date_input").val(flatpickr.formatDate(startDate, "Y/m/d"));
                             }
                             const endDate = selectedDates.length === 2 ? selectedDates[1] : selectedDates[0];
                             if (endDate) {
-                                $(".tf_dropoff_date .date").html(endDate.getDate());
-                                $(".tf_dropoff_date .month").html(monthNames[endDate.getMonth()]);
-                                $(".tf_dropoff_date .year").html(endDate.getFullYear());
-                                $(".tf_dropoff_date_input").val(flatpickr.formatDate(endDate, "Y/m/d"));
+                                $tfCarForm.find(".tf_dropoff_date .date").html(endDate.getDate());
+                                $tfCarForm.find(".tf_dropoff_date .month").html(monthNames[endDate.getMonth()]);
+                                $tfCarForm.find(".tf_dropoff_date .year").html(endDate.getFullYear());
+                                $tfCarForm.find(".tf_dropoff_date_input").val(flatpickr.formatDate(endDate, "Y/m/d"));
                             }
                         }
                     });
@@ -939,16 +951,20 @@ class Car_Rental
 
             <script>
                 (function($) {
+                    // Scope to the form printed right before this script, never to page-wide classes:
+                    // post content can contain elements that reuse these class names.
+                    var $tfCarForm = document.currentScript ? $(document.currentScript).prev("form") : $();
+                    if (!$tfCarForm.length) { $tfCarForm = $("form#tourfic_car_booking"); }
                     $(document).ready(function() {
 
                         // flatpickr locale first day of Week
                         <?php Helper::tf_flatpickr_locale('root'); ?>
 
-                        $(".tf_dropoff_date").on("click", function () {
-                            $(".tf_pickup_date").trigger("click");
+                        $tfCarForm.find(".tf_dropoff_date").on("click", function () {
+                            $tfCarForm.find(".tf_pickup_date").trigger("click");
                         });
                         // Initialize the pickup date picker
-                        var pickupFlatpickr = $(".tf_pickup_date").flatpickr({
+                        var pickupFlatpickr = $tfCarForm.find(".tf_pickup_date").flatpickr({
                             enableTime: false,
                             mode: "range",
                             dateFormat: "Y/m/d",
@@ -975,12 +991,12 @@ class Car_Rental
                             if (selectedDates.length >= 1) {
                                 if (selectedDates[0]) {
                                     const startDate = flatpickr.formatDate(selectedDates[0], "<?php echo esc_js( $date_format ); ?>");
-                                    $("#tf-car-booking-form .tf_pickup_date").val(startDate);
+                                    $tfCarForm.find(".tf_pickup_date").val(startDate);
                                 }
                                 const endDate = selectedDates.length === 2 ? selectedDates[1] : selectedDates[0];
                                 if (endDate) {
                                     const formattedEndDate = flatpickr.formatDate(endDate, "<?php echo esc_js( $date_format ); ?>");
-                                    $("#tf-car-booking-form .tf_dropoff_date").val(formattedEndDate);
+                                    $tfCarForm.find(".tf_dropoff_date").val(formattedEndDate);
                                 }
                             }
                         }

@@ -80,18 +80,17 @@ class Hotel_CPT extends \Tourfic\Core\Post_Type {
 	}
 
 	function tf_hotel_list_column( $columns ) {
-		$date   = $columns['date'];
-		$author = $columns['author'];
-		$comments = $columns['comments'];
-		unset( $columns['date'] );
-		unset( $columns['author'] );
-		unset( $columns['comments'] );
+		// Keep author/comments/date last; a column only exists if the post type supports it.
+		$tail = array();
+		foreach ( array( 'author', 'comments', 'date' ) as $key ) {
+			if ( isset( $columns[ $key ] ) ) {
+				$tail[ $key ] = $columns[ $key ];
+				unset( $columns[ $key ] );
+			}
+		}
 		$columns["rooms"] = esc_html__('Rooms', 'tourfic');
-		$columns['author']   = $author;
-		$columns['comments'] = $comments;
-		$columns['date']     = $date;
 
-		return $columns;
+		return $columns + $tail;
 	}
 
 	function tf_hotel_list_column_value( $colname, $post_id ) {
