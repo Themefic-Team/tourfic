@@ -331,19 +331,25 @@ class TF_Handle_Emails {
 		$include_traveler_details = $this->should_include_traveler_details( $context );
         $order                  = wc_get_order( $order_id );
         $order_data             = $order->get_data();
+        // Customer-entered billing/shipping values end up in an HTML email: escape them as text.
+        foreach ( array( 'billing', 'shipping' ) as $tf_address_type ) {
+            if ( ! empty( $order_data[ $tf_address_type ] ) && is_array( $order_data[ $tf_address_type ] ) ) {
+                $order_data[ $tf_address_type ] = array_map( 'esc_html', $order_data[ $tf_address_type ] );
+            }
+        }
         $order_items            = $order->get_items();
         $order_items_data       = array();
         $order_subtotal         = $order->get_subtotal();
         $order_total            = $order->get_total();
 		$booking_subtotal       = 0;
 		$booking_total          = 0;
-        $order_billing_name     = $order->get_billing_first_name() . ' ' . $order->get_billing_last_name();
-        $order_billing_address  = $order->get_billing_address_1() . ' ' . $order->get_billing_address_2();
-        $order_billing_email    = $order->get_billing_email();
-        $order_billing_phone    = $order->get_billing_phone();
-        $order_billing_city     = $order->get_billing_city();
-        $order_billing_country  = $order->get_billing_country();
-        $order_billing_postcode = $order->get_billing_postcode();
+        $order_billing_name     = esc_html( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
+        $order_billing_address  = esc_html( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() );
+        $order_billing_email    = esc_html( $order->get_billing_email() );
+        $order_billing_phone    = esc_html( $order->get_billing_phone() );
+        $order_billing_city     = esc_html( $order->get_billing_city() );
+        $order_billing_country  = esc_html( $order->get_billing_country() );
+        $order_billing_postcode = esc_html( $order->get_billing_postcode() );
         $payment_method_title   = $order->get_payment_method_title();
         $shipping_method_title   = $order->get_shipping_method();
         $order_status           = $order->get_status();
@@ -547,15 +553,15 @@ class TF_Handle_Emails {
         $order                  = wc_get_order( $order_id );
         $order_subtotal         = $order_items['total_price'];
         $order_total            = $order_items['total_price'];
-        $order_billing_first_name     = !empty($order_data['billing_details']['billing_first_name']) ? $order_data['billing_details']['billing_first_name'] : '';
-        $order_billing_last_name     = !empty($order_data['billing_details']['billing_last_name']) ? $order_data['billing_details']['billing_last_name'] : '';
-        $order_billing_address  = !empty($order_data['billing_details']['billing_address_1']) ? $order_data['billing_details']['billing_address_1'] : '';
-        $order_billing_email    = !empty($order_data['shipping_details']['tf_email']) ? $order_data['shipping_details']['tf_email'] : '';
-        $order_billing_phone    = !empty($order_data['billing_details']['billing_phone']) ? $order_data['billing_details']['billing_phone'] : '';
-        $order_billing_city     = !empty($order_data['billing_details']['billing_city']) ? $order_data['billing_details']['billing_city'] : '';
-        $order_billing_country  = !empty($order_data['billing_details']['billing_country']) ? $order_data['billing_details']['billing_country'] : '';
-        $order_billing_postcode = !empty($order_data['billing_details']['billing_postcode']) ? $order_data['billing_details']['billing_postcode'] : '';
-        $order_billing_state = !empty($order_data['billing_details']['billing_state']) ? $order_data['billing_details']['billing_state'] : '';
+        $order_billing_first_name     = esc_html( !empty($order_data['billing_details']['billing_first_name']) ? $order_data['billing_details']['billing_first_name'] : '' );
+        $order_billing_last_name     = esc_html( !empty($order_data['billing_details']['billing_last_name']) ? $order_data['billing_details']['billing_last_name'] : '' );
+        $order_billing_address  = esc_html( !empty($order_data['billing_details']['billing_address_1']) ? $order_data['billing_details']['billing_address_1'] : '' );
+        $order_billing_email    = esc_html( !empty($order_data['shipping_details']['tf_email']) ? $order_data['shipping_details']['tf_email'] : '' );
+        $order_billing_phone    = esc_html( !empty($order_data['billing_details']['billing_phone']) ? $order_data['billing_details']['billing_phone'] : '' );
+        $order_billing_city     = esc_html( !empty($order_data['billing_details']['billing_city']) ? $order_data['billing_details']['billing_city'] : '' );
+        $order_billing_country  = esc_html( !empty($order_data['billing_details']['billing_country']) ? $order_data['billing_details']['billing_country'] : '' );
+        $order_billing_postcode = esc_html( !empty($order_data['billing_details']['billing_postcode']) ? $order_data['billing_details']['billing_postcode'] : '' );
+        $order_billing_state = esc_html( !empty($order_data['billing_details']['billing_state']) ? $order_data['billing_details']['billing_state'] : '' );
         $payment_method_title   = $order_data['payment_method'];
         $order_status           = ! empty( $order_data['status'] ) ? $order_data['status'] : ( ! empty( $order_data['ostatus'] ) ? $order_data['ostatus'] : '' );
         $order_date_created     = $order_data['order_date'];
@@ -688,27 +694,27 @@ class TF_Handle_Emails {
         if(!empty($tf_booking_fields)){
             foreach($tf_booking_fields as $single){
                 if(!empty($single['reg-field-label']) && !empty($order_data['shipping_details'][$single['reg-field-name']])){
-                    $customer_details .= '<strong>'.$single['reg-field-label'].':</strong> ' . $order_data['shipping_details'][$single['reg-field-name']] . '<br>';
+                    $customer_details .= '<strong>'.$single['reg-field-label'].':</strong> ' . esc_html( $order_data['shipping_details'][$single['reg-field-name']] ) . '<br>';
                 }
             }
         }else{
             if(!empty($order_data['shipping_details']['tf_first_name'])){
-                $customer_details .= '<strong>First Name:</strong> ' . $order_data['shipping_details']['tf_first_name'] . '<br>';
+                $customer_details .= '<strong>First Name:</strong> ' . esc_html( $order_data['shipping_details']['tf_first_name'] ) . '<br>';
             }
             if(!empty($order_data['shipping_details']['tf_last_name'])){
-                $customer_details .= '<strong>Last Name:</strong> ' . $order_data['shipping_details']['tf_last_name'] . '<br>';
+                $customer_details .= '<strong>Last Name:</strong> ' . esc_html( $order_data['shipping_details']['tf_last_name'] ) . '<br>';
             }
             if(!empty($order_data['shipping_details']['tf_email'])){
-                $customer_details .= '<strong>Email:</strong> ' . $order_data['shipping_details']['tf_email'] . '<br>';
+                $customer_details .= '<strong>Email:</strong> ' . esc_html( $order_data['shipping_details']['tf_email'] ) . '<br>';
             }
             if(!empty($order_data['shipping_details']['tf_phone'])){
-                $customer_details .= '<strong>Phone:</strong> ' . $order_data['shipping_details']['tf_phone'] . '<br>';
+                $customer_details .= '<strong>Phone:</strong> ' . esc_html( $order_data['shipping_details']['tf_phone'] ) . '<br>';
             }
             if(!empty($order_data['shipping_details']['tf_country'])){
-                $customer_details .= '<strong>Country:</strong> ' . $order_data['shipping_details']['tf_country'] . '<br>';
+                $customer_details .= '<strong>Country:</strong> ' . esc_html( $order_data['shipping_details']['tf_country'] ) . '<br>';
             }
             if(!empty($order_data['shipping_details']['tf_postcode'])){
-                $customer_details .= '<strong>Postcode/ZIP:</strong> ' . $order_data['shipping_details']['tf_postcode'] . '<br>';
+                $customer_details .= '<strong>Postcode/ZIP:</strong> ' . esc_html( $order_data['shipping_details']['tf_postcode'] ) . '<br>';
             }
         }
         $customer_details .= '</td></tr></tbody></table><p style="margin:10px 0;">Thank you for booking.</p></div>';

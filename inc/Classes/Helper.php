@@ -12,6 +12,10 @@ class Helper {
 	use \Tourfic\Traits\TF_Fonts;
 	use \Tourfic\Traits\Action_Helper;
 
+	/** flatpickr v4.6.13 default month-navigation arrows. */
+	const TF_FLATPICKR_PREV_ARROW = "<svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 17 17'><g></g><path d='M5.207 8.471l7.146 7.147-0.707 0.707-7.853-7.854 7.854-7.853 0.707 0.707-7.147 7.146z' /></svg>";
+	const TF_FLATPICKR_NEXT_ARROW = "<svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 17 17'><g></g><path d='M13.207 8.472l-7.854 7.854-0.707-0.707 7.146-7.146-7.146-7.148 0.707-0.707 7.854 7.854z' /></svg>";
+
 	public function __construct() {
         add_action( 'admin_bar_menu', array( $this, 'tf_add_admin_bar_links'), 100 );
 		add_action( 'admin_footer', array( $this, 'tf_admin_footer' ) );
@@ -1645,6 +1649,7 @@ class Helper {
 
                         $(".tf-hotel-side-booking #check-in-out-date").flatpickr({
                             enableTime: false,
+                            <?php self::tf_flatpickr_arrows(); ?>
                             minDate: "today",
                             altInput: true,
                             altFormat: '<?php echo esc_html( $date_format_for_users ); ?>',
@@ -4154,8 +4159,8 @@ class Helper {
                     $order_data['room_id'] ? $order_data['room_id'] : null,
 					$order_data['check_in'],
 					$order_data['check_out'],
-					wp_json_encode( $order_data['billing_details'] ),
-					wp_json_encode( $order_data['shipping_details'] ),
+					wp_json_encode( self::tf_clean_contact_details( $order_data['billing_details'] ) ),
+					wp_json_encode( self::tf_clean_contact_details( $order_data['shipping_details'] ) ),
 					wp_json_encode( $order_data['order_details'] ),
 					$order_data['customer_id'],
 					$order_data['payment_method'],
@@ -4257,7 +4262,54 @@ class Helper {
 
 		} else {
 			echo 'locale: Object.assign({}, window.flatpickr.l10ns["' . esc_js( $flatpickr_locale ) . '"], { rangeSeparator: " - " }),';
+			self::tf_flatpickr_arrows();
 		}
+	}
+
+	/**
+	 * Print fixed flatpickr month-navigation arrows for a flatpickr config object.
+	 *
+	 * prevArrow/nextArrow are written with innerHTML, so they must always come from
+	 * Tourfic and never from data-prev-arrow/data-next-arrow on a matched element.
+	 */
+	static function tf_flatpickr_arrows() {
+		echo 'prevArrow: ' . wp_json_encode( self::TF_FLATPICKR_PREV_ARROW ) . ',';
+		echo 'nextArrow: ' . wp_json_encode( self::TF_FLATPICKR_NEXT_ARROW ) . ',';
+	}
+
+	/**
+	 * Clean customer contact details (billing/shipping) before they are stored in tf_order_data.
+	 *
+	 * These values are plain text. sanitize_text_field()/wc_clean() keep "< span …>" because
+	 * strip_tags() does not treat "<" followed by a space as a tag, and wp_kses_post() later
+	 * rebuilds it into a real element. So every "<" that opens a tag-like construct
+	 * ("<span", "< span", "</b", "<!--") is removed. Text such as "a < 5" or "<3" stays.
+	 * Output must still be escaped; this only keeps markup out of stored data.
+	 *
+	 * @param mixed $details Array, object or scalar (nested values are cleaned too).
+	 *
+	 * @return mixed
+	 */
+	public static function tf_clean_contact_details( $details ) {
+		if ( is_array( $details ) ) {
+			foreach ( $details as $key => $value ) {
+				$details[ $key ] = self::tf_clean_contact_details( $value );
+			}
+
+			return $details;
+		}
+		if ( is_object( $details ) ) {
+			foreach ( get_object_vars( $details ) as $key => $value ) {
+				$details->$key = self::tf_clean_contact_details( $value );
+			}
+
+			return $details;
+		}
+		if ( ! is_string( $details ) || false === strpos( $details, '<' ) ) {
+			return $details;
+		}
+
+		return preg_replace( '/<(?=\s*[A-Za-z\/!?])/', '', $details );
 	}
 
     static function tf_get_deposit_amount( $room, $price, &$deposit_amount, &$has_deposit, $discount = 0 ) {
@@ -4443,6 +4495,31 @@ class Helper {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Whether the current visitor may see front-end data of a Tourfic listing.
+	 *
+	 * Public AJAX endpoints accept a post ID from the request; without this check they
+	 * would render data of draft, private, scheduled or password-protected listings.
+	 *
+	 * @param int    $post_id   Listing ID from the request.
+	 * @param string $post_type Expected Tourfic post type.
+	 *
+	 * @return bool
+	 */
+	public static function tf_can_view_listing( $post_id, $post_type ) {
+		$post_id = absint( $post_id );
+		$post    = $post_id ? get_post( $post_id ) : null;
+		if ( empty( $post ) || $post_type !== $post->post_type ) {
+			return false;
+		}
+		if ( 'publish' === $post->post_status && ! post_password_required( $post )
+			&& ( ! function_exists( 'is_post_publicly_viewable' ) || is_post_publicly_viewable( $post ) ) ) {
+			return true;
+		}
+
+		return current_user_can( 'read_post', $post_id );
 	}
 
 

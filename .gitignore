@@ -13,3 +13,5 @@ inc/.DS_Store
 yarn*
 *.css.js
 pnpm*
+# Local QA docs
+/docs

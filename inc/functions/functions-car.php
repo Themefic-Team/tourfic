@@ -1064,6 +1064,9 @@ function tourfic_car_booking_pupup_callback() {
 	 * Get car meta values
 	 */
 	$post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
+	if ( ! Helper::tf_can_view_listing( $post_id, 'tf_carrental' ) ) {
+		wp_die();
+	}
 	$meta = get_post_meta( $post_id, 'tf_carrental_opt', true );
 	// Booking
 	$car_booking_by = ! empty( $meta['booking-by'] ) ? $meta['booking-by'] : '1';

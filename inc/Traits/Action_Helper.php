@@ -549,9 +549,9 @@ trait Action_Helper {
 	 * @since 1.0
 	 */
 	function load_comment_template( $comment_template ) {
-		global $post;
+		$post = get_post();
 
-		if ( 'tf_hotel' === $post->post_type || 'tf_tours' === $post->post_type || 'tf_apartment' === $post->post_type ) {
+		if ( $post && in_array( $post->post_type, array( 'tf_hotel', 'tf_tours', 'tf_apartment' ), true ) ) {
 			$theme_files     = array( 'tourfic/template-parts/review.php' );
 			$exists_in_theme = locate_template( $theme_files, false );
 			if ( $exists_in_theme ) {
@@ -561,6 +561,7 @@ trait Action_Helper {
 			}
 		}
 
+		return $comment_template;
 	}
 
 	/*
