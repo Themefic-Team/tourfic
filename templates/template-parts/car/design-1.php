@@ -23,7 +23,7 @@ $tourfic_dropoff_date = !empty($tourfic_dropoff_date_query) && function_exists('
 // Pull options from settings or set fallback values
 $tourfic_disable_car_time_slot = !empty(Helper::tfopt('disable-car-time-slots')) ? boolval(Helper::tfopt('disable-car-time-slots')) : false;
 $tourfic_car_time_slots = !empty(Helper::tfopt('car_time_slots')) ? Helper::tfopt('car_time_slots') : '';
-$tourfic_unserialize_car_time_slots = !empty($tourfic_car_time_slots) ? unserialize($tourfic_car_time_slots) : array();
+$tourfic_unserialize_car_time_slots = !empty($tourfic_car_time_slots) ? unserialize( $tourfic_car_time_slots, array( 'allowed_classes' => false ) ) : array();
 
 $tourfic_time_interval = 30;
 $tourfic_start_time_str = '00:00';

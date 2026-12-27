@@ -2176,7 +2176,7 @@ trait Action_Helper {
 		$pickup_day = isset($_POST['pickup_day']) ? sanitize_text_field(wp_unslash($_POST['pickup_day'])) : '';
 		$drop_day   = isset($_POST['drop_day']) ? sanitize_text_field(wp_unslash($_POST['drop_day'])) : '';
 		$car_time_slots = !empty(Helper::tfopt('car_time_slots')) ? Helper::tfopt('car_time_slots') : '';
-		$unserialize_car_time_slots = !empty($car_time_slots) ? unserialize($car_time_slots) : array();
+		$unserialize_car_time_slots = !empty($car_time_slots) ? unserialize( $car_time_slots, array( 'allowed_classes' => false ) ) : array();
 
 		$pickup_time = $drop_time = '';
 

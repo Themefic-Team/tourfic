@@ -1309,7 +1309,7 @@ if(!function_exists('tourfic_data_types')){
 				return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 			}, $var );
 
-			return unserialize( $tf_serialize_date );
+			return unserialize( $tf_serialize_date, array( 'allowed_classes' => false ) );
 		} else {
 			return $var;
 		}

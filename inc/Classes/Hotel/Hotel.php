@@ -1312,13 +1312,29 @@ class Hotel {
 		if ( ! isset( $_POST['_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_nonce'] ) ), 'tf_ajax_nonce' ) ) {
 			return;
 		}
-		$hotel_id        = ! empty( $_POST['id'] ) ? sanitize_key( $_POST['id'] ) : '';
-		$meta            = get_post_meta( sanitize_key( $_POST['id'] ), 'tf_hotels_opt', true );
+		$hotel_id = ! empty( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
+		$room_id  = isset( $_POST['roomid'] ) ? absint( wp_unslash( $_POST['roomid'] ) ) : 0;
+
+		// Only a hotel the visitor may view, and a room of that hotel.
+		if ( ! Helper::tf_can_view_listing( $hotel_id, 'tf_hotel' ) || ! Helper::tf_can_view_listing( $room_id, 'tf_room' ) ) {
+			wp_die();
+		}
+
+		$room_meta = get_post_meta( $room_id, 'tf_room_opt', true );
+		$room_meta = is_array( $room_meta ) ? $room_meta : array();
+		$room_hotel = ! empty( $room_meta['tf_hotel'] ) ? absint( $room_meta['tf_hotel'] ) : absint( get_post_meta( $room_id, '_tf_room_parent_hotel', true ) );
+		// Compare in the default language so WPML translations still match (no-op without WPML).
+		$default_lang = apply_filters( 'wpml_default_language', null );
+		if ( absint( apply_filters( 'wpml_object_id', $room_hotel, 'tf_hotel', true, $default_lang ) ) !== absint( apply_filters( 'wpml_object_id', $hotel_id, 'tf_hotel', true, $default_lang ) ) ) {
+			wp_die();
+		}
+
+		$meta            = get_post_meta( $hotel_id, 'tf_hotels_opt', true );
+		$meta            = is_array( $meta ) ? $meta : array();
 		$airport_service = ! empty( $meta['airport_service'] ) ? $meta['airport_service'] : '';
 
 		if ( 1 == $airport_service ) {
 
-			$room_id       = isset( $_POST['roomid'] ) ? intval( sanitize_text_field( wp_unslash($_POST['roomid']) ) ) : null;
 			$option_id     = isset( $_POST['option_id'] ) ? sanitize_text_field( wp_unslash($_POST['option_id']) ) : null;
 			$adult         = isset( $_POST['hoteladult'] ) ? intval( sanitize_text_field( wp_unslash($_POST['hoteladult']) ) ) : '0';
 			$child         = isset( $_POST['hotelchildren'] ) ? intval( sanitize_text_field( wp_unslash($_POST['hotelchildren']) ) ) : '0';
@@ -1330,14 +1346,12 @@ class Hotel {
 			# Calculate night number
 			$day_difference = self::calculate_days( $check_in, $check_out );
 
-			$room_meta = get_post_meta( $room_id, 'tf_room_opt', true );
-
 			$avail_by_date = ! empty( $room_meta['avil_by_date'] ) && $room_meta['avil_by_date'];
 			if ( $avail_by_date ) {
 				$avail_date = ! empty( $room_meta['avail_date'] ) ? json_decode( $room_meta['avail_date'], true ) : [];
 			}
 
-			$pricing_by      = $room_meta['pricing-by'];
+			$pricing_by      = $room_meta['pricing-by'] ?? '';
 			$price_multi_day = ! empty( $room_meta['price_multi_day'] ) ? $room_meta['price_multi_day'] : false;
 
 			// Hotel Discout Data
@@ -1489,6 +1503,7 @@ class Hotel {
 
 			if ( !empty($_POST['service_type']) && "pickup" == $_POST['service_type'] ) {
 				$airport_pickup_price = ! empty( $meta['airport_pickup_price'] ) ? Helper::tf_data_types( $meta['airport_pickup_price'] ) : array();
+				$airport_pickup_price = is_array( $airport_pickup_price ) ? $airport_pickup_price : array();
 
 				if ( "per_person" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$service_adult_fee = ! empty( $airport_pickup_price['airport_service_fee_adult'] ) ? $airport_pickup_price['airport_service_fee_adult'] : 0;
@@ -1560,6 +1575,7 @@ class Hotel {
 			}
 			if ( !empty($_POST['service_type']) && "dropoff" == $_POST['service_type'] ) {
 				$airport_dropoff_price = ! empty( $meta['airport_dropoff_price'] ) ? Helper::tf_data_types( $meta['airport_dropoff_price'] ) : array();
+				$airport_dropoff_price = is_array( $airport_dropoff_price ) ? $airport_dropoff_price : array();
 
 				if ( "per_person" == ( $airport_dropoff_price['airport_pickup_price_type'] ?? '' ) ) {
 					$service_adult_fee = ! empty( $airport_dropoff_price['airport_service_fee_adult'] ) ? $airport_dropoff_price['airport_service_fee_adult'] : 0;
@@ -1622,6 +1638,7 @@ class Hotel {
 			}
 			if ( !empty($_POST['service_type']) && "both" == $_POST['service_type'] ) {
 				$airport_pickup_dropoff_price = ! empty( $meta['airport_pickup_dropoff_price'] ) ? Helper::tf_data_types( $meta['airport_pickup_dropoff_price'] ) : array();
+				$airport_pickup_dropoff_price = is_array( $airport_pickup_dropoff_price ) ? $airport_pickup_dropoff_price : array();
 
 				if ( "per_person" == ( $airport_pickup_dropoff_price['airport_pickup_price_type'] ?? '' ) ) {
 					$service_adult_fee = ! empty( $airport_pickup_dropoff_price['airport_service_fee_adult'] ) ? $airport_pickup_dropoff_price['airport_service_fee_adult'] : 0;
@@ -3607,8 +3624,9 @@ class Hotel {
 		$airport_service_total = 0;
 		if ( ! empty( $meta['airport_service'] ) && 1 == $meta['airport_service'] ) {
 			if ( "pickup" == $airport_service ) {
-				$airport_pickup_price = ! empty( Helper::tf_data_types($meta['airport_pickup_price']) ) ? Helper::tf_data_types($meta['airport_pickup_price']) : '';
-				if ( "per_person" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				$airport_pickup_price = ! empty( $meta['airport_pickup_price'] ) ? Helper::tf_data_types( $meta['airport_pickup_price'] ) : array();
+				$airport_pickup_price = is_array( $airport_pickup_price ) ? $airport_pickup_price : array();
+				if ( "per_person" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$service_adult_fee           = ! empty( $airport_pickup_price['airport_service_fee_adult'] ) ? $airport_pickup_price['airport_service_fee_adult'] : 0;
 					$service_child_fee           = ! empty( $airport_pickup_price['airport_service_fee_children'] ) ? $airport_pickup_price['airport_service_fee_children'] : 0;
 					$airport_service_price_total = ( (int) $adult * $service_adult_fee ) + ( (int) $child * $service_child_fee );
@@ -3636,7 +3654,7 @@ class Hotel {
 						);
 					}
 				}
-				if ( "fixed" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				if ( "fixed" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$airport_service_price_total = ! empty( $airport_pickup_price['airport_service_fee_fixed'] ) ? $airport_pickup_price['airport_service_fee_fixed'] : 0;
 					$airport_service_total       += $airport_service_price_total;
 
@@ -3645,7 +3663,7 @@ class Hotel {
 						'price' => $airport_service_price_total
 					);
 				}
-				if ( "free" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				if ( "free" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$airport_service_arr = array(
 						'title' => esc_html__( 'Free', 'tourfic' ),
 						'price' => 0
@@ -3655,9 +3673,10 @@ class Hotel {
 				$airport_service_arr['label'] = esc_html__( 'Pickup Service', 'tourfic' );
 			}
 			if ( "dropoff" == $airport_service ) {
-				$airport_pickup_price = ! empty( Helper::tf_data_types($meta['airport_dropoff_price']) ) ? Helper::tf_data_types($meta['airport_dropoff_price']) : '';
+				$airport_pickup_price = ! empty( $meta['airport_dropoff_price'] ) ? Helper::tf_data_types( $meta['airport_dropoff_price'] ) : array();
+				$airport_pickup_price = is_array( $airport_pickup_price ) ? $airport_pickup_price : array();
 
-				if ( "per_person" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				if ( "per_person" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$service_adult_fee           = ! empty( $airport_pickup_price['airport_service_fee_adult'] ) ? $airport_pickup_price['airport_service_fee_adult'] : 0;
 					$service_child_fee           = ! empty( $airport_pickup_price['airport_service_fee_children'] ) ? $airport_pickup_price['airport_service_fee_children'] : 0;
 					$airport_service_price_total = ( $adult * $service_adult_fee ) + ( $child * $service_child_fee );
@@ -3685,7 +3704,7 @@ class Hotel {
 						);
 					}
 				}
-				if ( "fixed" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				if ( "fixed" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$airport_service_price_total = ! empty( $airport_pickup_price['airport_service_fee_fixed'] ) ? $airport_pickup_price['airport_service_fee_fixed'] : 0;
 					$airport_service_total       += $airport_service_price_total;
 
@@ -3694,7 +3713,7 @@ class Hotel {
 						'price' => $airport_service_price_total
 					);
 				}
-				if ( "free" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				if ( "free" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$airport_service_arr = array(
 						'title' => esc_html__( 'Free', 'tourfic' ),
 						'price' => 0
@@ -3704,9 +3723,10 @@ class Hotel {
 				$airport_service_arr['label'] = esc_html__( 'Drop-off Service', 'tourfic' );
 			}
 			if ( "both" == $airport_service ) {
-				$airport_pickup_price = ! empty( Helper::tf_data_types($meta['airport_pickup_dropoff_price']) ) ? Helper::tf_data_types($meta['airport_pickup_dropoff_price']) : '';
+				$airport_pickup_price = ! empty( $meta['airport_pickup_dropoff_price'] ) ? Helper::tf_data_types( $meta['airport_pickup_dropoff_price'] ) : array();
+				$airport_pickup_price = is_array( $airport_pickup_price ) ? $airport_pickup_price : array();
 
-				if ( "per_person" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				if ( "per_person" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$service_adult_fee           = ! empty( $airport_pickup_price['airport_service_fee_adult'] ) ? $airport_pickup_price['airport_service_fee_adult'] : 0;
 					$service_child_fee           = ! empty( $airport_pickup_price['airport_service_fee_children'] ) ? $airport_pickup_price['airport_service_fee_children'] : 0;
 					$airport_service_price_total = ( $adult * $service_adult_fee ) + ( $child * $service_child_fee );
@@ -3734,7 +3754,7 @@ class Hotel {
 						);
 					}
 				}
-				if ( "fixed" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				if ( "fixed" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$airport_service_price_total = ! empty( $airport_pickup_price['airport_service_fee_fixed'] ) ? $airport_pickup_price['airport_service_fee_fixed'] : 0;
 					$airport_service_total       += $airport_service_price_total;
 
@@ -3743,7 +3763,7 @@ class Hotel {
 						'price' => $airport_service_price_total
 					);
 				}
-				if ( "free" == $airport_pickup_price['airport_pickup_price_type'] ) {
+				if ( "free" == ( $airport_pickup_price['airport_pickup_price_type'] ?? '' ) ) {
 					$airport_service_arr = array(
 						'title' => esc_html__( 'Free', 'tourfic' ),
 						'price' => 0

@@ -678,7 +678,7 @@ class TF_Hotel_Backend_Booking extends TF_Backend_Booking {
 					$tf_hotel_airport_pickup_price_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 						return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 					}, $airport_pickup_price );
-					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value );
+					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value, array( 'allowed_classes' => false ) );
 				}
 				$price_type = $airport_pickup_price['airport_pickup_price_type'];
 				if ( "per_person" == $price_type ) {
@@ -730,7 +730,7 @@ class TF_Hotel_Backend_Booking extends TF_Backend_Booking {
 					$tf_hotel_airport_pickup_price_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 						return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 					}, $airport_pickup_price );
-					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value );
+					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value, array( 'allowed_classes' => false ) );
 				}
 				$price_type = $airport_pickup_price['airport_pickup_price_type'];
 				if ( "per_person" == $price_type ) {
@@ -781,7 +781,7 @@ class TF_Hotel_Backend_Booking extends TF_Backend_Booking {
 					$tf_hotel_airport_pickup_price_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 						return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 					}, $airport_pickup_price );
-					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value );
+					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value, array( 'allowed_classes' => false ) );
 				}
 				$price_type = $airport_pickup_price['airport_pickup_price_type'];
 				if ( "per_person" == $price_type ) {

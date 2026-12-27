@@ -39,7 +39,7 @@ if ( ! class_exists( 'Tourfic_Rest_API' ) ) {
 			$unserialize_array = array( 'itinerary-builder-setings', 'amenities_cats' );
 			foreach ( $unserialize_array as $item ) {
 				if ( ! empty( $options[ $item ] ) && is_serialized( $options[ $item ] ) ) {
-					$options[ $item ] = unserialize( $options[ $item ] );
+					$options[ $item ] = unserialize( $options[ $item ], array( 'allowed_classes' => false ) );
 				}
 			}
 

@@ -15,7 +15,7 @@ if ( ! class_exists( 'Tourfic_map' ) ) {
                 return ($match[1] == strlen($match[2])) ? $match[0] : 's:' . strlen($match[2]) . ':"' . $match[2] . '";';
               }, $this->value );
               if(gettype($mapdata)=="string"){
-                $mapdata = unserialize( $mapdata );
+                $mapdata = unserialize( $mapdata, array( 'allowed_classes' => false ) );
               }
             endif;
             $args              = wp_parse_args( $this->field, array(

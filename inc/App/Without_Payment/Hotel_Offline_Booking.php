@@ -105,7 +105,7 @@ class Hotel_Offline_Booking extends Without_Payment_Booking{
 		// 	$tf_hotel_rooms_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 		// 		return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 		// 	}, $rooms );
-		// 	$rooms                = unserialize( $tf_hotel_rooms_value );
+		// 	$rooms                = unserialize( $tf_hotel_rooms_value, array( 'allowed_classes' => false ) );
 		// }
 		$avail_by_date = ! empty( $room_meta['avil_by_date'] ) && $room_meta['avil_by_date'];
 		if ( $avail_by_date ) {

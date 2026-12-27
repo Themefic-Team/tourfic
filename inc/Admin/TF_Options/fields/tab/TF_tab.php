@@ -75,7 +75,7 @@ if ( ! class_exists( 'Tourfic_text' ) ) {
 
 									if ( ! empty( $this->value ) ) {
 										
-										$data = ( ! is_array( $this->value ) ) ? unserialize( $this->value ) : $this->value;
+										$data = ( ! is_array( $this->value ) ) ? unserialize( $this->value, array( 'allowed_classes' => false ) ) : $this->value;
 										if ( is_array( $data ) ) {
 											if ( isset( $data[ $field['id'] ] ) ) {
 

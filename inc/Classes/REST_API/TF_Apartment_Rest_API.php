@@ -90,7 +90,7 @@ if ( ! class_exists( 'Tourfic_Apartment_Rest_API' ) ) {
 					);
 					foreach ( $unserialize_array as $item ) {
 						if ( ! empty( $tf_apartment_opt[ $item ] ) && is_serialized( $tf_apartment_opt[ $item ] ) ) {
-							$tf_apartment_opt[ $item ] = unserialize( $tf_apartment_opt[ $item ] );
+							$tf_apartment_opt[ $item ] = unserialize( $tf_apartment_opt[ $item ], array( 'allowed_classes' => false ) );
 						}
 					}
 
@@ -144,7 +144,7 @@ if ( ! class_exists( 'Tourfic_Apartment_Rest_API' ) ) {
 				$tf_apartment_b_rooms_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 					return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 				}, $rooms );
-				$rooms                      = unserialize( $tf_apartment_b_rooms_value );
+				$rooms                      = unserialize( $tf_apartment_b_rooms_value, array( 'allowed_classes' => false ) );
 			}
 			if ( ! empty( $rooms ) ):
 				foreach ( $rooms as $room ) {

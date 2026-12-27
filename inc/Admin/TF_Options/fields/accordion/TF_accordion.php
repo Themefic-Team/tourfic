@@ -19,8 +19,8 @@ if ( ! class_exists( 'Tourfic_Accordion' ) ) {
                     return 's:' . strlen($match[2]) . ':"' . $match[2] . '";';
                 }, $this->value);
 
-                if (@unserialize($tf_rep_value) !== false || $tf_rep_value === 'b:0;') {
-                    $data = @unserialize($tf_rep_value);
+                if (@unserialize( $tf_rep_value, array( 'allowed_classes' => false ) ) !== false || $tf_rep_value === 'b:0;') {
+                    $data = @unserialize( $tf_rep_value, array( 'allowed_classes' => false ) );
                 } else {
                     $data = [];
                 }

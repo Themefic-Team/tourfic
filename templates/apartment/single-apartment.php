@@ -92,7 +92,7 @@ while ( have_posts() ) : the_post();
 		$tourfic_apartment_map_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 			return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 		}, $tourfic_map );
-		$tourfic_map                    = unserialize( $tourfic_apartment_map_value );
+		$tourfic_map                    = unserialize( $tourfic_apartment_map_value, array( 'allowed_classes' => false ) );
         $tourfic_address = ! empty($tourfic_map['address'] ) ? $tourfic_map['address'] : '';
 	}else{
 		$tourfic_address = ! empty($tourfic_map['address'] ) ? $tourfic_map['address'] : '';

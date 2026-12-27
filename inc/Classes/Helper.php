@@ -29,6 +29,9 @@ class Helper {
 		add_filter( 'woocommerce_cart_item_subtotal', array( $this, 'tf_remove_icon_add_to_order_item' ), 10, 3 );
 		add_action( 'wp_ajax_tourfic_month_reports', array( $this, 'tf_month_chart_filter_callback' ) );
 
+		// Keep listing option meta out of the core Custom Fields form.
+		add_filter( 'is_protected_meta', array( $this, 'tf_protect_listing_meta' ), 10, 3 );
+
 		// tax filter
 		add_action( 'wp_ajax_nopriv_tourfic_trigger_filter', array( $this, 'tf_search_result_ajax_sidebar' ) );
 		add_action( 'wp_ajax_tourfic_trigger_filter', array( $this, 'tf_search_result_ajax_sidebar' ) );
@@ -390,10 +393,64 @@ class Helper {
 				return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 			}, $var );
 
-			return unserialize( $tf_serialize_date );
+			// Never instantiate objects from stored data (PHP Object Injection).
+			$data = @unserialize( $tf_serialize_date, array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged
+
+			if ( is_object( $data ) ) {
+				return array();
+			}
+
+			return is_array( $data ) ? self::tf_strip_objects( $data ) : $data;
 		} else {
 			return $var;
 		}
+	}
+
+	/**
+	 * Mark Tourfic listing option meta keys as protected, so users cannot
+	 * add or edit them through the core Custom Fields form (post.php / add-meta).
+	 * Tourfic saves these keys through its own meta boxes with update_post_meta(),
+	 * which is not affected by this filter.
+	 *
+	 * @param bool   $protected Whether the key is protected.
+	 * @param string $meta_key  Meta key.
+	 * @param string $meta_type Object type.
+	 * @return bool
+	 */
+	public function tf_protect_listing_meta( $protected, $meta_key, $meta_type = '' ) {
+		$keys = array(
+			'tf_hotels_opt',
+			'tf_room_opt',
+			'tf_rooms_opt',
+			'tf_tours_opt',
+			'tf_apartment_opt',
+			'tf_apartments_opt',
+			'tf_carrental_opt',
+		);
+
+		if ( ( '' === $meta_type || 'post' === $meta_type ) && in_array( $meta_key, $keys, true ) ) {
+			return true;
+		}
+
+		return $protected;
+	}
+
+	/**
+	 * Recursively remove objects (e.g. __PHP_Incomplete_Class) from an array.
+	 *
+	 * @param array $data Data to clean.
+	 * @return array
+	 */
+	static function tf_strip_objects( $data ) {
+		foreach ( $data as $key => $value ) {
+			if ( is_object( $value ) ) {
+				unset( $data[ $key ] );
+			} elseif ( is_array( $value ) ) {
+				$data[ $key ] = self::tf_strip_objects( $value );
+			}
+		}
+
+		return $data;
 	}
 
 	static function is_all_unavailable( $tour_availability ) {
