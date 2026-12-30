@@ -38,7 +38,7 @@
 
         // Pyment Status Section
         if ($('.tf-order-payment-status, .tf-calendar-order-payment-status').length > 0 ) {
-            $('.tf-order-payment-status, .tf-calendar-order-payment-status').select2({
+            $('select.tf-order-payment-status, select.tf-calendar-order-payment-status').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Order Status",
                 allowClear: true
@@ -46,21 +46,21 @@
         }
         // Bulk Section
         if ( $('.tf-filter-bulk-option').length > 0 ) {
-            $('.tf-filter-bulk-option').select2({
+            $('select.tf-filter-bulk-option').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Bulk Action",
             });
         }
         
         if ( $('.tf-filter-bulk-option-enquiry').length > 0 ) {
-            $('.tf-filter-bulk-option-enquiry').select2({
+            $('select.tf-filter-bulk-option-enquiry').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Bulk Action",
                 minimumResultsForSearch: -1,
             });
         }
         if ( $('.tf-enquiry-filter-hotel-name').length > 0 ) {
-            $('.tf-enquiry-filter-hotel-name').select2({
+            $('select.tf-enquiry-filter-hotel-name').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Hotel Name",
                 allowClear: true
@@ -68,21 +68,21 @@
         }
         
         if ( $('.tf-enquiry-filter-apartment-name').length > 0 ) {
-            $('.tf-enquiry-filter-apartment-name').select2({
+            $('select.tf-enquiry-filter-apartment-name').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Apartment Name",
                 allowClear: true
             });
         }
         if ( $('.tf-enquiry-filter-tour-name ').length > 0 ) {
-            $('.tf-enquiry-filter-tour-name').select2({
+            $('select.tf-enquiry-filter-tour-name').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Tours Name",
                 allowClear: true
             });
         }
         if ( $('.tf-filter-mail-option-enquiry').length > 0 ) {
-            $('.tf-filter-mail-option-enquiry').select2({
+            $('select.tf-filter-mail-option-enquiry').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Filters",
                 allowClear: true,
@@ -92,7 +92,7 @@
         
         // Tour Post Section
         if( $('.tf-post-id-filter-options, .tf-booking-post-id-filter-options').length > 0 ) {
-            $('.tf-post-id-filter-options, .tf-booking-post-id-filter-options').select2({
+            $('select.tf-post-id-filter-options, select.tf-booking-post-id-filter-options').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Tour Name",
                 allowClear: true
@@ -101,7 +101,7 @@
         
         // Hotel Post Section
         if ( $('.tf-hotel-id-filter-options, .tf-booking-hotel-id-filter-options').length > 0 ) {
-            $('.tf-hotel-id-filter-options, .tf-booking-hotel-id-filter-options').select2({
+            $('select.tf-hotel-id-filter-options, select.tf-booking-hotel-id-filter-options').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Hotel Name",
                 allowClear: true
@@ -110,7 +110,7 @@
         
         // Apartment Post Section
         if ( $('.tf-apartment-id-filter-options, .tf-booking-apartment-id-filter-options').length > 0 ) {
-            $('.tf-apartment-id-filter-options, .tf-booking-apartment-id-filter-options').select2({
+            $('select.tf-apartment-id-filter-options, select.tf-booking-apartment-id-filter-options').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Apartment Name",
                 allowClear: true
@@ -119,7 +119,7 @@
 
         // Car Post Section
         if ( $('.tf-car-id-filter-options').length > 0 ) {
-            $('.tf-car-id-filter-options').select2({
+            $('select.tf-car-id-filter-options').select2({
                 dropdownCssClass: 'tf-booking-filter-modal',
                 placeholder: "Car Name",
                 allowClear: true
@@ -129,7 +129,7 @@
 
         // Checked Section
         if ( $('.tf-tour-checkinout-options, .tf-booking-checkinout-options').length > 0 ) {
-            $('.tf-tour-checkinout-options, .tf-booking-checkinout-options').select2({
+            $('select.tf-tour-checkinout-options, select.tf-booking-checkinout-options').select2({
                 dropdownCssClass: 'tf-booking-checkinout-filter-modal',
                 placeholder: "Checked in status",
                 allowClear: true

@@ -306,7 +306,7 @@ class Hotel {
         $form_adult        = ! empty( $_POST['adult'] ) ? absint( wp_unslash( $_POST['adult'] ) ) : 0;
         $form_child        = ! empty( $_POST['child'] ) ? absint( wp_unslash( $_POST['child'] ) ) : 0;
         $form_room         = ! empty( $_POST['room'] ) ? absint( wp_unslash( $_POST['room'] ) ) : 1;
-        $children_ages     = ! empty( $_POST['children_ages'] ) ? sanitize_text_field( wp_unslash( $_POST['children_ages'] ) ) : '';
+        $children_ages     = ! empty( $_POST['children_ages'] ) ? Helper::tf_sanitize_age_list( wp_unslash( $_POST['children_ages'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- digits only.
         $form_check_in_out = ! empty( $_POST['check_in_out'] ) ? sanitize_text_field( wp_unslash( $_POST['check_in_out'] ) ) : '';
         $design = ! empty( $_POST['design'] ) ? sanitize_text_field( wp_unslash( $_POST['design'] ) ) : '';
 
@@ -320,8 +320,15 @@ class Hotel {
         $requested_rooms   = self::get_requested_room_count( $form_room );
         $adults_per_room  = empty( $form_adult ) ? 0 : ceil( intval( $form_adult ) / $requested_rooms );
         $childs_per_room  = empty( $form_child ) ? 0 : ceil( intval( $form_child ) / $requested_rooms );
+        $form_start = '';
+        $form_end   = '';
         if ( $form_check_in_out ) {
+            // Returns plain calendar dates only, and empty dates for an oversized range.
             list( $form_start, $form_end ) = tourfic_split_date_range( $form_check_in_out );
+        }
+
+        if ( '' === $form_start ) {
+            wp_send_json_error( array( 'message' => esc_html__( 'Please select valid check-in and check-out dates.', 'tourfic' ) ), 400 );
         }
 
         // Custom avail
@@ -332,6 +339,17 @@ class Hotel {
             $form_end   = gmdate( 'Y/m/d', strtotime( $form_start . " + 1 day" ) );
             $tf_enddate = gmdate( 'Y/m/d', strtotime( $form_start . " + 1 day" ) );
         }
+
+        // The rooms below walk this range one day at a time: require check-out on/after check-in and a bounded stay.
+        $stay_start_ts = strtotime( $tf_startdate );
+        $stay_end_ts   = strtotime( $tf_enddate );
+        if ( false === $stay_start_ts || false === $stay_end_ts || $stay_end_ts < $stay_start_ts
+            || ( $stay_end_ts - $stay_start_ts ) > tourfic_max_date_range_days() * DAY_IN_SECONDS ) {
+            wp_send_json_error( array( 'message' => esc_html__( 'Please select valid check-in and check-out dates.', 'tourfic' ) ), 400 );
+        }
+        // Nights between check-in and check-out (same count the old day-by-day DatePeriod walk produced).
+        $stay_nights = max( 0, (int) round( ( $stay_end_ts - $stay_start_ts ) / DAY_IN_SECONDS ) );
+
         $form_check_in = $form_start;
         $form_start    = gmdate( 'Y/m/d', strtotime( $form_start . ' +1 day' ) );
         /**
@@ -448,14 +466,8 @@ class Hotel {
                         $d_price = $d_room_adult_price + $d_room_child_price;
                     }
 
-                    // Check availability by date option
-                    $period = new \DatePeriod(
-                        new \DateTime( $form_start . ' 00:00' ),
-                        new \DateInterval( 'P1D' ),
-                        new \DateTime( $tf_enddate . ' 23:59' )
-                    );
-
-                    $days = iterator_count( $period );
+                    // Number of nights, computed once above instead of counting a DatePeriod per room.
+                    $days = $stay_nights;
 
                     // Check availability by date option
                     $tfperiod = new \DatePeriod(
@@ -1342,6 +1354,11 @@ class Hotel {
 			$check_in      = isset( $_POST['check_in_date'] ) ? sanitize_text_field( wp_unslash($_POST['check_in_date']) ) : '';
 			$check_out     = isset( $_POST['check_out_date'] ) ? sanitize_text_field( wp_unslash($_POST['check_out_date']) ) : '';
 			$deposit       = isset( $_POST['deposit'] ) ? sanitize_text_field( wp_unslash($_POST['deposit']) ) : false;
+
+			// Same date rules as the cart: real dates, check-out after check-in, bounded stay (the price loop walks each night).
+			if ( ! \Tourfic\Classes\Woocommerce\Booking_Validation::dates( $check_in, $check_out ) ) {
+				wp_die();
+			}
 
 			# Calculate night number
 			$day_difference = self::calculate_days( $check_in, $check_out );

@@ -116,7 +116,7 @@ class Booking_Context {
 			if ( $explicit ) {
 				$rate = null;
 				foreach ( $rules as $rule ) {
-					if ( is_array( $rule ) && Booking_Validation::dates( $rule['check_in'] ?? null, $rule['check_out'] ?? null, true )
+					if ( is_array( $rule ) && Booking_Validation::dates( $rule['check_in'] ?? null, $rule['check_out'] ?? null, true, 0 )
 						&& $date >= Booking_Validation::date( $rule['check_in'] ) && $date <= Booking_Validation::date( $rule['check_out'] ) ) { $rate = $rule; break; }
 				}
 			}

@@ -225,9 +225,16 @@
                 return;
             }
 
-            let viewUrl = $(this).data("view-url");
-            if (viewUrl) {
-                window.location.href = viewUrl;
+            // Only follow same-origin http(s) links (never "javascript:" from a data attribute).
+            let viewUrl = String($(this).data("view-url") || "");
+            let viewTarget = null;
+            try {
+                viewTarget = viewUrl ? new URL(viewUrl, window.location.href) : null;
+            } catch (err) {
+                viewTarget = null;
+            }
+            if (viewTarget && viewTarget.origin === window.location.origin && /^https?:$/.test(viewTarget.protocol)) {
+                window.location.href = viewTarget.href;
             }
         });
     });

@@ -762,11 +762,14 @@ abstract Class TF_Booking_Details {
                         <li>|</li>
                         <li><?php esc_html_e("Booking by", "tourfic"); ?>: <span style="text-transform: capitalize;">
                             <?php 
-                                $tf_booking_by = get_user_by('id', $tf_order_details->customer_id);
+                                $tf_booking_by = ! empty( $tf_order_details->customer_id ) ? get_user_by( 'id', $tf_order_details->customer_id ) : false;
                                 if("offline"==$tf_order_details->payment_method && empty($tf_booking_by)){
-                                    echo "Administrator";
+                                    esc_html_e( 'Administrator', 'tourfic' );
+                                }elseif( empty( $tf_booking_by ) ){
+                                    // WooCommerce guest checkout (customer_id 0): not an administrator.
+                                    esc_html_e( 'Guest', 'tourfic' );
                                 }else{
-                                    echo !empty($tf_booking_by->roles[0]) ? esc_html($tf_booking_by->roles[0]) : 'Administrator';
+                                    echo !empty($tf_booking_by->roles[0]) ? esc_html($tf_booking_by->roles[0]) : esc_html__( 'Administrator', 'tourfic' );
                                 }
                             ?>
                             </span>

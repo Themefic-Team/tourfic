@@ -843,7 +843,13 @@ if ( ! function_exists( 'tourfic_tour_sanitize_traveler_details' ) ) {
 			return $sanitized;
 		}
 
-		return is_scalar( $value ) ? sanitize_text_field( (string) $value ) : '';
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		// sanitize_text_field() keeps "< span …>"; traveler values are plain text, so tag-like
+		// "<" constructs are removed too (see Helper::tf_clean_contact_details()).
+		return \Tourfic\Classes\Helper::tf_clean_contact_details( sanitize_text_field( (string) $value ) );
 	}
 }
 
@@ -1304,6 +1310,10 @@ if ( file_exists( TOURFIC_INC_PATH . 'functions/functions-car.php' ) ) {
  */
 if(!function_exists('tourfic_data_types')){
 	function tourfic_data_types( $var ) {
+		// Same hardened decoder as Helper::tf_data_types(): no objects are ever created (PHP Object Injection).
+		if ( is_callable( array( '\\Tourfic\\Classes\\Helper', 'tf_strip_objects' ) ) ) {
+			return \Tourfic\Classes\Helper::tf_data_types( $var );
+		}
 		if ( ! empty( $var ) && gettype( $var ) == "string" ) {
 			$tf_serialize_date = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 				return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
@@ -1608,6 +1618,144 @@ if(!function_exists('tourfic_custom_wp_kses_allow_tags')){
 	}
 }
 
+if ( ! function_exists( 'tourfic_max_date_range_days' ) ) {
+	/**
+	 * Longest date range (in days) Tourfic accepts from a visitor request.
+	 *
+	 * Booking and search code walks a range one day at a time, so an unbounded
+	 * range lets a single request keep a PHP worker busy (Denial of Service).
+	 *
+	 * @return int
+	 */
+	function tourfic_max_date_range_days() {
+		$days = (int) apply_filters( 'tourfic_max_date_range_days', 730 );
+
+		return $days > 0 ? $days : 730;
+	}
+}
+
+if ( ! function_exists( 'tourfic_max_date_years_ahead' ) ) {
+	/**
+	 * How many years ahead a visitor-supplied date may be.
+	 *
+	 * @return int
+	 */
+	function tourfic_max_date_years_ahead() {
+		$years = (int) apply_filters( 'tourfic_max_date_years_ahead', 10 );
+
+		return $years > 0 ? $years : 10;
+	}
+}
+
+if ( ! function_exists( 'tourfic_extract_date_token' ) ) {
+	/**
+	 * Return the calendar date contained in a value, or '' when there is none.
+	 *
+	 * Only plain calendar dates are kept (numeric formats such as 2030/01/12,
+	 * 12.01.2030, or "January 12, 2030"). Anything PHP would read as a relative
+	 * offset (for example "2030-01-12 +999999999 days") is dropped, so callers
+	 * that pass the result to strtotime() or DateTime cannot be pushed far away.
+	 *
+	 * @param string $value Raw date value.
+	 * @return string
+	 */
+	function tourfic_extract_date_token( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value ) {
+			return '';
+		}
+
+		if ( preg_match( '/(?<!\d)(\d{4}[\/.-]\d{1,2}[\/.-]\d{1,2}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})(?!\d)/u', $value, $match ) ) {
+			return $match[1];
+		}
+
+		// Textual dates such as "January 12, 2030" or "12 January 2030" (no offsets possible).
+		if ( preg_match( '/^(\p{L}{3,}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}\.?\s+\p{L}{3,}\.?,?\s+\d{4})$/u', $value ) ) {
+			return $value;
+		}
+
+		return '';
+	}
+}
+
+if ( ! function_exists( 'tourfic_date_token_timestamp' ) ) {
+	/**
+	 * Convert a date token from tourfic_extract_date_token() to a UTC timestamp.
+	 *
+	 * @param string $token Date token.
+	 * @return int|false|null Timestamp, false for an impossible date, null when it cannot be measured.
+	 */
+	function tourfic_date_token_timestamp( $token ) {
+		$token = (string) $token;
+
+		if ( preg_match( '/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/', $token, $m ) ) {
+			return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? gmmktime( 0, 0, 0, (int) $m[2], (int) $m[3], (int) $m[1] ) : false;
+		}
+
+		if ( preg_match( '/^(\d{1,2})([\/.-])(\d{1,2})[\/.-](\d{4})$/', $token, $m ) ) {
+			$format = function_exists( 'tourfic_tour_get_user_date_format' ) ? tourfic_tour_get_user_date_format() : 'Y/m/d';
+			if ( 0 === strpos( $format, 'd' ) ) {
+				$day_first = true;
+			} elseif ( 0 === strpos( $format, 'm' ) ) {
+				$day_first = false;
+			} else {
+				// Same reading as strtotime(): "/" is m/d/Y, "-" and "." are d-m-Y.
+				$day_first = '/' !== $m[2];
+			}
+
+			$day   = $day_first ? (int) $m[1] : (int) $m[3];
+			$month = $day_first ? (int) $m[3] : (int) $m[1];
+			if ( ! checkdate( $month, $day, (int) $m[4] ) ) {
+				list( $day, $month ) = array( $month, $day );
+			}
+
+			return checkdate( $month, $day, (int) $m[4] ) ? gmmktime( 0, 0, 0, $month, $day, (int) $m[4] ) : false;
+		}
+
+		if ( '' !== $token ) {
+			$timestamp = strtotime( $token );
+
+			return false === $timestamp ? null : $timestamp;
+		}
+
+		return false;
+	}
+}
+
+if ( ! function_exists( 'tourfic_is_safe_date_range' ) ) {
+	/**
+	 * Whether a visitor-supplied date range is small enough to walk day by day.
+	 *
+	 * @param string   $start    Start date token.
+	 * @param string   $end      End date token ('' for a single date).
+	 * @param int|null $max_days Maximum range length in days (default tourfic_max_date_range_days()).
+	 * @return bool
+	 */
+	function tourfic_is_safe_date_range( $start, $end = '', $max_days = null ) {
+		$start_ts = tourfic_date_token_timestamp( $start );
+		$end_ts   = '' === (string) $end ? $start_ts : tourfic_date_token_timestamp( $end );
+
+		if ( false === $start_ts || false === $end_ts ) {
+			return false;
+		}
+
+		$latest = strtotime( '+' . tourfic_max_date_years_ahead() . ' years' );
+		foreach ( array( $start_ts, $end_ts ) as $timestamp ) {
+			if ( null !== $timestamp && $timestamp > $latest ) {
+				return false;
+			}
+		}
+
+		if ( null === $start_ts || null === $end_ts ) {
+			return true;
+		}
+
+		$max_days = null === $max_days ? tourfic_max_date_range_days() : (int) $max_days;
+
+		return $max_days <= 0 || ( $end_ts - $start_ts ) <= $max_days * DAY_IN_SECONDS;
+	}
+}
+
 if ( ! function_exists( 'tourfic_split_date_range' ) ) {
 	/**
 	 * Split a Tourfic date range into start and end dates.
@@ -1616,11 +1764,46 @@ if ( ! function_exists( 'tourfic_split_date_range' ) ) {
 	 * orders/search URLs may therefore contain separators such as em dash, t/m,
 	 * 至, or إلى instead of Tourfic's canonical ` - ` separator.
 	 *
+	 * Each part is reduced to a plain calendar date, and a range longer than
+	 * tourfic_max_date_range_days() (or further ahead than
+	 * tourfic_max_date_years_ahead()) is returned as empty dates. Pass
+	 * $limit_range = false only for ranges an administrator saved (for example
+	 * tour availability), never for visitor input.
+	 *
+	 * @param string $date_range           Date range string.
+	 * @param bool   $single_date_as_range Whether a single date should be returned as both start and end.
+	 * @param bool   $limit_range          Whether to enforce the range length limit.
+	 * @return array{0:string,1:string}
+	 */
+	function tourfic_split_date_range( $date_range, $single_date_as_range = true, $limit_range = true ) {
+		$parts = tourfic_split_date_range_parts( $date_range, $single_date_as_range );
+
+		$start = tourfic_extract_date_token( $parts[0] );
+		$end   = '' === $parts[1] ? '' : tourfic_extract_date_token( $parts[1] );
+
+		if ( '' === $start ) {
+			return array( '', '' );
+		}
+
+		if ( $limit_range && ! tourfic_is_safe_date_range( $start, $end ) ) {
+			return array( '', '' );
+		}
+
+		return array( $start, $end );
+	}
+}
+
+if ( ! function_exists( 'tourfic_split_date_range_parts' ) ) {
+	/**
+	 * Split a date range string on its separator, without validating the parts.
+	 *
+	 * Use tourfic_split_date_range(); this helper only finds the separator.
+	 *
 	 * @param string $date_range           Date range string.
 	 * @param bool   $single_date_as_range Whether a single date should be returned as both start and end.
 	 * @return array{0:string,1:string}
 	 */
-	function tourfic_split_date_range( $date_range, $single_date_as_range = true ) {
+	function tourfic_split_date_range_parts( $date_range, $single_date_as_range = true ) {
 		$date_range = sanitize_text_field( (string) $date_range );
 		$date_range = trim( preg_replace( '/\s+/u', ' ', $date_range ) );
 

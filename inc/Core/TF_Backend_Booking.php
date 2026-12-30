@@ -218,7 +218,7 @@ abstract class TF_Backend_Booking {
 			}
 			$from = $this->sanitize_request_value( $value['from'] ?? '', 'date' );
 			$to   = $this->sanitize_request_value( $value['to'] ?? '', 'date' );
-			return $from && $to && strtotime( $to ) > strtotime( $from ) ? array( 'from' => $from, 'to' => $to ) : null;
+			return $from && $to && strtotime( $to ) > strtotime( $from ) && ! $this->date_range_too_long( $from, $to ) ? array( 'from' => $from, 'to' => $to ) : null;
 		}
 		if ( 'extra_ids' === $type ) {
 			if ( '' === $value ) {
@@ -270,6 +270,30 @@ abstract class TF_Backend_Booking {
 		if ( strtotime( $to ) <= strtotime( $from ) ) {
 			$this->request_error( esc_html__( 'Check-out must be after check-in.', 'tourfic' ), $booking );
 		}
+		if ( $this->date_range_too_long( $from, $to ) ) {
+			$this->request_error( esc_html__( 'The selected date range is too long.', 'tourfic' ), $booking );
+		}
+	}
+
+	/**
+	 * Whether a booking range is longer than tourfic_max_date_range_days().
+	 *
+	 * Availability and pricing walk the range one day at a time, and any user who can
+	 * edit listings (including vendors) can call these handlers (Denial of Service).
+	 *
+	 * @param string $from Start date.
+	 * @param string $to   End date.
+	 * @return bool
+	 */
+	protected function date_range_too_long( $from, $to ) {
+		$from_ts = strtotime( (string) $from );
+		$to_ts   = strtotime( (string) $to );
+		if ( false === $from_ts || false === $to_ts ) {
+			return false;
+		}
+		$max_days = function_exists( 'tourfic_max_date_range_days' ) ? tourfic_max_date_range_days() : 730;
+
+		return ( $to_ts - $from_ts ) > $max_days * ( defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400 );
 	}
 
 	protected function request_error( $message, $booking = false, $field = '' ) {

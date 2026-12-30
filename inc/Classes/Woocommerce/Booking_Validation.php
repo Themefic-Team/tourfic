@@ -66,9 +66,27 @@ class Booking_Validation {
 		return false;
 	}
 
-	public static function dates( $from, $to, $same_day = false ) {
+	/**
+	 * Validate a check-in / check-out pair.
+	 *
+	 * @param mixed    $from     Start date.
+	 * @param mixed    $to       End date.
+	 * @param bool     $same_day Whether start and end may be the same day.
+	 * @param int|null $max_days Longest allowed range in days; null = tourfic_max_date_range_days(), 0 = no limit
+	 *                           (only for ranges an administrator saved). Bookings are walked one day at a time,
+	 *                           so visitor ranges must stay bounded (Denial of Service).
+	 * @return bool
+	 */
+	public static function dates( $from, $to, $same_day = false, $max_days = null ) {
 		$start = self::date( $from ); $end = self::date( $to );
-		return $start && $end && ( $same_day ? $end >= $start : $end > $start );
+		if ( ! $start || ! $end || ! ( $same_day ? $end >= $start : $end > $start ) ) {
+			return false;
+		}
+		if ( null === $max_days ) {
+			$max_days = function_exists( 'tourfic_max_date_range_days' ) ? tourfic_max_date_range_days() : 730;
+		}
+		$max_days = (int) $max_days;
+		return $max_days <= 0 || (int) $start->diff( $end )->days <= $max_days;
 	}
 
 	public static function canonical( $id, $type ) {

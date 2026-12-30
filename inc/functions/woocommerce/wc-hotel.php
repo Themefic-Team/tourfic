@@ -39,7 +39,8 @@ function tourfic_hotel_booking_callback() {
 	// People number
 	$adult           = isset( $_POST['adult'] ) ? intval( sanitize_text_field( wp_unslash($_POST['adult']) ) ) : '0';
 	$child           = isset( $_POST['child'] ) ? intval( sanitize_text_field( wp_unslash($_POST['child']) ) ) : '0';
-	$children_ages   = isset( $_POST['children_ages'] ) ? sanitize_text_field( wp_unslash($_POST['children_ages']) ) : '0';
+	// Digits only: the value is stored as WooCommerce order item meta, which is printed with wp_kses_post().
+	$children_ages   = isset( $_POST['children_ages'] ) ? Helper::tf_sanitize_age_list( wp_unslash( $_POST['children_ages'] ) ) : '0'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$room_selected   = isset( $_POST['room'] ) ? intval( sanitize_text_field( wp_unslash($_POST['room']) ) ) : ( (isset($_POST["hotel_room_selected"]) && !empty($_POST["hotel_room_selected"])) ? intval( sanitize_text_field( wp_unslash($_POST['hotel_room_selected']) ) ) : 1 );
 	$check_in        = isset( $_POST['check_in_date'] ) ? sanitize_text_field( wp_unslash($_POST['check_in_date']) ) : '';
 	$check_out       = isset( $_POST['check_out_date'] ) ? sanitize_text_field( wp_unslash($_POST['check_out_date']) ) : '';
@@ -970,7 +971,7 @@ function tourfic_display_cart_item_custom_meta_data( $item_data, $cart_item ) {
 	if ( isset( $cart_item['tf_hotel_data']['children_ages'] ) && $cart_item['tf_hotel_data']['children_ages'] != '' ) {
 		$item_data[] = array(
 			'key'   => esc_html__( 'Children Ages', 'tourfic' ),
-			'value' => $cart_item['tf_hotel_data']['children_ages'],
+			'value' => Helper::tf_sanitize_age_list( $cart_item['tf_hotel_data']['children_ages'] ),
 		);
 	}
 
@@ -1076,7 +1077,7 @@ function tourfic_hotel_custom_order_data( $item, $cart_item_key, $values, $order
 	$room_selected        = ! empty( $values['tf_hotel_data']['room'] ) ? $values['tf_hotel_data']['room'] : '';
 	$adult                = ! empty( $values['tf_hotel_data']['adult'] ) ? $values['tf_hotel_data']['adult'] : '';
 	$child                = ! empty( $values['tf_hotel_data']['child'] ) ? $values['tf_hotel_data']['child'] : '';
-	$children_ages        = ! empty( $values['tf_hotel_data']['children_ages'] ) ? $values['tf_hotel_data']['children_ages'] : '';
+	$children_ages        = ! empty( $values['tf_hotel_data']['children_ages'] ) ? Helper::tf_sanitize_age_list( $values['tf_hotel_data']['children_ages'] ) : '';
 	$check_in             = ! empty( $values['tf_hotel_data']['check_in'] ) ? $values['tf_hotel_data']['check_in'] : '';
 	$check_out            = ! empty( $values['tf_hotel_data']['check_out'] ) ? $values['tf_hotel_data']['check_out'] : '';
 	$due                  = ! empty( $values['tf_hotel_data']['due'] ) ? $values['tf_hotel_data']['due'] : '';

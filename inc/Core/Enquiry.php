@@ -431,10 +431,16 @@ abstract class Enquiry {
 											<div id="tf-single-enquiry-accordion-<?php echo esc_attr($key) ?>" class="tf-single-enquiry-collapse">
 												<div class="tf-single-accordion-body">
 													<?php
+														// Responses ("response") come from the customer's e-mail: printed with a strict
+														// allow-list (no class/id/style/data-*) so they cannot drive any admin script.
+														// The site's own replies keep the regular post allow-list.
+														$tf_is_customer_reply = ! empty( $reply["type"] ) && "response" == $reply["type"];
+														$tf_reply_kses        = $tf_is_customer_reply ? array( Helper::class, 'tf_kses_untrusted_html' ) : 'wp_kses_post';
+														$tf_reply_message     = ! empty( $reply["reply_message"] ) ? $reply["reply_message"] : '';
 														if( $email_body_setting == 'html' ) {
-															echo !empty($reply["reply_message_html"]) ? wp_kses_post($reply["reply_message_html"]) : wp_kses_post($reply["reply_message"]);
+															echo !empty($reply["reply_message_html"]) ? call_user_func( $tf_reply_kses, $reply["reply_message_html"] ) : call_user_func( $tf_reply_kses, $tf_reply_message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses above.
 														} else if( $email_body_setting == 'text' ) {
-															echo !empty($reply["reply_message_text"]) ? wp_kses_post(wpautop($reply["reply_message_text"])) : wp_kses_post($reply["reply_message"]);
+															echo !empty($reply["reply_message_text"]) ? wp_kses_post( wpautop( esc_html( $reply["reply_message_text"] ) ) ) : call_user_func( $tf_reply_kses, $tf_reply_message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped/kses above.
 														}
 													?>
 												</div>
@@ -1340,14 +1346,15 @@ abstract class Enquiry {
 		?>
 			<div style="width:100%">
 				<p> <?php echo esc_html__("Hello", 'tourfic') ?> <b><?php echo esc_html( $author_name ) ?></b></p>
-				<?php if( $type = 'new'): ?>
+				<?php if( $type === 'new'): ?>
 					<p> <?php echo esc_html__("A new enquiry has been added to your dashboard", 'tourfic') ?> <?php echo !empty($name) ? esc_html__('by ', 'tourfic') . esc_html($name) : '' ?></p>
 				<?php elseif( $type == "reply"): ?>
 					<p> <?php echo esc_html__("A new response has been added to", 'tourfic'); ?> #<?php echo esc_html($last_id) ?> <?php echo !empty($name) ? esc_html__('by ', 'tourfic') . esc_html($name) : '' ?></p>
 				<?php endif; ?>
 				<?php if( !empty( $body )): ?>
 					<h4>Enquiry Body</h4>
-					<p><?php echo wp_kses_post( $body ) ?></p>
+					<?php // The enquiry text is typed by a (logged-out) visitor: plain text, never markup. ?>
+					<p><?php echo nl2br( esc_html( $body ) ); ?></p>
 				<?php endif; ?>
 				<p><?php esc_html__("Click here to go to the enquiry page:", 'tourfic') ?> <b><a href="<?php echo esc_url( $dashboard_link . "#/" . strtolower($post_type) . '-' . 'enquiries' . '/' . $last_id)  ?>"><?php echo esc_html__("View Enquiry", 'tourfic'); ?></a></b></p>
 			</div>

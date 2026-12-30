@@ -205,7 +205,11 @@ class Migrator {
 			ARRAY_A
 		);
 		foreach ( $meta_rows as $meta_row ) {
-			$value          = maybe_unserialize( $meta_row['meta_value'] );
+			// Decode without creating objects (PHP Object Injection); rows that hold objects are left untouched.
+			$value = is_serialized( $meta_row['meta_value'] ) ? @unserialize( trim( $meta_row['meta_value'] ), array( 'allowed_classes' => false ) ) : $meta_row['meta_value']; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged
+			if ( $this->tourfic_value_has_object( $value ) ) {
+				continue;
+			}
 			$migrated_value = $this->tourfic_replace_shortcode_tags( $value, $shortcode_map );
 			if ( $value !== $migrated_value ) {
 				if ( ! update_metadata_by_mid( 'post', absint( $meta_row['meta_id'] ), $migrated_value ) ) {
@@ -343,6 +347,27 @@ class Migrator {
 	 * @param array $shortcode_map Legacy-to-current shortcode map.
 	 * @return mixed
 	 */
+	/**
+	 * Whether a decoded meta value contains an object (including __PHP_Incomplete_Class).
+	 *
+	 * @param mixed $value Decoded value.
+	 * @return bool
+	 */
+	private function tourfic_value_has_object( $value ) {
+		if ( is_object( $value ) ) {
+			return true;
+		}
+		if ( is_array( $value ) ) {
+			foreach ( $value as $item ) {
+				if ( $this->tourfic_value_has_object( $item ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
 	private function tourfic_replace_shortcode_tags( $value, $shortcode_map ) {
 		if ( is_array( $value ) ) {
 			foreach ( $value as $key => $item ) {

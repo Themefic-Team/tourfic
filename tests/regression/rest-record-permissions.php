@@ -128,6 +128,8 @@ namespace {
 	function esc_html__( $text, $domain = 'default' ) { return $text; }
 	function __( $text, $domain ) { return $text; }
 	function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES ); }
+	function esc_url( $url ) { return (string) $url; }
+	function wp_strip_all_tags( $text ) { return strip_tags( (string) $text ); }
 	function sanitize_key( $key ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ); }
 	function sanitize_text_field( $text ) { return trim( strip_tags( (string) $text ) ); }
 	function absint( $value ) { return abs( (int) $value ); }

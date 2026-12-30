@@ -129,6 +129,30 @@ class TF_Handle_Emails {
 	}
 
 	/**
+	 * Turn a booking/customer value into safe text for the HTML e-mail body.
+	 *
+	 * Booking values (room/tour fields, item meta, billing data) can come from logged-out
+	 * visitors. Markup is dropped and the rest is escaped, so "< span …>" or "< a href=…>"
+	 * can never be rebuilt into an element. Prices produced with wc_price() keep their text
+	 * ("$10.00") because their entities are not double encoded.
+	 *
+	 * @param mixed $value Scalar or list of scalars.
+	 * @return string
+	 */
+	private function email_text( $value ) {
+		if ( is_array( $value ) ) {
+			$value = implode( ', ', array_filter( $value, 'is_scalar' ) );
+		} elseif ( is_object( $value ) ) {
+			$value = method_exists( $value, '__toString' ) ? (string) $value : '';
+		}
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		return esc_html( wp_strip_all_tags( (string) $value ) );
+	}
+
+	/**
 	 * Normalize stored traveler details into a list of traveler records.
 	 *
 	 * @param mixed $traveler_details Stored traveler details.
@@ -414,7 +438,7 @@ class TF_Handle_Emails {
         $booking_details = '<table width="100%" style="max-width: 600px;border-collapse: collapse; color: #5A5A5A; font-family: Inter,sans-serif;"><thead><tr><th align="left" style="color:#0209AF;">Item Name</th><th align="center" style="color:#0209AF;">Quantity</th><th align="right" style="color:#0209AF;">Price</th></tr></thead><tbody style="border-bottom: 1px solid #D9D9D9">';
         foreach ( $order_items_data as $item ) {
             $booking_details .= '<tr>';
-            $booking_details .= '<td style="padding: 15px 0;text-align: left;padding-top: 15px;padding-bottom: 15px;line-height: 1.7;">' . $item['item_name'];
+            $booking_details .= '<td style="padding: 15px 0;text-align: left;padding-top: 15px;padding-bottom: 15px;line-height: 1.7;">' . $this->email_text( $item['item_name'] );
             //item meta data except _order_type,_post_author,_tour_id php loop
             foreach ( $item['item_meta_data'] as $meta_data ) {
                 if ( $meta_data['key'] != '_order_type' && 
@@ -450,7 +474,7 @@ class TF_Handle_Emails {
                     }else{
                         $tf_email_key = $meta_data['key'];
                     }
-                    $booking_details .= '<br><strong>' . $tf_email_key . '</strong>: ' . $meta_data['value'];
+                    $booking_details .= '<br><strong>' . $this->email_text( $tf_email_key ) . '</strong>: ' . $this->email_text( $meta_data['value'] );
                 }
             }
 			if ( $include_traveler_details ) {
@@ -460,7 +484,7 @@ class TF_Handle_Emails {
 			}
 
             $booking_details .= '</td>';
-            $booking_details .= '<td align="center">' . $item['item_quantity'] . '</td>';
+            $booking_details .= '<td align="center">' . absint( $item['item_quantity'] ) . '</td>';
             $booking_details .= '<td align="right"><b>' . wc_price( $item['item_subtotal'] ) . '</b></td>';
             $booking_details .= '</tr>';
 
@@ -470,7 +494,7 @@ class TF_Handle_Emails {
         $booking_details .= '<td align="right"><b>' . wc_price( $booking_subtotal ) . '</b></td></tr>';
         //payment method
         $booking_details .= '<tr style="border-bottom: 1px solid #D9D9D9;"><th colspan="2" align="left" style="padding-bottom:10px">Payment Method</th>';
-        $booking_details .= '<td align="right"><b>' . $payment_method_title . '</b></td></tr>';
+        $booking_details .= '<td align="right"><b>' . $this->email_text( $payment_method_title ) . '</b></td></tr>';
         //Tax
         if(!empty($taxs_summations) && ! $include_traveler_details ){
             $booking_details .= '<tr style="border-bottom: 1px solid #D9D9D9;"><th colspan="2" align="left" style="padding-bottom:10px">Tax</th>';
@@ -503,30 +527,30 @@ class TF_Handle_Emails {
         $replacements = array(
             '{order_id}'       => $order_id,
             '{booking_id}'       => $order_id,
-            '{booking_date}'     => $order_date_created,
-            '{booking_url}'      => $order_url,
+            '{booking_date}'     => $this->email_text( $order_date_created ),
+            '{booking_url}'      => esc_url( $order_url ),
             '{booking_details}'  => $booking_details,
-            '{fullname}'         => $order_data['billing']['first_name'] . ' ' . $order_data['billing']['last_name'],
-            '{user_email}'       => $order_data['billing']['email'],
-            '{address}'          => $order_data['billing']['address_1'] . ' ' . $order_data['billing']['address_2'],
-            '{billing_address}'  => $order_data['billing']['address_1'] . ' ' . $order_data['billing']['address_2'],
-            '{city}'             => $order_data['billing']['city'],
-            '{billing_state}'    => $order_data['billing']['state'],
-            '{billing_zip}'      => $order_data['billing']['postcode'],
-            '{zip}'              => $order_data['billing']['postcode'],
-            '{country}'          => $order_data['billing']['country'],
-            '{phone}'            => $order_data['billing']['phone'],
-            '{shipping_address}' => $order_data['shipping']['address_1'] . ' ' . $order_data['shipping']['address_2'],
-            '{shipping_city}'    => $order_data['shipping']['city'],
-            '{shipping_state}'   => $order_data['shipping']['state'],
-            '{shipping_zip}'     => $order_data['shipping']['postcode'],
-            '{shipping_country}' => $order_data['shipping']['country'],
-            '{shipping_method}'  => $shipping_method_title,
-            '{payment_method}'   => $order_data['payment_method_title'],
+            '{fullname}'         => $this->email_text( $order_data['billing']['first_name'] . ' ' . $order_data['billing']['last_name'] ),
+            '{user_email}'       => $this->email_text( $order_data['billing']['email'] ),
+            '{address}'          => $this->email_text( $order_data['billing']['address_1'] . ' ' . $order_data['billing']['address_2'] ),
+            '{billing_address}'  => $this->email_text( $order_data['billing']['address_1'] . ' ' . $order_data['billing']['address_2'] ),
+            '{city}'             => $this->email_text( $order_data['billing']['city'] ),
+            '{billing_state}'    => $this->email_text( $order_data['billing']['state'] ),
+            '{billing_zip}'      => $this->email_text( $order_data['billing']['postcode'] ),
+            '{zip}'              => $this->email_text( $order_data['billing']['postcode'] ),
+            '{country}'          => $this->email_text( $order_data['billing']['country'] ),
+            '{phone}'            => $this->email_text( $order_data['billing']['phone'] ),
+            '{shipping_address}' => $this->email_text( $order_data['shipping']['address_1'] . ' ' . $order_data['shipping']['address_2'] ),
+            '{shipping_city}'    => $this->email_text( $order_data['shipping']['city'] ),
+            '{shipping_state}'   => $this->email_text( $order_data['shipping']['state'] ),
+            '{shipping_zip}'     => $this->email_text( $order_data['shipping']['postcode'] ),
+            '{shipping_country}' => $this->email_text( $order_data['shipping']['country'] ),
+            '{shipping_method}'  => $this->email_text( $shipping_method_title ),
+            '{payment_method}'   => $this->email_text( $order_data['payment_method_title'] ),
             '{order_total}'      => wc_price($order_total),
             '{order_subtotal}'   => wc_price($order_subtotal),
-            '{order_date}'       => $order_date_created,
-            '{order_status}'     => $order_status,
+            '{order_date}'       => $this->email_text( $order_date_created ),
+            '{order_status}'     => $this->email_text( $order_status ),
             '{site_name}'        => get_bloginfo( 'name' ),
             '{site_url}'         => get_bloginfo( 'url' ),
             '{tour_voucher_downloader}' => $tf_ticket_download,
@@ -585,72 +609,72 @@ class TF_Handle_Emails {
 
         $booking_details = '<table width="100%" style="max-width: 600px;border-collapse: collapse; color: #5A5A5A; font-family: Inter,sans-serif;"><thead><tr><th align="left" style="color:#0209AF;">Item Name</th><th align="center" style="color:#0209AF;">Quantity</th><th align="right" style="color:#0209AF;">Price</th></tr></thead><tbody style="border-bottom: 1px solid #D9D9D9">';
         $booking_details .= '<tr>';
-        $booking_details .= '<td style="padding: 15px 0;text-align: left;padding-top: 15px;padding-bottom: 15px;line-height: 1.7;">' . get_the_title( $order_data['post_id'] );
+        $booking_details .= '<td style="padding: 15px 0;text-align: left;padding-top: 15px;padding-bottom: 15px;line-height: 1.7;">' . esc_html( get_the_title( $order_data['post_id'] ) );
 
         if ( !empty($order_items['room_name']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Room Name:</strong> ' . $order_items['room_name'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Room Name:</strong> ' . $this->email_text( $order_items['room_name'] );
         }
 
         if ( !empty($order_items['room']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Room Count:</strong> ' . $order_items['room'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Room Count:</strong> ' . $this->email_text( $order_items['room'] );
         }
 
         if ( !empty($order_items['tour_date']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Tour Date:</strong> ' . $order_items['tour_date'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Tour Date:</strong> ' . $this->email_text( $order_items['tour_date'] );
         }
         if ( !empty($order_items['tour_time']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Tour Time:</strong> ' . $order_items['tour_time'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Tour Time:</strong> ' . $this->email_text( $order_items['tour_time'] );
         }
         if ( !empty($order_items['tour_extra']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Tour Extra:</strong> ' . $order_items['tour_extra'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Tour Extra:</strong> ' . $this->email_text( $order_items['tour_extra'] );
         }
         if ( !empty($order_items['adult']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Adult:</strong> ' . $order_items['adult'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Adult:</strong> ' . $this->email_text( $order_items['adult'] );
         }
         if ( !empty($order_items['child']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Child:</strong> ' . $order_items['child'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Child:</strong> ' . $this->email_text( $order_items['child'] );
         }
         if ( !empty($order_items['infants']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Infants:</strong> ' . $order_items['infants'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Infants:</strong> ' . $this->email_text( $order_items['infants'] );
         }
         if ( !empty($order_items['pickup_location']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Pickup:</strong> ' . $order_items['pickup_location'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Pickup:</strong> ' . $this->email_text( $order_items['pickup_location'] );
         }
         if ( !empty($order_items['pickup_date']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Pickup Date:</strong> ' . $order_items['pickup_date'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Pickup Date:</strong> ' . $this->email_text( $order_items['pickup_date'] );
         }
         if ( !empty($order_items['pickup_time']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Pickup Time:</strong> ' . $order_items['pickup_time'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Pickup Time:</strong> ' . $this->email_text( $order_items['pickup_time'] );
         }
 
         if ( !empty($order_items['dropoff_location']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Dropoff:</strong> ' . $order_items['dropoff_location'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Dropoff:</strong> ' . $this->email_text( $order_items['dropoff_location'] );
         }
         if ( !empty($order_items['dropoff_date']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Dropoff Date:</strong> ' . $order_items['dropoff_date'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Dropoff Date:</strong> ' . $this->email_text( $order_items['dropoff_date'] );
         }
         if ( !empty($order_items['dropoff_time']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Dropoff Time:</strong> ' . $order_items['dropoff_time'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Dropoff Time:</strong> ' . $this->email_text( $order_items['dropoff_time'] );
         }
 
         if ( !empty($order_items['check_in']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Check In:</strong> ' . $order_items['check_in'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Check In:</strong> ' . $this->email_text( $order_items['check_in'] );
         }
 
         if ( !empty($order_items['check_out']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Check Out:</strong> ' . $order_items['check_out'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Check Out:</strong> ' . $this->email_text( $order_items['check_out'] );
         }
 
         if ( !empty($order_items['children_ages']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Children Ages:</strong> ' . $order_items['children_ages'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Children Ages:</strong> ' . $this->email_text( $order_items['children_ages'] );
         }
 
         if ( !empty($order_items['airport_service_type']) && $order_items['airport_service_type'] != 'undefined' ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Airport Service Type:</strong> ' . $order_items['airport_service_type'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Airport Service Type:</strong> ' . $this->email_text( $order_items['airport_service_type'] );
         }
 
         if ( !empty($order_items['airport_service_fee']) ) {
-            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Airport Service Fee:</strong> ' . $order_items['airport_service_fee'];
+            $booking_details .= '<br><strong style="font-family:Work Sans,sans-serif;">Airport Service Fee:</strong> ' . $this->email_text( $order_items['airport_service_fee'] );
         }
 
         if ( !empty($order_items['due_price']) ) {
@@ -671,7 +695,7 @@ class TF_Handle_Emails {
         $booking_details .= '<td align="right">' . wc_price( $order_items['total_price'] ) . '</td></tr>';
         //payment method
         $booking_details .= '<tr><th colspan="2" align="left" style="padding-bottom:10px">Payment Method</th>';
-        $booking_details .= '<td align="right">' . $order_data['payment_method'] . '</td></tr>';
+        $booking_details .= '<td align="right">' . $this->email_text( $order_data['payment_method'] ) . '</td></tr>';
         //total
         $booking_details .= '<tr><th colspan="2" align="left" style="padding-bottom:10px">Total</th>';
         $booking_details .= '<td align="right">' . wc_price( $order_items['total_price'] ) . '</td></tr>';
@@ -694,7 +718,7 @@ class TF_Handle_Emails {
         if(!empty($tf_booking_fields)){
             foreach($tf_booking_fields as $single){
                 if(!empty($single['reg-field-label']) && !empty($order_data['shipping_details'][$single['reg-field-name']])){
-                    $customer_details .= '<strong>'.$single['reg-field-label'].':</strong> ' . esc_html( $order_data['shipping_details'][$single['reg-field-name']] ) . '<br>';
+                    $customer_details .= '<strong>' . esc_html( $single['reg-field-label'] ) . ':</strong> ' . esc_html( $order_data['shipping_details'][$single['reg-field-name']] ) . '<br>';
                 }
             }
         }else{
@@ -732,11 +756,11 @@ class TF_Handle_Emails {
             '{billing_zip}'      => $order_billing_postcode,
             '{country}'          => $order_billing_country,
             '{phone}'            => $order_billing_phone,
-            '{payment_method}'   => $payment_method_title,
+            '{payment_method}'   => $this->email_text( $payment_method_title ),
             '{order_total}'      => wc_price($order_total),
             '{order_subtotal}'   => wc_price($order_subtotal),
-            '{order_date}'       => $order_date_created,
-            '{order_status}'     => $order_status,
+            '{order_date}'       => $this->email_text( $order_date_created ),
+            '{order_status}'     => $this->email_text( $order_status ),
             '{site_name}'        => get_bloginfo( 'name' ),
             '{site_url}'         => get_bloginfo( 'url' ),
             '{tour_voucher_downloader}' => '',

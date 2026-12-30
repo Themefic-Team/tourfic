@@ -817,7 +817,7 @@
                         }
                     }
 
-                    $('.tf-date-picker').each(function () {
+                    $('input.tf-date-picker').each(function () {
                         let format = $(this).data('format') || "Y/m/d";
                         flatpickr(this, Object.assign({
                             dateFormat: format

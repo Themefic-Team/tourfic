@@ -3065,7 +3065,7 @@ function convertTo24HourFormat(timeStr) {
                         }
                     }
 
-                    $('.tf-date-picker').each(function () {
+                    $('input.tf-date-picker').each(function () {
                         let format = $(this).data('format') || "Y/m/d";
                         flatpickr(this, Object.assign({
                             dateFormat: format
@@ -7410,7 +7410,7 @@ window.tfFlatpickrArrows = window.tfFlatpickrArrows || {
                         $popup.addClass('show');
                     }
 
-                    $popup.find('.tf-date-picker').each(function() {
+                    $popup.find('input.tf-date-picker').each(function() {
                         let format = $(this).data('format') || "Y/m/d";
                         flatpickr(this, Object.assign({
                             dateFormat: format

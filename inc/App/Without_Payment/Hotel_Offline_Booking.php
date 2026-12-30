@@ -46,7 +46,8 @@ class Hotel_Offline_Booking extends Without_Payment_Booking{
 		$location        = isset( $_POST['location'] ) ? sanitize_text_field( wp_unslash($_POST['location']) ) : '';
 		$adult           = isset( $_POST['adult'] ) ? intval( sanitize_text_field( wp_unslash($_POST['adult']) ) ) : '0';
 		$child           = isset( $_POST['child'] ) ? intval( sanitize_text_field( wp_unslash($_POST['child']) ) ) : '0';
-		$children_ages   = isset( $_POST['children_ages'] ) ? sanitize_text_field( wp_unslash($_POST['children_ages']) ) : '0';
+		// Digits only: the value is stored with the booking and printed in admin screens and e-mails.
+		$children_ages   = isset( $_POST['children_ages'] ) ? Helper::tf_sanitize_age_list( wp_unslash( $_POST['children_ages'] ) ) : '0'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$room_selected   = isset( $_POST['room'] ) ? intval( sanitize_text_field( wp_unslash($_POST['room']) ) ) : '0';
 		$check_in        = isset( $_POST['check_in_date'] ) ? sanitize_text_field( wp_unslash($_POST['check_in_date']) ) : '';
 		$check_out       = isset( $_POST['check_out_date'] ) ? sanitize_text_field( wp_unslash($_POST['check_out_date']) ) : '';
@@ -66,6 +67,14 @@ class Hotel_Offline_Booking extends Without_Payment_Booking{
 		}
 
 		$total_people    = $adult + $child;
+
+		// Same date rules as the cart: real dates, check-out after check-in, bounded stay.
+		// The availability code below walks the stay one day at a time, so stop here before it runs.
+		if ( $check_in && $check_out && ! \Tourfic\Classes\Woocommerce\Booking_Validation::dates( $check_in, $check_out ) ) {
+			$response['errors'][] = esc_html__( 'Please select valid check-in and check-out dates.', 'tourfic' );
+			echo wp_json_encode( $response );
+			die();
+		}
 
 		# Calculate night number
 		$day_difference = 0;

@@ -426,6 +426,15 @@ class Helper {
 			'tf_apartment_opt',
 			'tf_apartments_opt',
 			'tf_carrental_opt',
+			// Other plugin-managed keys (saved in code, never through Custom Fields).
+			'tf_faqs',
+			'tf_email_templates_metabox',
+			'tf_template_type',
+			'tf_template_service',
+			'tf_template_active',
+			'tf_taxonomy_type',
+			'tf_taxonomy_term',
+			'tf_builder_type',
 		);
 
 		if ( ( '' === $meta_type || 'post' === $meta_type ) && in_array( $meta_key, $keys, true ) ) {
@@ -4367,6 +4376,104 @@ class Helper {
 		}
 
 		return preg_replace( '/<(?=\s*[A-Za-z\/!?])/', '', $details );
+	}
+
+	/**
+	 * Normalise a "children ages" value to a comma separated list of whole numbers.
+	 *
+	 * The booking forms post the ages picked from a numeric <select> ("5,7"). The raw value is
+	 * request data from logged-out visitors and ends up in WooCommerce order item meta, which
+	 * WooCommerce prints through wp_kses_post(), so anything that is not a number is dropped.
+	 *
+	 * @param mixed    $value     String ("5,7") or array of ages.
+	 * @param int|null $max_count Optional maximum number of ages to keep (e.g. the child count).
+	 *
+	 * @return string
+	 */
+	public static function tf_sanitize_age_list( $value, $max_count = null ) {
+		if ( is_array( $value ) ) {
+			$value = implode( ',', array_map( 'strval', array_filter( $value, 'is_scalar' ) ) );
+		}
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		$ages = array();
+		foreach ( explode( ',', (string) $value ) as $age ) {
+			$age = trim( $age );
+			if ( '' !== $age && preg_match( '/^\d{1,3}$/', $age ) ) {
+				$ages[] = absint( $age );
+			}
+		}
+
+		if ( null !== $max_count && $max_count >= 0 ) {
+			$ages = array_slice( $ages, 0, absint( $max_count ) );
+		}
+
+		return implode( ',', $ages );
+	}
+
+	/**
+	 * Allowed HTML for markup that comes from outside the site (e.g. customer e-mail replies).
+	 *
+	 * Unlike wp_kses_post() no class, id, style or data-* attributes are allowed, so stored
+	 * markup can never match a selector used by Tourfic/WooCommerce scripts (flatpickr,
+	 * select2, tooltips) and feed them attacker controlled options.
+	 *
+	 * @return array
+	 */
+	public static function tf_untrusted_html_kses() {
+		$cell = array(
+			'colspan' => true,
+			'rowspan' => true,
+			'align'   => true,
+		);
+
+		return array(
+			'a'          => array( 'href' => true, 'title' => true ),
+			'b'          => array(),
+			'blockquote' => array(),
+			'br'         => array(),
+			'code'       => array(),
+			'div'        => array(),
+			'em'         => array(),
+			'h1'         => array(),
+			'h2'         => array(),
+			'h3'         => array(),
+			'h4'         => array(),
+			'h5'         => array(),
+			'h6'         => array(),
+			'hr'         => array(),
+			'i'          => array(),
+			'img'        => array( 'src' => true, 'alt' => true, 'width' => true, 'height' => true ),
+			'li'         => array(),
+			'ol'         => array(),
+			'p'          => array(),
+			'pre'        => array(),
+			'small'      => array(),
+			'span'       => array(),
+			'strong'     => array(),
+			'table'      => array(),
+			'tbody'      => array(),
+			'td'         => $cell,
+			'tfoot'      => array(),
+			'th'         => $cell,
+			'thead'      => array(),
+			'tr'         => array(),
+			'u'          => array(),
+			'ul'         => array(),
+		);
+	}
+
+	/**
+	 * Print markup that comes from outside the site with the strict allow-list above.
+	 *
+	 * @param string $html Untrusted HTML.
+	 *
+	 * @return string
+	 */
+	public static function tf_kses_untrusted_html( $html ) {
+		return wp_kses( (string) $html, self::tf_untrusted_html_kses() );
 	}
 
     static function tf_get_deposit_amount( $room, $price, &$deposit_amount, &$has_deposit, $discount = 0 ) {

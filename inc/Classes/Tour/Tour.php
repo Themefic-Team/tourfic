@@ -3208,7 +3208,8 @@ class Tour {
 						continue;
 					}
 
-					[$range_start, $range_end] = tourfic_split_date_range( $range );
+					// Availability ranges are saved by the tour owner and may span years.
+					[$range_start, $range_end] = tourfic_split_date_range( $range, true, false );
 					$range_start_ts = strtotime($range_start);
 					$range_end_ts   = strtotime($range_end);
 

@@ -30,6 +30,12 @@ class Pricing {
 
 		$interval = $pickup_datetime->diff( $dropoff_datetime );
 
+		// The price loops walk the rental one day at a time: keep visitor ranges bounded (Denial of Service).
+		$max_days = function_exists( 'tourfic_max_date_range_days' ) ? tourfic_max_date_range_days() : 730;
+		if ( (int) $interval->days > $max_days ) {
+			return $duration_data;
+		}
+
 		$total_hours = ( $interval->days * 24 ) + $interval->h + ( $interval->i / 60 );
 		if ( $total_hours < 1 ) {
 			$total_hours = 1;

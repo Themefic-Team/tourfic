@@ -1023,6 +1023,16 @@ class TF_Options {
 			);
 		}
 
+		// One availability entry is written per day: keep the range bounded (Denial of Service by any user who can edit a listing).
+		if ( $this->tf_availability_range_too_long( $check_in_timestamp, $check_out_timestamp ) ) {
+			wp_send_json_error(
+				array(
+					'status'  => false,
+					'message' => esc_html__( 'The selected date range is too long.', 'tourfic' ),
+				)
+			);
+		}
+
 		$existing_availability = 'true' === $new_post
 			? $this->tf_safe_json_decode_assoc( $avail_date )
 			: $this->tf_safe_json_decode_assoc( $room_meta['avail_date'] ?? array(), true );
@@ -1256,6 +1266,16 @@ class TF_Options {
 				array(
 					'status'  => false,
 					'message' => esc_html__( 'Check in date must be less than or equal to check out date.', 'tourfic' ),
+				)
+			);
+		}
+
+		// One availability entry is written per day: keep the range bounded (Denial of Service by any user who can edit a listing).
+		if ( $this->tf_availability_range_too_long( $check_in_timestamp, $check_out_timestamp ) ) {
+			wp_send_json_error(
+				array(
+					'status'  => false,
+					'message' => esc_html__( 'The selected date range is too long.', 'tourfic' ),
 				)
 			);
 		}
@@ -1697,6 +1717,20 @@ class TF_Options {
 		update_post_meta( $post_id, 'tf_apartment_opt', $meta );
 	}
 
+
+	/**
+	 * Whether an administrator availability range is too long to expand day by day.
+	 *
+	 * @param int $check_in_timestamp  Start timestamp.
+	 * @param int $check_out_timestamp End timestamp.
+	 * @return bool
+	 */
+	private function tf_availability_range_too_long( $check_in_timestamp, $check_out_timestamp ) {
+		$max_days = (int) apply_filters( 'tourfic_max_availability_range_days', 3660 );
+		$max_days = $max_days > 0 ? $max_days : 3660;
+
+		return ( (int) $check_out_timestamp - (int) $check_in_timestamp ) > $max_days * DAY_IN_SECONDS;
+	}
 
 	function tf_convert_date_format( $date, $currentFormat ) {
 		$dateTime = \DateTime::createFromFormat( $currentFormat, $date );

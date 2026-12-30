@@ -379,7 +379,8 @@ class Apartment {
 
 		if ( empty( $feature_term_ids ) ) {
 			$legacy_meta = get_post_meta( $post_id, 'tf_apartments_opt', true );
-			$legacy_amenities = ! empty( $legacy_meta['amenities'] ) ? maybe_unserialize( $legacy_meta['amenities'] ) : array();
+			// The meta is already unserialized by WordPress; decode the inner value without creating objects (PHP Object Injection).
+			$legacy_amenities = ! empty( $legacy_meta['amenities'] ) ? Helper::tf_data_types( $legacy_meta['amenities'] ) : array();
 
 			if ( is_array( $legacy_amenities ) ) {
 				foreach ( $legacy_amenities as $legacy_amenity ) {

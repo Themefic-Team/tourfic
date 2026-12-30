@@ -191,10 +191,17 @@ if ( ! class_exists( 'Tourfic_Booking_Rest_API' ) ) {
 			}
 
 			$order_details = json_decode( $order['order_details'] );
-			
+
+			// The dashboard prints tour_extra as HTML: send it as escaped text (prices keep their currency entity).
+			if ( is_object( $order_details ) && isset( $order_details->tour_extra ) && is_scalar( $order_details->tour_extra ) ) {
+				$order_details->tour_extra = esc_html( wp_strip_all_tags( (string) $order_details->tour_extra ) );
+				$order['order_details']    = wp_json_encode( $order_details );
+			}
+
             //post title
             if ( ! empty( $order['post_id'] ) ) {
-				$order['order_detail']['post_name'] = '<a href="' . get_the_permalink( $order['post_id'] ) . '" target="_blank">' . get_the_title( $order['post_id'] ) . '</a>';
+				// Rendered as HTML by the dashboard: URL and title are escaped here.
+				$order['order_detail']['post_name'] = '<a href="' . esc_url( get_the_permalink( $order['post_id'] ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( get_the_title( $order['post_id'] ) ) . '</a>';
 			}
 
             //order date
@@ -203,9 +210,12 @@ if ( ! class_exists( 'Tourfic_Booking_Rest_API' ) ) {
             }
 
             //booked by
-            $tf_booking_by = get_user_by('id', $order['customer_id']);
+            $tf_booking_by = ! empty( $order['customer_id'] ) ? get_user_by( 'id', $order['customer_id'] ) : false;
             if("offline"==$order['payment_method'] && empty($tf_booking_by)){
                 $order['order_detail']['booked_by'] = "Administrator";
+            }elseif( empty( $tf_booking_by ) ){
+                // WooCommerce guest checkout (customer_id 0).
+                $order['order_detail']['booked_by'] = esc_html__( 'Guest', 'tourfic' );
             }else{
                 $order['order_detail']['booked_by'] = !empty($tf_booking_by->roles[0]) ? esc_html($tf_booking_by->roles[0]) : 'Administrator';
             }
