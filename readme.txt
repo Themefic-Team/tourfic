@@ -3,7 +3,7 @@ Contributors: themefic, kamrul0424, jahidcse, mehedi890, mdashikul, hellokhoyer,
 Tags: travel-booking, hotel-booking, tour-booking, car-rental, multivendor-marketplace
 Requires at least: 5.4
 Tested up to: 7.1
-Stable tag: 3.0.7
+Stable tag: 3.0.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -483,6 +483,10 @@ Back up your database and files before updating. This release migrates Tourfic s
 
 == Changelog ==
 
+= 3.0.8 – Dec 23, 2026 =
+- Fixed: Calendar display and functionality issues.
+- Fixed: Tour search functionality and related issues.
+
 = 3.0.7 – Dec 23, 2026 =
 - Security: Fixed multiple stored XSS vulnerabilities.
 - Security: Improved data sanitization and output escaping.
@@ -490,13 +494,6 @@ Back up your database and files before updating. This release migrates Tourfic s
 - Fix: Corrected search and page template conflicts.
 - Fix: Resolved PHP 8 errors and warnings.
 - Fix: Fixed missing comments and admin list display issues.
-
-= 3.0.6 – Dec 16, 2026 =
-- Added: Hotel option booking functionality.
-- Improved: Metabox design and layout.
-- Improved: Features UI design and integration.
-- Fixed: Spacing and padding issues.
-- Updated: Class names for better consistency.
  
 **Old Changelog can be found [here](https://community.themefic.com/changelog/)**.
 
