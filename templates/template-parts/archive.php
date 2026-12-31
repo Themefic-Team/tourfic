@@ -57,7 +57,6 @@ if($tourfic_post_type == "tf_hotel"){
 
 $tourfic_map_settings = !empty(Helper::tfopt('google-page-option')) ? Helper::tfopt('google-page-option') : "default";
 $tourfic_map_api = !empty(Helper::tfopt('tf-googlemapapi')) ? Helper::tfopt('tf-googlemapapi') : '';
-$tourfic_map_marker = !empty(Helper::tfopt('map_template_marker')) ? Helper::tfopt('map_template_marker') : '';
 
 if( ( $tourfic_post_type == "tf_hotel" && $tourfic_hotel_arc_selected_template=="design-1" ) || ( $tourfic_post_type == "tf_tours" && $tourfic_tour_arc_selected_template=="design-1" ) ){
 ?>
@@ -784,7 +783,7 @@ elseif( ( $tourfic_post_type == "tf_hotel" && $tourfic_hotel_arc_selected_templa
                                 </svg>
                                 <span><?php echo esc_html__('List view', 'tourfic') ?></span>
                             </a>
-                            <div id="map-marker" data-marker="<?php echo esc_url(TOURFIC_ASSETS_URL . 'app/images/cluster-marker.png'); ?>"></div>
+                            <div id="map-marker" data-marker="<?php echo esc_url( Helper::tourfic_map_marker_url() ); ?>"></div>
                             <div class="tf-hotel-archive-map-wrap">
                                 <div id="tf-hotel-archive-map"></div>
                             </div>

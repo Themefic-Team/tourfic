@@ -156,6 +156,17 @@ class Helper {
 	}
 
 	/**
+	 * Marker image of the archive and search maps: the one from the settings, or the default.
+	 *
+	 * @return string
+	 */
+	static function tourfic_map_marker_url() {
+		$marker = self::tfopt( 'map_template_marker' );
+
+		return ! empty( $marker ) && is_string( $marker ) ? $marker : TOURFIC_ASSETS_URL . 'app/images/cluster-marker.png';
+	}
+
+	/**
 	 * Validate a booking unique ID stored in tour order metadata.
 	 *
 	 * @param mixed $unique_id Stored booking unique ID.

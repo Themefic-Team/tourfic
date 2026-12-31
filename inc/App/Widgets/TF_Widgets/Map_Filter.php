@@ -688,7 +688,7 @@ class Map_Filter extends \WP_Widget {
                                 </div>
 
                                 <div class="tf-details-right tf-archive-right">
-                                    <div id="map-marker" data-marker="<?php echo esc_url(TOURFIC_ASSETS_URL . 'app/images/cluster-marker.png'); ?>"></div>
+                                    <div id="map-marker" data-marker="<?php echo esc_url( Helper::tourfic_map_marker_url() ); ?>"></div>
                                     <div class="tf-hotel-archive-map-wrap">
                                         <div id="tf-hotel-archive-map"></div>
                                     </div>

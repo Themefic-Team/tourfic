@@ -348,11 +348,11 @@ class Enqueue {
 
 		if ( $tf_should_enqueue_google_map ) {
 			$tf_map_api_key = ! empty( Helper::tfopt( 'tf-googlemapapi' ) ) ? Helper::tfopt( 'tf-googlemapapi' ) : '';
+			// Do not add loading=async: the scripts below use google.maps as soon as they run.
 			$tf_google_map_url = add_query_arg(
 				array(
 					'key'       => $tf_map_api_key,
 					'libraries' => 'places',
-					'loading'   => 'async',
 				),
 				'https://maps.googleapis.com/maps/api/js'
 			);
