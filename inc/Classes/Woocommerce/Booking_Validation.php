@@ -71,6 +71,12 @@ class Booking_Validation {
 		return $start && $end && ( $same_day ? $end >= $start : $end > $start );
 	}
 
+	/** Validate the dates a customer asks for. Unlike saved availability rules, their length is limited. */
+	public static function stay( $from, $to ) {
+		return self::dates( $from, $to )
+			&& self::date( $from )->diff( self::date( $to ) )->days <= max( 1, absint( apply_filters( 'tourfic_max_booking_days', 730 ) ) );
+	}
+
 	public static function canonical( $id, $type ) {
 		$id = self::id( $id );
 		if ( $id && apply_filters( 'wpml_is_translated_post_type', false, $type ) ) {

@@ -115,7 +115,7 @@ if ( ! class_exists( 'Tourfic_Hotel_Rest_API' ) ) {
 					);
 					foreach ( $unserialize_array as $item ) {
 						if ( ! empty( $tf_hotels_opt[ $item ] ) && is_serialized( $tf_hotels_opt[ $item ] ) ) {
-							$tf_hotels_opt[ $item ] = unserialize( $tf_hotels_opt[ $item ] );
+							$tf_hotels_opt[ $item ] = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotels_opt[ $item ] );
 						}
 					}
 

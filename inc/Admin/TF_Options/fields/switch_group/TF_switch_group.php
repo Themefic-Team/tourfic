@@ -31,7 +31,7 @@ if ( ! class_exists( 'Tourfic_Switch_Group' ) ) {
 				$class                 = $class . ' ' . $class_attribute_value;
 			}
             $column = ( ! empty( $this->field['column'] ) ) ? $this->field['column'] : 3;
-			$value  = ( ! empty( $this->value ) && ! is_array( $this->value ) ) ? unserialize( $this->value ) : $this->value;
+			$value  = ( ! empty( $this->value ) && ! is_array( $this->value ) ) ? \Tourfic\Classes\Helper::tf_unserialize( $this->value ) : $this->value;
 			?>
 			<div class="tf-switch-group-wrap tf-switch-group-wrap-<?php echo esc_attr($this->field['id']);?> tf-switch-column-<?php echo esc_attr($column); ?>">
 				<?php 

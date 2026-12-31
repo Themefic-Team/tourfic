@@ -486,7 +486,7 @@ class TF_Demo_Importer {
 									$tf_hotel_exc_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 										return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 									}, $post_meta['tf_hotels_opt']['room'] );
-									$room               = unserialize( $tf_hotel_exc_value );
+									$room               = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_exc_value );
 								}
 								// Combine the attachment IDs into a comma-separated string
 								$gallery_ids_string = implode( ',', $gallery_images );
@@ -529,7 +529,7 @@ class TF_Demo_Importer {
 								$tf_hotel_exc_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 									return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 								}, $post_meta['tf_hotels_opt']['room'] );
-								$room               = unserialize( $tf_hotel_exc_value );
+								$room               = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_exc_value );
 							}
 
 							$features      = json_decode( $row[ $column_index ], true );
@@ -561,7 +561,7 @@ class TF_Demo_Importer {
 								$tf_hotel_exc_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 									return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 								}, $post_meta['tf_hotels_opt']['room'] );
-								$room               = unserialize( $tf_hotel_exc_value );
+								$room               = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_exc_value );
 							}
 
 							$field_values        = explode( '|', $row[ $column_index ] );
@@ -1191,7 +1191,7 @@ class TF_Demo_Importer {
 					}
 
 					if ( $field == 'disabled_day' && ! empty( $row[ $column_index ] ) ) {
-						$post_meta['tf_tours_opt']['disabled_day'] = unserialize( $row[ $column_index ] );
+						$post_meta['tf_tours_opt']['disabled_day'] = \Tourfic\Classes\Helper::tf_unserialize( $row[ $column_index ] );
 					}
 
 					if ( $field == 'tc-section-title' ) {
@@ -1261,7 +1261,7 @@ class TF_Demo_Importer {
 								$tf_hotel_exc_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 									return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 								}, $post_meta['tf_tours_opt']['itinerary'] );
-								$itinerary          = unserialize( $tf_hotel_exc_value );
+								$itinerary          = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_exc_value );
 							}
 
 							// Combine the attachment IDs into a comma-separated string
@@ -1842,7 +1842,7 @@ class TF_Demo_Importer {
 										$tf_hotel_exc_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 											return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 										}, $post_meta['tf_apartment_opt']['rooms'] );
-										$room               = unserialize( $tf_hotel_exc_value );
+										$room               = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_exc_value );
 									}
 									// Combine the attachment IDs into a comma-separated string
 									$gallery_ids_string = implode( ',', $gallery_images );
@@ -1885,7 +1885,7 @@ class TF_Demo_Importer {
 								$tf_aprt_exc_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 									return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 								}, $post_meta['tf_apartment_opt']['amenities'] );
-								$room              = unserialize( $tf_aprt_exc_value );
+								$room              = \Tourfic\Classes\Helper::tf_unserialize( $tf_aprt_exc_value );
 							}
 
 							$amenities_features = json_decode( $row[ $column_index ], true );

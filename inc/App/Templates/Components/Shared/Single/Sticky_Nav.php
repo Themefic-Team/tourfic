@@ -155,7 +155,7 @@ class Sticky_Nav {
 
 		$disable_car_time_slot    = ! empty( Helper::tfopt( 'disable-car-time-slots' ) ) ? boolval( Helper::tfopt( 'disable-car-time-slots' ) ) : false;
 		$car_time_slots           = ! empty( Helper::tfopt( 'car_time_slots' ) ) ? Helper::tfopt( 'car_time_slots' ) : '';
-		$unserialize_time_slots   = ! empty( $car_time_slots ) ? unserialize( $car_time_slots ) : [];
+		$unserialize_time_slots   = ! empty( $car_time_slots ) ? \Tourfic\Classes\Helper::tf_unserialize( $car_time_slots ) : [];
 
 		$time_interval     = 30;
 		$start_time_str    = '00:00';

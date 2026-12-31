@@ -270,6 +270,9 @@ abstract class TF_Backend_Booking {
 		if ( strtotime( $to ) <= strtotime( $from ) ) {
 			$this->request_error( esc_html__( 'Check-out must be after check-in.', 'tourfic' ), $booking );
 		}
+		if ( strtotime( $to ) - strtotime( $from ) > ( max( 1, absint( apply_filters( 'tourfic_max_booking_days', 730 ) ) ) + 1 ) * 86400 ) {
+			$this->request_error( esc_html__( 'The selected date range is too long.', 'tourfic' ), $booking );
+		}
 	}
 
 	protected function request_error( $message, $booking = false, $field = '' ) {

@@ -145,21 +145,21 @@ while ( have_posts() ) : the_post();
         $tourfic_hotel_faqs_value = preg_replace_callback ( '!s:(\d+):"(.*?)";!', function($match) {
             return ($match[1] == strlen($match[2])) ? $match[0] : 's:' . strlen($match[2]) . ':"' . $match[2] . '";';
         }, $tourfic_faqs );
-        $tourfic_faqs = unserialize( $tourfic_hotel_faqs_value );
+        $tourfic_faqs = \Tourfic\Classes\Helper::tf_unserialize( $tourfic_hotel_faqs_value );
     }
 	$tourfic_inc             = !empty($tourfic_meta['inc']) ? $tourfic_meta['inc'] : null;
 	if( !empty($tourfic_inc) && gettype($tourfic_inc)=="string" ){
         $tourfic_hotel_inc_value = preg_replace_callback ( '!s:(\d+):"(.*?)";!', function($match) {
             return ($match[1] == strlen($match[2])) ? $match[0] : 's:' . strlen($match[2]) . ':"' . $match[2] . '";';
         }, $tourfic_inc );
-        $tourfic_inc = unserialize( $tourfic_hotel_inc_value );
+        $tourfic_inc = \Tourfic\Classes\Helper::tf_unserialize( $tourfic_hotel_inc_value );
     }
 	$tourfic_exc             = !empty($tourfic_meta['exc']) ? $tourfic_meta['exc'] : null;
 	if( !empty($tourfic_exc) && gettype($tourfic_exc)=="string" ){
         $tourfic_hotel_exc_value = preg_replace_callback ( '!s:(\d+):"(.*?)";!', function($match) {
             return ($match[1] == strlen($match[2])) ? $match[0] : 's:' . strlen($match[2]) . ':"' . $match[2] . '";';
         }, $tourfic_exc );
-        $tourfic_exc = unserialize( $tourfic_hotel_exc_value );
+        $tourfic_exc = \Tourfic\Classes\Helper::tf_unserialize( $tourfic_hotel_exc_value );
 	}
 
 	$tourfic_inc_icon        = ! empty( $tourfic_meta['inc_icon'] ) ? $tourfic_meta['inc_icon'] : null;
@@ -171,7 +171,7 @@ while ( have_posts() ) : the_post();
         $tourfic_hotel_itineraries_value = preg_replace_callback ( '!s:(\d+):"(.*?)";!', function($match) {
             return ($match[1] == strlen($match[2])) ? $match[0] : 's:' . strlen($match[2]) . ':"' . $match[2] . '";';
         }, $tourfic_itineraries );
-        $tourfic_itineraries = unserialize( $tourfic_hotel_itineraries_value );
+        $tourfic_itineraries = \Tourfic\Classes\Helper::tf_unserialize( $tourfic_hotel_itineraries_value );
     }
 
 	$tourfic_terms_and_conditions = ! empty( $tourfic_meta['terms_conditions'] ) ? $tourfic_meta['terms_conditions'] : '';

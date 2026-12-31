@@ -863,9 +863,9 @@ class Migrator {
     			$options["color-palette-template"] = 'custom'; 
 			}
 
-			$prev_primary = !empty($options['tourfic-design1-global-color']) ? unserialize($options['tourfic-design1-global-color']) : '';
-			$prev_body_text = !empty($options['tourfic-design1-p-global-color']) ? unserialize($options['tourfic-design1-p-global-color']) : '';
-			$prev_template3 = !empty($options['tourfic-template3-bg']) ? unserialize($options['tourfic-template3-bg']) : '';
+			$prev_primary = !empty($options['tourfic-design1-global-color']) ? \Tourfic\Classes\Helper::tf_unserialize($options['tourfic-design1-global-color']) : '';
+			$prev_body_text = !empty($options['tourfic-design1-p-global-color']) ? \Tourfic\Classes\Helper::tf_unserialize($options['tourfic-design1-p-global-color']) : '';
+			$prev_template3 = !empty($options['tourfic-template3-bg']) ? \Tourfic\Classes\Helper::tf_unserialize($options['tourfic-template3-bg']) : '';
 			$tf_brand_data = ! empty( Helper::tf_data_types( Helper::tfopt( "tf-custom-brand" ) ) ) ? Helper::tf_data_types( Helper::tfopt( "tf-custom-brand" ) ) : [];
 			$tf_text_data = ! empty( Helper::tf_data_types( Helper::tfopt( "tf-custom-text" ) ) ) ? Helper::tf_data_types( Helper::tfopt( "tf-custom-text" ) ) : [];
 			$tf_border_data = ! empty( Helper::tf_data_types( Helper::tfopt( "tf-custom-border" ) ) ) ? Helper::tf_data_types( Helper::tfopt( "tf-custom-border" ) ) : [];
@@ -970,7 +970,7 @@ class Migrator {
 				}
 
 				if ( ! empty( $old_meta['tf_room'] ) ) {
-					$rooms = unserialize( $old_meta['tf_room'][0] );
+					$rooms = \Tourfic\Classes\Helper::tf_unserialize( $old_meta['tf_room'][0] );
 					foreach ( $rooms as $room ) {
 						$new_meta['room'][] = [
 							"enable"      => "1",
@@ -984,7 +984,7 @@ class Migrator {
 				}
 
 				if ( ! empty( $old_meta['tf_faqs'] ) ) {
-					$faqs = unserialize( $old_meta['tf_faqs'][0] );
+					$faqs = \Tourfic\Classes\Helper::tf_unserialize( $old_meta['tf_faqs'][0] );
 					foreach ( $faqs as $faq ) {
 						$new_meta['faq'][] = [
 							'title'       => $faq['name'],
@@ -1078,7 +1078,7 @@ class Migrator {
 			$tours = get_posts( [ 'post_type' => 'tf_tours', 'numberposts' => - 1, ] );
 			foreach ( $tours as $tour ) {
 				$old_meta             = get_post_meta( $tour->ID );
-				$tour_options         = unserialize( $old_meta['tf_tours_option'][0] );
+				$tour_options         = \Tourfic\Classes\Helper::tf_unserialize( $old_meta['tf_tours_option'][0] );
 				$tour_options['type'] = 'continuous';
 				update_post_meta(
 					$tour->ID,
@@ -1106,7 +1106,7 @@ class Migrator {
 			foreach ( $tours as $tour ) {
 				$old_meta = get_post_meta( $tour->ID );
 				if ( ! empty( $old_meta['tf_tours_option'] ) ) {
-					$tour_options = unserialize( $old_meta['tf_tours_option'][0] );
+					$tour_options = \Tourfic\Classes\Helper::tf_unserialize( $old_meta['tf_tours_option'][0] );
 
 					if ( isset( $tour_options['hightlights_thumbnail'] ) && is_array( $tour_options['hightlights_thumbnail'] ) ) {
 						$tour_options['hightlights_thumbnail'] = $tour_options['hightlights_thumbnail']['url'];
@@ -1155,7 +1155,7 @@ class Migrator {
 			foreach ( $hotels as $hotel ) {
 				$old_meta = get_post_meta( $hotel->ID );
 				if ( ! empty( $old_meta['tf_hotel'] ) ) {
-					$hotel_options = unserialize( $old_meta['tf_hotel'][0] );
+					$hotel_options = \Tourfic\Classes\Helper::tf_unserialize( $old_meta['tf_hotel'][0] );
 
 
 					// $tour_options = serialize( $tour_options );
@@ -1453,7 +1453,7 @@ class Migrator {
 					$tf_hotel_rooms_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 						return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 					}, $rooms );
-					$rooms                = unserialize( $tf_hotel_rooms_value );
+					$rooms                = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_rooms_value );
 				}
 
 				$current_user_id = get_current_user_id();
@@ -1826,7 +1826,7 @@ class Migrator {
 							$cont_custom_date_unserial = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 								return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 							}, $cont_custom_date );
-							$cont_custom_date          = unserialize( $cont_custom_date_unserial );
+							$cont_custom_date          = \Tourfic\Classes\Helper::tf_unserialize( $cont_custom_date_unserial );
 						}
 
 						if(!empty($cont_custom_date)){

@@ -197,8 +197,158 @@ if ( ! function_exists( 'tourfic_get_public_search_request' ) ) {
 			}
 		}
 
+		return tourfic_sanitize_search_request_dates( $request );
+	}
+}
+
+if ( ! function_exists( 'tourfic_sanitize_request_date' ) ) {
+	/**
+	 * Accept only a plain calendar date from a visitor request.
+	 *
+	 * Relative text such as "+999999 days", which PHP date classes would otherwise
+	 * follow, is rejected.
+	 *
+	 * @param mixed $date Date in any format supported by the Tourfic settings.
+	 * @return string Date as Y/m/d (or unchanged when already Y-m-d), empty string if invalid.
+	 */
+	function tourfic_sanitize_request_date( $date ) {
+		$date = is_scalar( $date ) ? trim( sanitize_text_field( (string) $date ) ) : '';
+		if ( ! preg_match( '/^\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}$/D', $date ) ) {
+			return '';
+		}
+
+		$parsed = tourfic_tour_parse_user_date( $date );
+		if ( ! $parsed instanceof DateTimeImmutable ) {
+			return '';
+		}
+
+		return $parsed->format( 'Y-m-d' ) === $date ? $date : $parsed->format( 'Y/m/d' );
+	}
+}
+
+if ( ! function_exists( 'tourfic_is_request_stay_allowed' ) ) {
+	/**
+	 * Check a requested date range: both dates valid, in order and not longer than the maximum stay.
+	 *
+	 * Every day of a requested range is checked against availability, so an unlimited
+	 * range would let one request keep the server busy for minutes.
+	 *
+	 * @param mixed $start First date.
+	 * @param mixed $end   Last date.
+	 * @return bool
+	 */
+	function tourfic_is_request_stay_allowed( $start, $end ) {
+		$start = tourfic_tour_parse_user_date( tourfic_sanitize_request_date( $start ) );
+		$end   = tourfic_tour_parse_user_date( tourfic_sanitize_request_date( $end ) );
+		if ( ! $start || ! $end || $end < $start ) {
+			return false;
+		}
+
+		/**
+		 * Filter the longest date range, in days, a visitor can search or book.
+		 *
+		 * @param int $max_days Maximum number of days. Default 730.
+		 */
+		$max_days = max( 1, absint( apply_filters( 'tourfic_max_booking_days', 730 ) ) );
+
+		return (int) $start->diff( $end )->days <= $max_days;
+	}
+}
+
+if ( ! function_exists( 'tourfic_sanitize_request_date_range' ) ) {
+	/**
+	 * Accept only a plain date, or a plain "start - end" range, from a visitor request.
+	 *
+	 * Use this for request data only. Dates saved by the site owner are not limited.
+	 *
+	 * @param mixed $date_range Requested date or date range.
+	 * @return string Clean date or "start - end" range, empty string if not allowed.
+	 */
+	function tourfic_sanitize_request_date_range( $date_range ) {
+		if ( ! is_scalar( $date_range ) ) {
+			return '';
+		}
+
+		list( $start, $end ) = tourfic_split_date_range( $date_range, false );
+		$clean_start         = tourfic_sanitize_request_date( $start );
+		if ( '' === $clean_start || '' === $end ) {
+			return $clean_start;
+		}
+		if ( ! tourfic_is_request_stay_allowed( $start, $end ) ) {
+			return '';
+		}
+
+		return $clean_start . ' - ' . tourfic_sanitize_request_date( $end );
+	}
+}
+
+if ( ! function_exists( 'tourfic_sanitize_search_request_dates' ) ) {
+	/**
+	 * Clean the date fields of a public search request. An invalid date counts as not given.
+	 *
+	 * @param array $request Sanitized search request.
+	 * @return array
+	 */
+	function tourfic_sanitize_search_request_dates( $request ) {
+		foreach ( array( 'check-in-out-date', 'tour_date' ) as $field ) {
+			if ( ! empty( $request[ $field ] ) ) {
+				$request[ $field ] = tourfic_sanitize_request_date_range( $request[ $field ] );
+			}
+		}
+
+		foreach ( array( 'check-in-date', 'check-out-date', 'pickup-date', 'pickup_date', 'dropoff-date', 'dropoff_date' ) as $field ) {
+			if ( ! empty( $request[ $field ] ) ) {
+				$request[ $field ] = tourfic_sanitize_request_date( $request[ $field ] );
+			}
+		}
+
+		if ( ! empty( $request['check-in-date'] ) && ! empty( $request['check-out-date'] )
+			&& ! tourfic_is_request_stay_allowed( $request['check-in-date'], $request['check-out-date'] ) ) {
+			$request['check-in-date']  = '';
+			$request['check-out-date'] = '';
+		}
+
 		return $request;
 	}
+}
+
+if ( ! function_exists( 'tourfic_protect_listing_meta' ) ) {
+	/**
+	 * Keep Tourfic's own post meta out of the WordPress "Custom Fields" box, XML-RPC and REST meta.
+	 *
+	 * These keys are saved through the Tourfic edit screens, which check the values.
+	 *
+	 * @param bool   $protected Whether the key is protected.
+	 * @param string $meta_key  Meta key.
+	 * @param string $meta_type Object type.
+	 * @return bool
+	 */
+	function tourfic_protect_listing_meta( $protected, $meta_key, $meta_type = '' ) {
+		if ( $protected || ( $meta_type && 'post' !== $meta_type ) ) {
+			return $protected;
+		}
+
+		return in_array(
+			$meta_key,
+			array(
+				'tf_hotels_opt',
+				'tf_room_opt',
+				'tf_rooms_opt',
+				'tf_tours_opt',
+				'tf_apartment_opt',
+				'tf_apartments_opt',
+				'tf_carrental_opt',
+				'tf_email_templates_metabox',
+				'tf_email_shortcode_metabox',
+				'tf_hotel',
+				'tf_room',
+				'tf_faqs',
+				'tf_tours_option',
+			),
+			true
+		);
+	}
+	add_filter( 'is_protected_meta', 'tourfic_protect_listing_meta', 10, 3 );
 }
 
 if ( ! function_exists( 'tourfic_is_block_theme' ) ) {
@@ -1309,7 +1459,9 @@ if(!function_exists('tourfic_data_types')){
 				return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 			}, $var );
 
-			return unserialize( $tf_serialize_date );
+			$data = Helper::tf_unserialize( $tf_serialize_date );
+
+			return is_array( $data ) ? $data : array();
 		} else {
 			return $var;
 		}

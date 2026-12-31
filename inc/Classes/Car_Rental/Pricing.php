@@ -121,6 +121,8 @@ class Pricing {
         $day_pricing = !empty($meta["day_prices"]) ? $meta["day_prices"] : '';
 
         if( !empty($tf_pickup_date) && !empty($tf_dropoff_date) && 'date'==$pricing_type && !empty($date_pricing) ){
+            // This pricing type walks through every requested day, so limit the length.
+            if ( $duration['raw_days'] > max( 1, absint( apply_filters( 'tourfic_max_booking_days', 730 ) ) ) ) { return $invalid; }
 
             $all_prices = [];
             $valid_price = true;

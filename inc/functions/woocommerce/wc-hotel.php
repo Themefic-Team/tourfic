@@ -625,7 +625,7 @@ function tourfic_hotel_booking_callback() {
 					$tf_hotel_airport_pickup_price_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 						return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 					}, $airport_pickup_price );
-					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value );
+					$airport_pickup_price                = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_airport_pickup_price_value );
 				}
 				$tf_room_data['tf_hotel_data']['price_type'] = $airport_pickup_price['airport_pickup_price_type'];
 				if ( "per_person" == $tf_room_data['tf_hotel_data']['price_type'] ) {
@@ -677,7 +677,7 @@ function tourfic_hotel_booking_callback() {
 					$tf_hotel_airport_pickup_price_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 						return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 					}, $airport_pickup_price );
-					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value );
+					$airport_pickup_price                = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_airport_pickup_price_value );
 				}
 				$tf_room_data['tf_hotel_data']['price_type'] = $airport_pickup_price['airport_pickup_price_type'];
 				if ( "per_person" == $tf_room_data['tf_hotel_data']['price_type'] ) {
@@ -728,7 +728,7 @@ function tourfic_hotel_booking_callback() {
 					$tf_hotel_airport_pickup_price_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 						return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 					}, $airport_pickup_price );
-					$airport_pickup_price                = unserialize( $tf_hotel_airport_pickup_price_value );
+					$airport_pickup_price                = \Tourfic\Classes\Helper::tf_unserialize( $tf_hotel_airport_pickup_price_value );
 				}
 				$tf_room_data['tf_hotel_data']['price_type'] = $airport_pickup_price['airport_pickup_price_type'];
 				if ( "per_person" == $tf_room_data['tf_hotel_data']['price_type'] ) {

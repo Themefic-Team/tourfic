@@ -842,7 +842,7 @@ trait Action_Helper {
 		$infant = ! empty( $_POST['infant'] ) && $_POST['infant'] != "undefined" ? sanitize_text_field( wp_unslash($_POST['infant']) ) : '';
 
 		$room         = ! empty( $_POST['room'] ) ? sanitize_text_field( wp_unslash($_POST['room']) ) : '';
-		$check_in_out = ! empty( $_POST['checked'] ) && 'undefined'!=$_POST['checked'] ? sanitize_text_field( wp_unslash($_POST['checked']) ) : '';
+		$check_in_out = ! empty( $_POST['checked'] ) && 'undefined'!=$_POST['checked'] ? tourfic_sanitize_request_date_range( sanitize_text_field( wp_unslash($_POST['checked']) ) ) : '';
 
 		$relation        = self::tfopt( 'search_relation', 'AND' );
 		$filter_relation = self::tfopt( 'filter_relation', 'OR' );
@@ -2176,7 +2176,7 @@ trait Action_Helper {
 		$pickup_day = isset($_POST['pickup_day']) ? sanitize_text_field(wp_unslash($_POST['pickup_day'])) : '';
 		$drop_day   = isset($_POST['drop_day']) ? sanitize_text_field(wp_unslash($_POST['drop_day'])) : '';
 		$car_time_slots = !empty(Helper::tfopt('car_time_slots')) ? Helper::tfopt('car_time_slots') : '';
-		$unserialize_car_time_slots = !empty($car_time_slots) ? unserialize($car_time_slots) : array();
+		$unserialize_car_time_slots = !empty($car_time_slots) ? \Tourfic\Classes\Helper::tf_unserialize($car_time_slots) : array();
 
 		$pickup_time = $drop_time = '';
 

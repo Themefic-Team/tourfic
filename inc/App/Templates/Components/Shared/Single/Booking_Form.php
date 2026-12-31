@@ -355,7 +355,7 @@ class Booking_Form {
         $booking_btn_text = !empty(Helper::tfopt('car_booking_form_button_text')) ? Helper::tfopt('car_booking_form_button_text') : esc_html__('Continue', 'tourfic');
 		$disable_car_time_slot    = ! empty( Helper::tfopt( 'disable-car-time-slots' ) ) ? (bool) Helper::tfopt( 'disable-car-time-slots' ) : false;
 		$car_time_slots           = ! empty( Helper::tfopt( 'car_time_slots' ) ) ? Helper::tfopt( 'car_time_slots' ) : '';
-		$unserialize_time_slots   = ! empty( $car_time_slots ) ? unserialize( $car_time_slots ) : [];
+		$unserialize_time_slots   = ! empty( $car_time_slots ) ? \Tourfic\Classes\Helper::tf_unserialize( $car_time_slots ) : [];
 		$time_interval            = 30;
 		$start_time_str           = '00:00';
 		$end_time_str             = '23:30';

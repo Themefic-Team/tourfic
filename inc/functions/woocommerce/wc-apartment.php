@@ -30,7 +30,7 @@ function tourfic_apartment_parse_check_in_out_date( $check_in_out_date ) {
 	if ( ! empty( $check_in_out_date ) ) {
 		$date_parts = tourfic_split_date_range( $check_in_out_date );
 
-		if ( Booking_Validation::dates( $date_parts[0] ?? null, $date_parts[1] ?? null ) ) {
+		if ( Booking_Validation::stay( $date_parts[0] ?? null, $date_parts[1] ?? null ) ) {
 			$start = Booking_Validation::date( $date_parts[0] );
 			$end = Booking_Validation::date( $date_parts[1] );
 			$check_in = $start->format( 'Y-m-d' );

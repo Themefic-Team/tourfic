@@ -401,10 +401,71 @@ class Helper {
 				return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 			}, $var );
 
-			return unserialize( $tf_serialize_date );
+			$data = self::tf_unserialize( $tf_serialize_date );
+
+			return is_array( $data ) ? $data : array();
 		} else {
 			return $var;
 		}
+	}
+
+	/**
+	 * Unserialize stored data without ever creating an object.
+	 *
+	 * Tourfic only stores arrays and scalars, so any object in the data is not ours:
+	 * a serialized object returns an empty array and an object inside an array becomes
+	 * an empty string.
+	 *
+	 * @param mixed $value Serialized string. Any other type is returned unchanged.
+	 * @return mixed Unserialized data, or false when the string is not valid serialized data.
+	 */
+	public static function tf_unserialize( $value ) {
+		if ( ! is_string( $value ) ) {
+			return null === $value ? false : $value;
+		}
+
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- Legacy Tourfic data; object creation is disabled.
+		$data = @unserialize( $value, array( 'allowed_classes' => false ) );
+
+		if ( is_object( $data ) ) {
+			return array();
+		}
+
+		if ( is_array( $data ) && preg_match( '/(?:^|[;{])[OC]:\+?\d+:"/', $value ) ) {
+			$budget = 100000;
+			$data   = self::tf_remove_objects( $data, $budget );
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Replace every object inside unserialized data with an empty string.
+	 *
+	 * The budget and depth limits stop self-referencing data from looping forever.
+	 *
+	 * @param mixed $data   Unserialized data.
+	 * @param int   $budget Remaining number of values to visit.
+	 * @param int   $depth  Current depth.
+	 * @return mixed
+	 */
+	private static function tf_remove_objects( $data, &$budget, $depth = 0 ) {
+		if ( is_object( $data ) || $depth > 50 || --$budget < 0 ) {
+			return '';
+		}
+		if ( ! is_array( $data ) ) {
+			return $data;
+		}
+
+		$clean = array();
+		foreach ( $data as $key => $item ) {
+			if ( $budget <= 0 ) {
+				break;
+			}
+			$clean[ $key ] = self::tf_remove_objects( $item, $budget, $depth + 1 );
+		}
+
+		return $clean;
 	}
 
 	static function is_all_unavailable( $tour_availability ) {

@@ -92,7 +92,7 @@ if ( ! class_exists( 'Tourfic_Rental_Rest_API' ) ) {
 					);
 					foreach ( $unserialize_array as $item ) {
 						if ( ! empty( $tf_carrental_opt[ $item ] ) && is_serialized( $tf_carrental_opt[ $item ] ) ) {
-							$tf_carrental_opt[ $item ] = unserialize( $tf_carrental_opt[ $item ] );
+							$tf_carrental_opt[ $item ] = \Tourfic\Classes\Helper::tf_unserialize( $tf_carrental_opt[ $item ] );
 						}
 					}
 

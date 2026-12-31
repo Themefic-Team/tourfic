@@ -29,8 +29,8 @@ if ( ! class_exists( 'Tourfic_Repeater' ) ) {
 						return 's:' . strlen($match[2]) . ':"' . $match[2] . '";';
 					}, $this->value);
 
-					if (@unserialize($tf_rep_value) !== false || $tf_rep_value === 'b:0;') {
-						$data = @unserialize($tf_rep_value);
+					if (\Tourfic\Classes\Helper::tf_unserialize($tf_rep_value) !== false || $tf_rep_value === 'b:0;') {
+						$data = \Tourfic\Classes\Helper::tf_unserialize($tf_rep_value);
 					} else {
 						$data = [];
 					}

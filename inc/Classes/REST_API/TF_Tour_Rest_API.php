@@ -304,7 +304,7 @@ if ( ! class_exists( 'Tourfic_Tour_Rest_API' ) ) {
 					$unserialize_array = array( 'location' );
 					foreach ( $unserialize_array as $item ) {
 						if ( ! empty( $tf_tours_opt[ $item ] ) && is_serialized( $tf_tours_opt[ $item ] ) ) {
-							$tf_tours_opt[ $item ] = unserialize( $tf_tours_opt[ $item ] );
+							$tf_tours_opt[ $item ] = \Tourfic\Classes\Helper::tf_unserialize( $tf_tours_opt[ $item ] );
 						}
 					}
 

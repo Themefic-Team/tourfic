@@ -315,6 +315,12 @@ class Hotel {
             wp_send_json_error( array( 'message' => esc_html__( 'Invalid hotel selected.', 'tourfic' ) ), 400 );
         }
 
+        if ( $form_check_in_out ) {
+            $form_check_in_out = tourfic_sanitize_request_date_range( $form_check_in_out );
+            if ( ! $form_check_in_out ) {
+                wp_send_json_error( array( 'message' => esc_html__( 'Invalid dates selected.', 'tourfic' ) ), 400 );
+            }
+        }
 
         $form_total_person = $form_adult + $form_child;
         $requested_rooms   = self::get_requested_room_count( $form_room );
@@ -1312,8 +1318,11 @@ class Hotel {
 		if ( ! isset( $_POST['_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_nonce'] ) ), 'tf_ajax_nonce' ) ) {
 			return;
 		}
-		$hotel_id        = ! empty( $_POST['id'] ) ? sanitize_key( $_POST['id'] ) : '';
-		$meta            = get_post_meta( sanitize_key( $_POST['id'] ), 'tf_hotels_opt', true );
+		$hotel_id = ! empty( $_POST['id'] ) && is_scalar( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
+		if ( ! Helper::tf_can_view_listing( $hotel_id, 'tf_hotel' ) ) {
+			return;
+		}
+		$meta            = get_post_meta( $hotel_id, 'tf_hotels_opt', true );
 		$airport_service = ! empty( $meta['airport_service'] ) ? $meta['airport_service'] : '';
 
 		if ( 1 == $airport_service ) {
@@ -1326,6 +1335,17 @@ class Hotel {
 			$check_in      = isset( $_POST['check_in_date'] ) ? sanitize_text_field( wp_unslash($_POST['check_in_date']) ) : '';
 			$check_out     = isset( $_POST['check_out_date'] ) ? sanitize_text_field( wp_unslash($_POST['check_out_date']) ) : '';
 			$deposit       = isset( $_POST['deposit'] ) ? sanitize_text_field( wp_unslash($_POST['deposit']) ) : false;
+
+			if ( 'tf_room' !== get_post_type( $room_id ) ) {
+				return;
+			}
+			if ( $check_in || $check_out ) {
+				if ( ! tourfic_is_request_stay_allowed( $check_in, $check_out ) ) {
+					return;
+				}
+				$check_in  = tourfic_sanitize_request_date( $check_in );
+				$check_out = tourfic_sanitize_request_date( $check_out );
+			}
 
 			# Calculate night number
 			$day_difference = self::calculate_days( $check_in, $check_out );

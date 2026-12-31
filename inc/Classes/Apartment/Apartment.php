@@ -379,7 +379,7 @@ class Apartment {
 
 		if ( empty( $feature_term_ids ) ) {
 			$legacy_meta = get_post_meta( $post_id, 'tf_apartments_opt', true );
-			$legacy_amenities = ! empty( $legacy_meta['amenities'] ) ? maybe_unserialize( $legacy_meta['amenities'] ) : array();
+			$legacy_amenities = ! empty( $legacy_meta['amenities'] ) ? \Tourfic\Classes\Helper::tf_unserialize( $legacy_meta['amenities'] ) : array();
 
 			if ( is_array( $legacy_amenities ) ) {
 				foreach ( $legacy_amenities as $legacy_amenity ) {
@@ -2212,7 +2212,7 @@ class Apartment {
 			$tf_apartment_map_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 				return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 			}, $map );
-			$map                    = unserialize( $tf_apartment_map_value );
+			$map                    = \Tourfic\Classes\Helper::tf_unserialize( $tf_apartment_map_value );
 			$address                = ! empty( $map['address'] ) ? $map['address'] : '';
 		}else{
 			$address                = ! empty( $map['address'] ) ? $map['address'] : '';

@@ -135,7 +135,7 @@ while ( have_posts() ) : the_post();
 		$tourfic_hotel_faqs_value = preg_replace_callback( '!s:(\d+):"(.*?)";!', function ( $match ) {
 			return ( $match[1] == strlen( $match[2] ) ) ? $match[0] : 's:' . strlen( $match[2] ) . ':"' . $match[2] . '";';
 		}, $tourfic_faqs );
-		$tourfic_faqs                = unserialize( $tourfic_hotel_faqs_value );
+		$tourfic_faqs                = \Tourfic\Classes\Helper::tf_unserialize( $tourfic_hotel_faqs_value );
 	}
 	// Terms & condition
 	$tourfic_tc = ! empty( $tourfic_meta['tc'] ) ? $tourfic_meta['tc'] : '';

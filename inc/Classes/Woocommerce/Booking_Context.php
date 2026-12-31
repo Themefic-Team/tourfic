@@ -79,7 +79,7 @@ class Booking_Context {
 
 	public static function hotel( $hotel_id, $selection ) {
 		$room = Booking_Validation::hotel_room( $hotel_id, $selection['room_id'] ?? null );
-		if ( is_wp_error( $room ) || ! Booking_Validation::dates( $selection['check_in'] ?? null, $selection['check_out'] ?? null ) ) {
+		if ( is_wp_error( $room ) || ! Booking_Validation::stay( $selection['check_in'] ?? null, $selection['check_out'] ?? null ) ) {
 			return Booking_Validation::error();
 		}
 		if ( ! self::discount_valid( $room, 'discount_hotel_type', 'discount_hotel_price' ) ) { return Booking_Validation::error(); }
@@ -157,7 +157,7 @@ class Booking_Context {
 
 	public static function apartment( $post_id, $selection ) {
 		$meta = Booking_Validation::product( $post_id, 'apartment' );
-		if ( is_wp_error( $meta ) || ! Booking_Validation::dates( $selection['check_in'] ?? null, $selection['check_out'] ?? null ) ) { return Booking_Validation::error(); }
+		if ( is_wp_error( $meta ) || ! Booking_Validation::stay( $selection['check_in'] ?? null, $selection['check_out'] ?? null ) ) { return Booking_Validation::error(); }
 		if ( ! self::discount_valid( $meta, 'discount_type', 'discount' ) ) { return Booking_Validation::error(); }
 		foreach ( array( 'adults', 'children', 'infant' ) as $key ) {
 			$count = self::count( $selection[ $key ] ?? null );

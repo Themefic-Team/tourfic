@@ -67,6 +67,19 @@ class Hotel_Offline_Booking extends Without_Payment_Booking{
 
 		$total_people    = $adult + $child;
 
+		if ( $check_in && $check_out ) {
+			if ( ! tourfic_is_request_stay_allowed( $check_in, $check_out ) ) {
+				wp_send_json(
+					array(
+						'errors' => array( esc_html__( 'Invalid dates selected.', 'tourfic' ) ),
+						'status' => 'error',
+					)
+				);
+			}
+			$check_in  = tourfic_sanitize_request_date( $check_in );
+			$check_out = tourfic_sanitize_request_date( $check_out );
+		}
+
 		# Calculate night number
 		$day_difference = 0;
 		if ( $check_in && $check_out ) {
